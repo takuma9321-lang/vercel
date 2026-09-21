@@ -165,7 +165,7 @@
         const TOTAL_IMAGES = 41;
         let currentIndex = 0; // 現在開いている画像のインデックス (0始まり)
 
-        // 1. 画像の自動生成（.webp仕様）
+        // 1. 画像の自動生成（webp / jpg 自動判別対応）
         const container = document.getElementById('masonry-container');
         for (let i = 1; i <= TOTAL_IMAGES; i++) {
             const fileName = `gallery_pics (${i})`;
@@ -175,7 +175,11 @@
             item.className = 'gallery-item reveal break-inside-avoid mb-4 group cursor-zoom-in relative overflow-hidden bg-black';
             item.setAttribute('data-index', i - 1); // インデックスを保持
             item.innerHTML = `
-                <img src="images/gallery_pics/${fileName}.webp" loading="lazy" class="w-full h-auto opacity-100 group-hover:scale-[1.03] transition-all duration-700 ease-out" alt="Archive ${labelNum}">
+                <img src="images/gallery_pics/${fileName}.webp" 
+                     onerror="if(!this.dataset.fallback){this.dataset.fallback=true;this.src='images/gallery_pics/${fileName}.jpg';}" 
+                     loading="lazy" 
+                     class="w-full h-auto opacity-100 group-hover:scale-[1.03] transition-all duration-700 ease-out" 
+                     alt="Archive ${labelNum}">
                 <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-3 pointer-events-none">
                     <span class="text-[7px] text-white/90 tracking-[0.3em] uppercase font-normal">REC / ${labelNum}</span>
                 </div>
@@ -226,11 +230,23 @@
             setTimeout(() => modalContainer.classList.remove('scale-95'), 10);
         }
 
-        // 画像の更新処理
+        // 画像の更新処理（webp / jpg 自動判別対応）
         function updateModalImage() {
             const imageNum = currentIndex + 1;
             const labelNum = String(imageNum).padStart(2, '0');
-            modalImg.src = `images/gallery_pics/gallery_pics (${imageNum}).webp`;
+            const fileName = `gallery_pics (${imageNum})`;
+
+            // エラーハンドリング用に関数を一旦設定
+            modalImg.onerror = function() {
+                if (!this.dataset.fallback) {
+                    this.dataset.fallback = 'true';
+                    this.src = `images/gallery_pics/${fileName}.jpg`;
+                }
+            };
+
+            // 初期化してまず webp で読み込み試行
+            delete modalImg.dataset.fallback;
+            modalImg.src = `images/gallery_pics/${fileName}.webp`;
             modalCounter.textContent = `REC / ${labelNum} (${labelNum} / ${String(TOTAL_IMAGES).padStart(2, '0')})`;
         }
 
