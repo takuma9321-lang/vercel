@@ -4,86 +4,27 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GALLERY | NS PORTFOLIO</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+    <meta name="description" content="NSが撮影したポートレート・コスプレ写真のギャラリーサイトです。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100;200;300;400&family=Noto+Sans+JP:wght@100;300&display=swap" rel="stylesheet">
-    
-    <style>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="fx.css">
+    <script defer src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
+    <script defer src="fx.js"></script>
 
-        #modal-img {
-        image-rendering: -webkit-optimize-contrast;
-        image-rendering: high-quality;
-    }
-        body { 
-            font-family: 'Montserrat', 'Noto Sans JP', sans-serif;
-            background-color: #050505;
-            overflow-x: hidden;
-        }
-
-        .page-fade-in {
-            animation: fadeInPage 1.5s cubic-bezier(0.2, 1, 0.3, 1) forwards;
-        }
-        @keyframes fadeInPage {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-
-        .reveal { 
-            opacity: 0; 
-            transform: translateY(40px); 
-            transition: all 1.2s cubic-bezier(0.2, 1, 0.3, 1); 
-        }
-        .reveal.active { 
-            opacity: 1; 
-            transform: translateY(0); 
-        }
-
-        nav { transition: all 0.4s ease-in-out; }
-
-        ::-webkit-scrollbar { width: 5px; }
-        ::-webkit-scrollbar-track { background: #050505; }
-        ::-webkit-scrollbar-thumb { background: #333; }
-
-        /* モーダル画像のスライド切り替えアニメーション */
-        .slide-next-out {
-            animation: slideNextOut 0.25s cubic-bezier(0.2, 1, 0.3, 1) forwards;
-        }
-        .slide-next-in {
-            animation: slideNextIn 0.25s cubic-bezier(0.2, 1, 0.3, 1) forwards;
-        }
-        .slide-prev-out {
-            animation: slidePrevOut 0.25s cubic-bezier(0.2, 1, 0.3, 1) forwards;
-        }
-        .slide-prev-in {
-            animation: slidePrevIn 0.25s cubic-bezier(0.2, 1, 0.3, 1) forwards;
-        }
-
-        @keyframes slideNextOut {
-            to { opacity: 0; transform: translateX(-40px) scale(0.95); }
-        }
-        @keyframes slideNextIn {
-            from { opacity: 0; transform: translateX(40px) scale(0.95); }
-            to { opacity: 1; transform: translateX(0) scale(1); }
-        }
-        @keyframes slidePrevOut {
-            to { opacity: 0; transform: translateX(40px) scale(0.95); }
-        }
-        @keyframes slidePrevIn {
-            from { opacity: 0; transform: translateX(-40px) scale(0.95); }
-            to { opacity: 1; transform: translateX(0) scale(1); }
-        }
-    </style>
-
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@NS_Photogtaph" /> 
-    <meta property="og:url" content="https://ns-photograph-portfolio.vercel.app/gallery.html" />
-    <meta property="og:title" content="NS PORTFOLIO | FRAGMENTS" />
-    <meta property="og:description" content="NSが撮影したポートレート・コスプレ写真のギャラリーサイトです。" />
-    <meta property="og:image" content="https://ns-photograph-portfolio.vercel.app/images/og-card.webp.png" />
-
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@NS_Photograph">
+    <meta property="og:url" content="https://ns-photograph-portfolio.vercel.app/gallery.html">
+    <meta property="og:title" content="NS PORTFOLIO | FRAGMENTS">
+    <meta property="og:description" content="NSが撮影したポートレート・コスプレ写真のギャラリーサイトです。">
+    <meta property="og:image" content="https://ns-photograph-portfolio.vercel.app/images/og-card.webp.png">
 </head>
-<body class="text-white tracking-[0.25em] page-fade-in">
+<body class="text-white tracking-[0.25em]">
 
-    <nav id="main-nav" class="fixed top-0 left-0 w-full z-40 flex justify-between items-center px-8 py-6 transition-all duration-500">
+    <div class="shutter" aria-hidden="true"><i></i><i></i></div>
+
+    <nav id="main-nav" class="fixed top-0 left-0 w-full z-40 flex justify-between items-center px-8 py-6">
         <h1 class="text-lg font-light tracking-[0.5em] text-white">NS</h1>
         <div class="space-x-12 text-[9px] font-light uppercase text-white/80 tracking-[0.4em]">
             <a href="index.html" class="hover:text-white transition-colors">Home</a>
@@ -94,32 +35,27 @@
 
     <header class="pt-48 pb-20 text-center relative select-none">
         <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 text-[12vw] font-black text-white/[0.01] tracking-[0.2em] uppercase pointer-events-none">Galleries</div>
-        <h2 class="text-xs tracking-[0.8em] uppercase text-gray-400 font-normal reveal">Works Archive</h2>
+        <h2 class="text-xs tracking-[0.8em] uppercase text-gray-400 font-normal reveal fp">Works Archive</h2>
     </header>
 
     <main class="max-w-[2000px] mx-auto px-4 pb-32">
-        <div id="masonry-container" class="columns-3 sm:columns-3 md:columns-4 lg:columns-5 gap-4 space-y-4">
-        </div>
+        <div id="grid" data-dir="gallery_pics" data-count="41" data-tag="REC" class="columns-3 md:columns-4 lg:columns-5 gap-4 space-y-4"></div>
     </main>
 
     <section id="about" class="border-t border-white/5 bg-[#080808] py-48 px-6 relative">
         <div class="absolute right-0 bottom-0 text-[15vw] font-black text-white/[0.01] pointer-events-none select-none tracking-widest leading-none">ABOUT</div>
-        
         <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-24 items-center relative z-10 overflow-hidden">
             <div class="reveal overflow-hidden bg-gray-900 aspect-[4/5]">
-                <img src="images/profile.jpg" alt="NS" class="w-full h-full object-cover opacity-90">
+                <img src="images/profile.jpg" loading="lazy" decoding="async" alt="NS" class="w-full h-full object-cover opacity-90">
             </div>
-            
             <div class="reveal space-y-10">
                 <h2 class="text-[9px] tracking-[0.6em] text-gray-500 uppercase italic font-normal">Amateur Photographer / Osaka</h2>
                 <h3 class="text-5xl font-thin tracking-[0.5em]">NS <span class="text-xs text-gray-500 font-light tracking-normal lowercase">(えぬえす)</span></h3>
-                
                 <p class="text-xs text-gray-400 leading-[2.6] font-light tracking-wide">
                     大阪・近畿を中心に活動するフォトグラファー。<br>
                     「たのしく、まじめに」を軸に、スタジオからロケ、ソロから合わせ撮影まで幅広く対応。<br>
                     クールでエッジの効いたライティングから、体温を感じるエモーショナルな表現まで、現場の空気感を大切にしながら被写体の個性と世界観を最大限に引き出す一枚を追求しています。
                 </p>
-                
                 <div class="pt-8 flex space-x-12 text-[9px] text-gray-400 font-normal uppercase tracking-[0.3em]">
                     <a href="https://x.com/NS_Photograph" class="hover:text-white transition-colors">X / Twitter</a>
                 </div>
@@ -130,227 +66,6 @@
     <footer class="bg-[#080808] pb-12 text-center">
         <p class="text-[8px] text-neutral-500 tracking-[0.3em] uppercase font-normal">© 2026 NS PHOTOGRAPHY. ALL RIGHTS RESERVED.</p>
     </footer>
-
-    <!-- 高機能拡張モーダル -->
-    <div id="modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300 select-none">
-        <!-- 閉じる用の背景レイヤー -->
-        <div id="modal-overlay" class="absolute inset-0 cursor-zoom-out"></div>
-        
-        <!-- ヘッダーUI（カウンター ＆ 閉じるボタン） -->
-        <div class="absolute top-6 left-6 z-20 text-[9px] text-white/60 tracking-[0.4em] uppercase font-mono pointer-events-none">
-            <span id="modal-counter">REC / 01</span>
-        </div>
-        <button id="modal-close-btn" class="absolute top-6 right-6 z-20 text-white/50 hover:text-white transition-colors text-2xl font-thin px-4 py-2 cursor-pointer">
-            ✕
-        </button>
-
-        <!-- 前へボタン（PC用） -->
-        <button id="modal-prev-btn" class="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-20 text-white/30 hover:text-white transition-colors text-3xl font-thin p-4 cursor-pointer hidden sm:block">
-            ‹
-        </button>
-
-        <!-- 画像表示コンテナ -->
-        <div class="relative max-w-full max-h-[85vh] z-10 scale-95 transition-transform duration-300 flex flex-col justify-center items-center pointer-events-none p-4" id="modal-container">
-            <img id="modal-img" src="" class="max-w-full max-h-[80vh] object-contain shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9)] transition-all duration-200">
-        </div>
-
-        <!-- 次へボタン（PC用） -->
-        <button id="modal-next-btn" class="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-20 text-white/30 hover:text-white transition-colors text-3xl font-thin p-4 cursor-pointer hidden sm:block">
-            ›
-        </button>
-    </div>
-
-    <script>
-        // 📸 全アーカイブの総枚数
-        const TOTAL_IMAGES = 41;
-        let currentIndex = 0; // 現在開いている画像のインデックス (0始まり)
-
-        // 1. 画像の自動生成（webp / jpg 自動判別対応）
-        const container = document.getElementById('masonry-container');
-        for (let i = 1; i <= TOTAL_IMAGES; i++) {
-            const fileName = `gallery_pics (${i})`;
-            const labelNum = String(i).padStart(2, '0');
-            
-            const item = document.createElement('div');
-            item.className = 'gallery-item reveal break-inside-avoid mb-4 group cursor-zoom-in relative overflow-hidden bg-black';
-            item.setAttribute('data-index', i - 1); // インデックスを保持
-            item.innerHTML = `
-                <img src="images/gallery_pics/${fileName}.webp" 
-                     onerror="if(!this.dataset.fallback){this.dataset.fallback=true;this.src='images/gallery_pics/${fileName}.jpg';}" 
-                     loading="lazy" 
-                     class="w-full h-auto opacity-100 group-hover:scale-[1.03] transition-all duration-700 ease-out" 
-                     alt="Archive ${labelNum}">
-                <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-3 pointer-events-none">
-                    <span class="text-[7px] text-white/90 tracking-[0.3em] uppercase font-normal">REC / ${labelNum}</span>
-                </div>
-            `;
-            container.appendChild(item);
-        }
-
-        // 2. ナビゲーションのスクロール演出
-        const nav = document.getElementById('main-nav');
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 20) {
-                nav.classList.add('bg-black/60', 'backdrop-blur-md', 'py-4', 'border-b', 'border-white/5');
-                nav.classList.remove('py-6');
-            } else {
-                nav.classList.remove('bg-black/60', 'backdrop-blur-md', 'py-4', 'border-b', 'border-white/5');
-                nav.classList.add('py-6');
-            }
-        });
-
-        // 3. スクロールフェードイン
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); });
-        }, { threshold: 0.1 });
-        
-        document.querySelectorAll('.reveal').forEach((el, i) => {
-            el.style.transitionDelay = `${(i % 4) * 0.15}s`;
-            observer.observe(el);
-        });
-
-        // 4. モーダル ＆ スライド移動処理（アニメーション対応版）
-        const modal = document.getElementById('modal');
-        const modalImg = document.getElementById('modal-img');
-        const modalContainer = document.getElementById('modal-container');
-        const modalCounter = document.getElementById('modal-counter');
-        const modalOverlay = document.getElementById('modal-overlay');
-        const closeBtn = document.getElementById('modal-close-btn');
-        const prevBtn = document.getElementById('modal-prev-btn');
-        const nextBtn = document.getElementById('modal-next-btn');
-
-        let isAnimating = false; // 連打防止フラグ
-
-        // モーダルを開く処理
-        function openModal(index) {
-            currentIndex = index;
-            updateModalImage();
-            modal.classList.remove('opacity-0', 'pointer-events-none');
-            document.body.style.overflow = 'hidden';
-            setTimeout(() => modalContainer.classList.remove('scale-95'), 10);
-        }
-
-        // 画像の更新処理（webp / jpg 自動判別対応）
-        function updateModalImage() {
-            const imageNum = currentIndex + 1;
-            const labelNum = String(imageNum).padStart(2, '0');
-            const fileName = `gallery_pics (${imageNum})`;
-
-            // エラーハンドリング用に関数を一旦設定
-            modalImg.onerror = function() {
-                if (!this.dataset.fallback) {
-                    this.dataset.fallback = 'true';
-                    this.src = `images/gallery_pics/${fileName}.jpg`;
-                }
-            };
-
-            // 初期化してまず webp で読み込み試行
-            delete modalImg.dataset.fallback;
-            modalImg.src = `images/gallery_pics/${fileName}.webp`;
-            modalCounter.textContent = `REC / ${labelNum} (${labelNum} / ${String(TOTAL_IMAGES).padStart(2, '0')})`;
-        }
-
-        // モーダルを閉じる処理
-        function hideModal() {
-            modal.classList.add('opacity-0', 'pointer-events-none');
-            modalContainer.classList.add('scale-95');
-            document.body.style.overflow = '';
-        }
-
-        // スライド切り替えアニメーション付きの画像遷移
-        function changeImage(direction) {
-            if (isAnimating) return;
-            isAnimating = true;
-
-            const outClass = direction === 'next' ? 'slide-next-out' : 'slide-prev-out';
-            const inClass = direction === 'next' ? 'slide-next-in' : 'slide-prev-in';
-
-            // 1. 現在の画像をフェードアウト/スライドアウト
-            modalImg.classList.add(outClass);
-
-            setTimeout(() => {
-                // 2. インデックス更新と画像ソース差し替え
-                if (direction === 'next') {
-                    currentIndex = (currentIndex + 1) % TOTAL_IMAGES;
-                } else {
-                    currentIndex = (currentIndex - 1 + TOTAL_IMAGES) % TOTAL_IMAGES;
-                }
-                updateModalImage();
-
-                // 3. アニメーションクラスの付け替え（新しい画像をイン）
-                modalImg.classList.remove(outClass);
-                modalImg.classList.add(inClass);
-
-                setTimeout(() => {
-                    modalImg.classList.remove(inClass);
-                    isAnimating = false;
-                }, 250);
-            }, 150);
-        }
-
-        // イベント設定：各ギャラリーアイテムをクリック
-        document.querySelectorAll('.gallery-item').forEach(item => {
-            item.addEventListener('click', () => {
-                const index = parseInt(item.getAttribute('data-index'));
-                openModal(index);
-            });
-        });
-
-        // イベント設定：ボタン類
-        closeBtn.addEventListener('click', hideModal);
-        modalOverlay.addEventListener('click', hideModal);
-        nextBtn.addEventListener('click', (e) => { e.stopPropagation(); changeImage('next'); });
-        prevBtn.addEventListener('click', (e) => { e.stopPropagation(); changeImage('prev'); });
-
-        // イベント設定：キーボード操作
-        window.addEventListener('keydown', (e) => {
-            if (modal.classList.contains('opacity-0')) return;
-            if (e.key === 'Escape') hideModal();
-            if (e.key === 'ArrowRight') changeImage('next');
-            if (e.key === 'ArrowLeft') changeImage('prev');
-        });
-
-        // 📱 スマホ用フリック/スワイプジェスチャー対応
-        let touchStartX = 0;
-        let touchEndX = 0;
-
-        modal.addEventListener('touchstart', (e) => {
-            touchStartX = e.changedTouches[0].screenX;
-        }, { passive: true });
-
-        modal.addEventListener('touchend', (e) => {
-            touchEndX = e.changedTouches[0].screenX;
-            handleSwipe();
-        }, { passive: true });
-
-        function handleSwipe() {
-            const swipeThreshold = 40; // スワイプと判定する最小距離(px)
-            if (touchEndX < touchStartX - swipeThreshold) {
-                changeImage('next'); // 左スワイプ -> 次へ
-            }
-            if (touchEndX > touchStartX + swipeThreshold) {
-                changeImage('prev'); // 右スワイプ -> 前へ
-            }
-        }
-    </script>
-
-    <!-- スムーススクロール (Lenis) -->
-    <script src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
-    <script>
-        const lenis = new Lenis({
-            duration: 1.2,
-            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-            direction: 'vertical',
-            gestureDirection: 'vertical',
-            smoothWaveform: true,
-        });
-
-        function raf(time) {
-            lenis.raf(time);
-            requestAnimationFrame(raf);
-        }
-        requestAnimationFrame(raf);
-    </script>
 
 </body>
 </html>

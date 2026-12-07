@@ -1,0 +1,67 @@
+html,body{background:#050505}
+body{font-family:'Montserrat','Noto Sans JP',sans-serif;overflow-x:hidden}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:#050505}::-webkit-scrollbar-thumb{background:#333}
+nav{transition:background-color .5s,padding .5s,border-color .5s}
+
+/* reveal / focus-pull */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 1.2s cubic-bezier(.2,1,.3,1),transform 1.2s cubic-bezier(.2,1,.3,1),filter 1.2s cubic-bezier(.2,1,.3,1)}
+.reveal.active{opacity:1;transform:none}
+.fp{filter:blur(14px)}.fp.active{filter:none}
+@keyframes kb{from{transform:scale(1.1)}to{transform:scale(1.2)}}
+.kb{animation:kb 20s infinite alternate linear;will-change:transform}
+
+/* grid images: placeholder box + focus-in */
+.gallery-item.ld{aspect-ratio:2/3}
+.fx-img{width:100%;height:auto;filter:blur(12px) brightness(.6);transition:filter .9s ease-out,transform .9s cubic-bezier(.2,1,.3,1)}
+.fx-img.ok{filter:none}
+.gallery-item:hover .fx-img{transform:scale(1.03)}
+.fx-m{filter:blur(16px);transition:filter .5s ease-out;image-rendering:-webkit-optimize-contrast;image-rendering:high-quality}.fx-m.ok{filter:none}
+.slide-next-out{animation:snOut .25s cubic-bezier(.2,1,.3,1) forwards}
+.slide-next-in{animation:snIn .25s cubic-bezier(.2,1,.3,1) forwards}
+.slide-prev-out{animation:spOut .25s cubic-bezier(.2,1,.3,1) forwards}
+.slide-prev-in{animation:spIn .25s cubic-bezier(.2,1,.3,1) forwards}
+@keyframes snOut{to{opacity:0;transform:translateX(-40px) scale(.95)}}
+@keyframes snIn{from{opacity:0;transform:translateX(40px) scale(.95)}to{opacity:1;transform:none}}
+@keyframes spOut{to{opacity:0;transform:translateX(40px) scale(.95)}}
+@keyframes spIn{from{opacity:0;transform:translateX(-40px) scale(.95)}to{opacity:1;transform:none}}
+
+/* shutter page transition */
+.shutter{position:fixed;inset:0;z-index:100;pointer-events:none}
+.shutter i{position:absolute;left:0;width:100%;height:50.5%;background:#000}
+.shutter i:first-child{top:0;transform-origin:top;animation:shOpen .7s .05s cubic-bezier(.7,0,.3,1) both}
+.shutter i:last-child{bottom:0;transform-origin:bottom;animation:shOpen .7s .05s cubic-bezier(.7,0,.3,1) both}
+.shutter.closing i{animation:shClose .5s cubic-bezier(.7,0,.3,1) both}
+@keyframes shOpen{to{transform:scaleY(0)}}
+@keyframes shClose{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+
+/* hero: corridor + spotlight + viewfinder */
+.cor{transform:scale(1.08);will-change:transform}
+.cor *{vector-effect:non-scaling-stroke}
+.spot{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle 320px at var(--lx,50%) var(--ly,55%),transparent 0,rgba(5,5,5,.55) 55%,rgba(5,5,5,.93) 100%)}
+.vf{position:absolute;inset:88px 28px 28px;pointer-events:none;font-size:8px;letter-spacing:.3em;color:rgba(255,255,255,.5)}
+.vf i{position:absolute;width:18px;height:18px;border:0 solid rgba(255,255,255,.35)}
+.vf i:nth-child(1){left:0;top:0;border-width:1px 0 0 1px}
+.vf i:nth-child(2){right:0;top:0;border-width:1px 1px 0 0}
+.vf i:nth-child(3){left:0;bottom:0;border-width:0 0 1px 1px}
+.vf i:nth-child(4){right:0;bottom:0;border-width:0 1px 1px 0}
+.vf p{position:absolute;left:28px;bottom:10px}
+.rec{color:#e5484d;animation:blink 1.4s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.hero-title{text-shadow:0 2px 30px rgba(0,0,0,.8)}
+
+/* AF-frame cursor (mouse only, created by fx.js) */
+.af{position:fixed;left:0;top:0;width:0;height:0;z-index:90;pointer-events:none;opacity:0;transition:opacity .3s}
+.af b{position:absolute;width:10px;height:10px;border:0 solid rgba(255,255,255,.75);transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.af b:nth-child(1){left:-18px;top:-18px;border-width:1px 0 0 1px}
+.af b:nth-child(2){left:8px;top:-18px;border-width:1px 1px 0 0}
+.af b:nth-child(3){left:-18px;top:8px;border-width:0 0 1px 1px}
+.af b:nth-child(4){left:8px;top:8px;border-width:0 1px 1px 0}
+.af.lock b:nth-child(1){transform:translate(7px,7px)}
+.af.lock b:nth-child(2){transform:translate(-7px,7px)}
+.af.lock b:nth-child(3){transform:translate(7px,-7px)}
+.af.lock b:nth-child(4){transform:translate(-7px,-7px)}
+
+@media (prefers-reduced-motion:reduce){
+  .kb,.rec{animation:none}.shutter{display:none}
+  .reveal,.fp{opacity:1;transform:none;filter:none;transition:none}
+}

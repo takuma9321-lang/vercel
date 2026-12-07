@@ -1,0 +1,137 @@
+(()=>{
+const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
+const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+// smooth scroll
+let lenis;
+if(window.Lenis&&!rm){
+  lenis=new Lenis({duration:1.2,easing:t=>Math.min(1,1.001-Math.pow(2,-10*t))});
+  const r=t=>{lenis.raf(t);requestAnimationFrame(r)};requestAnimationFrame(r);
+}
+
+// image grid (data-dir / data-count / data-tag on #grid)
+const g=$('#grid');
+if(g){
+  const{dir,count,tag}=g.dataset;
+  for(let i=1;i<=+count;i++){
+    const n=pad(i),d=document.createElement('div');
+    d.className='gallery-item ld reveal break-inside-avoid mb-4 group cursor-zoom-in relative overflow-hidden bg-black';
+    d.innerHTML=`<img class="fx-img" src="images/${dir}/${dir} (${i}).webp" loading="lazy" decoding="async" alt="${tag} ${n}"><div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-3 pointer-events-none"><span class="text-[8px] text-white/90 tracking-[0.3em] uppercase">${tag} / ${n}</span></div>`;
+    const im=d.firstChild;
+    const ok=()=>{im.classList.add('ok');d.classList.remove('ld')};
+    im.onload=ok;
+    im.onerror=()=>{if(im.dataset.f)return ok();im.dataset.f=1;im.src=im.src.replace('.webp','.jpg')};
+    g.append(d);
+  }
+}
+
+// nav
+const nav=$('#main-nav'),NC=['bg-black/60','backdrop-blur-md','py-4','border-b','border-white/5'];
+const onScroll=()=>{const s=scrollY>20;NC.forEach(c=>nav.classList.toggle(c,s));nav.classList.toggle('py-6',!s)};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+// reveal
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('active');io.unobserve(e.target)}}),{threshold:.1});
+document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=`${(i%4)*.15}s`;io.observe(el)});
+
+// lightbox (viewfinder counter, swipe, arrow keys)
+const items=[...document.querySelectorAll('.gallery-item')];
+if(items.length){
+  const m=document.createElement('div');
+  m.className='fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300 select-none cursor-zoom-out';
+  m.innerHTML=`<div class="absolute top-6 left-6 text-[9px] text-white/60 tracking-[0.4em] font-mono pointer-events-none"><span class="rec">●</span> <span id="mc"></span></div><button id="mx" class="absolute top-6 right-6 text-2xl font-thin px-4 py-2 text-white/50 hover:text-white" aria-label="Close">✕</button><button id="mp" class="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 text-3xl font-thin p-4 text-white/30 hover:text-white hidden sm:block" aria-label="Previous">‹</button><img id="mi" class="fx-m max-w-full max-h-[80vh] object-contain p-4" alt=""><button id="mn" class="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 text-3xl font-thin p-4 text-white/30 hover:text-white hidden sm:block" aria-label="Next">›</button>`;
+  document.body.append(m);
+  const mi=m.querySelector('#mi'),mc=m.querySelector('#mc');
+  let cur=0,isOpen=false;
+  const src=i=>items[(i+items.length)%items.length].querySelector('img').src;
+  let busy=false;
+  const swap=()=>{
+    mi.classList.remove('ok');mi.src=src(cur);
+    mc.textContent=`REC / ${pad(cur+1)} / ${pad(items.length)}`;
+    const done=()=>mi.classList.add('ok');mi.decode().then(done,done);
+    new Image().src=src(cur+1);new Image().src=src(cur-1);
+  };
+  // dir: 0=no slide (opening), 1=next, -1=prev, undefined=infer from index
+  const show=(i,dir)=>{
+    const n=items.length,t=(i+n)%n;
+    if(dir===undefined){const d=(t-cur+n)%n;dir=d===1?1:d===n-1?-1:0}
+    if(!dir||rm){cur=t;swap();return}
+    if(busy)return;
+    busy=true;
+    const o=dir>0?'slide-next-out':'slide-prev-out',s=dir>0?'slide-next-in':'slide-prev-in';
+    mi.classList.add(o);
+    setTimeout(()=>{
+      mi.classList.remove(o);cur=t;swap();mi.classList.add(s);
+      setTimeout(()=>{mi.classList.remove(s);busy=false},260);
+    },230);
+  };
+  const hide=()=>{isOpen=false;m.classList.add('opacity-0','pointer-events-none');document.body.style.overflow='';lenis&&lenis.start()};
+  items.forEach((it,i)=>it.addEventListener('click',()=>{
+    isOpen=true;show(i,0);m.classList.remove('opacity-0','pointer-events-none');
+    document.body.style.overflow='hidden';lenis&&lenis.stop();
+  }));
+  m.addEventListener('click',e=>{if(!e.target.closest('button'))hide()});
+  m.querySelector('#mx').onclick=hide;
+  m.querySelector('#mp').onclick=()=>show(cur-1);
+  m.querySelector('#mn').onclick=()=>show(cur+1);
+  addEventListener('keydown',e=>{
+    if(!isOpen)return;
+    if(e.key==='Escape')hide();
+    if(e.key==='ArrowRight')show(cur+1);
+    if(e.key==='ArrowLeft')show(cur-1);
+  });
+  let sx=0;
+  m.addEventListener('touchstart',e=>{sx=e.changedTouches[0].screenX},{passive:true});
+  m.addEventListener('touchend',e=>{const d=e.changedTouches[0].screenX-sx;if(d<-50)show(cur+1);if(d>50)show(cur-1)},{passive:true});
+}
+
+// shutter transition between pages
+const sh=$('.shutter'),norm=p=>p.replace(/index\.html$/,'');
+addEventListener('pageshow',e=>{if(e.persisted&&sh)sh.classList.remove('closing')});
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a[href]');
+  if(!a||a.target||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
+  const u=new URL(a.href,location);
+  if(u.origin!==location.origin)return;
+  if(norm(u.pathname)===norm(location.pathname)){
+    if(u.hash&&lenis&&$(u.hash)){e.preventDefault();lenis.scrollTo(u.hash)}
+    return;
+  }
+  e.preventDefault();
+  if(rm||!sh){location.href=a.href;return}
+  sh.classList.add('closing');setTimeout(()=>{location.href=a.href},520);
+});
+
+// AF-frame cursor + hero spotlight (one rAF loop)
+const hero=$('#hero'),hud=$('#hud');
+const af=fine&&!rm?document.body.appendChild(Object.assign(document.createElement('div'),{className:'af',innerHTML:'<b></b><b></b><b></b><b></b>'})):null;
+let tx=0,ty=0,x=0,y=0,on=0,hv=!!hero,lx=.5,ly=.55,mx=null,my=0,k=0;
+if(af){
+  addEventListener('pointermove',e=>{
+    tx=e.clientX;ty=e.clientY;
+    if(!on){on=1;x=tx;y=ty;af.style.opacity=1}
+    af.classList.toggle('lock',!!e.target.closest('.gallery-item'));
+  },{passive:true});
+  document.documentElement.addEventListener('mouseleave',()=>{af.style.opacity=0});
+  document.documentElement.addEventListener('mouseenter',()=>{if(on)af.style.opacity=1});
+}
+const sp=hero&&hero.querySelector('.spot'),cor=hero&&hero.querySelector('.cor');
+if(hero){
+  new IntersectionObserver(e=>{hv=e[0].isIntersecting}).observe(hero);
+  hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();mx=(e.clientX-r.left)/r.width;my=(e.clientY-r.top)/r.height},{passive:true});
+  hero.addEventListener('pointerleave',()=>{mx=null});
+}
+const tick=t=>{
+  if(af){x+=(tx-x)*.2;y+=(ty-y)*.2;af.style.transform=`translate(${x}px,${y}px)`}
+  if(hero&&hv){
+    const a=mx==null?.5+.3*Math.sin(t/2600):mx,b=mx==null?.55+.18*Math.sin(t/1700):my;
+    lx+=(a-lx)*.06;ly+=(b-ly)*.06;
+    sp.style.setProperty('--lx',lx*100+'%');sp.style.setProperty('--ly',ly*100+'%');
+    cor.style.transform=`translate(${(.5-lx)*26}px,${(.5-ly)*14}px) scale(1.08)`;
+    if(hud&&++k%8===0)hud.textContent=`ISO ${Math.round((100+ly*700)/50)*50} · F${(1.4+lx*3.2).toFixed(1)} · 1/${Math.round((60+lx*940)/10)*10}`;
+  }
+  requestAnimationFrame(tick);
+};
+if(af||(hero&&!rm))requestAnimationFrame(tick);
+})();
