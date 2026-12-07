@@ -36,8 +36,9 @@ const shot=(tries=0)=>{
     for(let i=0;i<N;i++)deck.push(i);
     for(let i=N-1;i>0;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]]}
   }
+  if(tries>N)return;
   const i=deck.pop(),im=items[i].querySelector('img');
-  if(im.complete&&!im.naturalWidth&&tries<5)return shot(tries+1); // skip broken images
+  if(items[i].classList.contains('gone')||(im.complete&&!im.naturalWidth))return shot(tries+1); // skip missing photos
   snd();
   if(!rm)fl.animate([{opacity:0},{opacity:.6,offset:.12},{opacity:0}],{duration:420,easing:'ease-out'});
   setTimeout(()=>items[i].click(),rm?0:150);
@@ -73,6 +74,7 @@ const load=f=>{
 const build=()=>{
   built=true;
   items.forEach((it,i)=>{
+    if(it.classList.contains('gone'))return;
     const f=document.createElement('div');
     f.className='cf';f.dataset.i=i;f.dataset.n=`REC / ${pad(i+1)}`;f._src=it.querySelector('img').src;
     frames.push(f);track.append(f);

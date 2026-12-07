@@ -20,9 +20,15 @@ if(g){
     d.innerHTML=`<img class="fx-img" src="images/${dir}/${dir} (${i}).webp" loading="lazy" decoding="async" alt="${tag} ${n}"><div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-3 pointer-events-none"><span class="text-[8px] text-white/90 tracking-[0.3em] uppercase">${tag} / ${n}</span></div>`;
     const im=d.firstChild;
     const ok=()=>{im.classList.add('ok');d.classList.remove('ld')};
+    const gone=()=>d.classList.add('gone'); // missing photo: drop it from the grid
     im.onload=ok;
-    im.onerror=()=>{if(im.dataset.f)return ok();im.dataset.f=1;im.src=im.src.replace('.webp','.jpg')};
+    im.onerror=()=>{if(im.dataset.f)return gone();im.dataset.f=1;im.src=im.src.replace('.webp','.jpg')};
     g.append(d);
+    // check early (before lazy-load) so missing photos never leave a hole or shift the layout
+    if(location.protocol.startsWith('http')){
+      const base=`images/${dir}/${dir} (${i})`,head=u=>fetch(u,{method:'HEAD'}).then(r=>r.ok);
+      head(base+'.webp').then(w=>w||head(base+'.jpg').then(j=>{if(j){im.dataset.f=1;im.src=base+'.jpg'}else gone()})).catch(()=>{});
+    }
   }
 }
 
@@ -45,17 +51,19 @@ if(items.length){
   const mi=m.querySelector('#mi'),mc=m.querySelector('#mc');
   let cur=0,isOpen=false;
   Object.defineProperty(window,'lbOpen',{get:()=>isOpen});
-  const src=i=>items[(i+items.length)%items.length].querySelector('img').src;
+  let L=items; // photos currently shown (missing ones skipped)
+  const live=()=>items.filter(it=>!it.classList.contains('gone'));
+  const src=i=>L[(i+L.length)%L.length].querySelector('img').src;
   let busy=false;
   const swap=()=>{
     mi.classList.remove('ok');mi.src=src(cur);
-    mc.textContent=`REC / ${pad(cur+1)} / ${pad(items.length)}`;
+    mc.textContent=`REC / ${pad(cur+1)} / ${pad(L.length)}`;
     const done=()=>mi.classList.add('ok');mi.decode().then(done,done);
     new Image().src=src(cur+1);new Image().src=src(cur-1);
   };
   // dir: 0=no slide (opening), 1=next, -1=prev, undefined=infer from index
   const show=(i,dir)=>{
-    const n=items.length,t=(i+n)%n;
+    const n=L.length,t=(i+n)%n;
     if(dir===undefined){const d=(t-cur+n)%n;dir=d===1?1:d===n-1?-1:0}
     if(!dir||rm){cur=t;swap();return}
     if(busy)return;
@@ -69,7 +77,7 @@ if(items.length){
   };
   const hide=()=>{isOpen=false;m.classList.add('opacity-0','pointer-events-none');document.body.style.overflow='';lenis&&lenis.start()};
   items.forEach((it,i)=>it.addEventListener('click',()=>{
-    isOpen=true;show(i,0);m.classList.remove('opacity-0','pointer-events-none');
+    L=live();isOpen=true;show(L.indexOf(it),0);m.classList.remove('opacity-0','pointer-events-none');
     document.body.style.overflow='hidden';lenis&&lenis.stop();
   }));
   m.addEventListener('click',e=>{if(!e.target.closest('button'))hide()});
