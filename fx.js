@@ -44,6 +44,7 @@ if(items.length){
   document.body.append(m);
   const mi=m.querySelector('#mi'),mc=m.querySelector('#mc');
   let cur=0,isOpen=false;
+  Object.defineProperty(window,'lbOpen',{get:()=>isOpen});
   const src=i=>items[(i+items.length)%items.length].querySelector('img').src;
   let busy=false;
   const swap=()=>{
