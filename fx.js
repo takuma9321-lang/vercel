@@ -23,7 +23,11 @@ if(g){
     d.innerHTML=`<img class="fx-img" src="images/${dir}/${dir} (${i}).webp"${r>0?` width="${Math.round(r*1000)}" height="1000"`:''} loading="lazy" decoding="async" alt="${tag} ${n}">`+
       (ed?'':`<div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-3 pointer-events-none"><span class="text-[8px] text-white/90 tracking-[0.3em] uppercase">${tag} / ${n}</span></div>`);
     const im=d.firstChild;
-    const ok=()=>{im.classList.add('ok');d.classList.remove('ld')};
+    const ok=()=>{
+      im.classList.add('ok');d.classList.remove('ld');
+      // ratio not listed (photo added without running update_gallery.py): size it from the loaded image
+      if(!(r>0)&&im.naturalWidth){const c=d.parentElement;c&&c.classList.contains('ed-cell')&&c.style.setProperty('--r',im.naturalWidth/im.naturalHeight)}
+    };
     const gone=()=>{d.classList.add('gone');d.parentElement&&d.parentElement.classList.contains('ed-cell')&&d.parentElement.classList.add('gone')}; // missing photo: drop it
     im.onload=ok;
     im.onerror=()=>{if(im.dataset.f)return gone();im.dataset.f=1;im.src=im.src.replace('.webp','.jpg')};
