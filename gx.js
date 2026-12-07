@@ -44,22 +44,43 @@ const shot=(tries=0)=>{
   setTimeout(()=>items[i].click(),rm?0:150);
 };
 
-// ---- 5. corridor = museum walk: side-scrolling gallery wall, a pixel photographer walks along it
+// ---- 5. corridor = museum walk: side-scrolling gallery wall, a pixel photographer strolls along it
 const cor=document.createElement('div');cor.className='cor3d';cor.setAttribute('data-lenis-prevent','');
-cor.innerHTML='<div class="track"><div class="cf cend msign"><p>FRAGMENTS</p><span>PHOTO EXHIBITION</span></div></div><div class="walker"><canvas width="12" height="17"></canvas><i></i></div><p class="cor-hint">Scroll / Drag to walk</p>';
+cor.innerHTML='<div class="track"><div class="cf cend msign"><p>FRAGMENTS</p><span>PHOTO EXHIBITION</span></div></div><div class="walker"><canvas width="16" height="22"></canvas><i></i><b class="bub"></b></div><p class="cor-hint">Scroll / Drag to walk · Tap a photo</p>';
 document.body.append(cor);
-const track=cor.querySelector('.track'),hint=cor.querySelector('.cor-hint'),frames=[];
+const track=cor.querySelector('.track'),hint=cor.querySelector('.cor-hint'),bub=cor.querySelector('.bub'),frames=[];
 const cv=cor.querySelector('canvas'),cx=cv.getContext('2d');
-const SPR={"idle": ["....DDDD....", "..DDDDDDDD..", ".DDDDDDDDDD.", ".DDDDDDDDDD.", ".DDWWWWWWDD.", ".DWWWKWWKWD.", ".DWWWKWWKWD.", "..WWWWWWWW..", "...WWWWWW...", "...GGGGGG...", "..GGKKKKRG..", "..GGKLLKGG..", "...GGGGGG...", "....D..D....", "....D..D....", "...DD..DD..."], "w1": ["....DDDD....", "..DDDDDDDD..", ".DDDDDDDDDD.", ".DDDDDDDDDD.", ".DDWWWWWWDD.", ".DWWWKWWKWD.", ".DWWWKWWKWD.", "..WWWWWWWW..", "...WWWWWW...", "...GGGGGG...", "..GGKKKKRG..", "..GGKLLKGG..", "...GGGGGG...", "...D...D....", "..D.....D...", ".DD.....DD.."], "w2": ["....DDDD....", "..DDDDDDDD..", ".DDDDDDDDDD.", ".DDDDDDDDDD.", ".DDWWWWWWDD.", ".DWWWKWWKWD.", ".DWWWKWWKWD.", "..WWWWWWWW..", "...WWWWWW...", "...GGGGGG...", "..GGKKKKRG..", "..GGKLLKGG..", "...GGGGGG...", "....DD......", "....D.D.....", "...DD.DD...."], "shot": ["....DDDD....", "..DDDDDDDD..", ".DDDDDDDDDD.", ".DDDDDDDDDD.", ".DDWWWWDDDD.", ".DWWWKKKKKL.", ".DWWWKKRKKL.", "..WWWKKKKKL.", "...WWWWWW...", "...GGGGGG...", "..GGGGGGG...", "...GGGGGG...", "...GGGGGG...", "....D..D....", "....D..D....", "...DD..DD..."]};
+
+// sprite parts (12 wide). heads: f=front u=looking up b=eyes closed; legs: i=idle w1/w2=walk t=tiptoe s=sitting; x=extra arm pixels
+const P={
+  h:{ // heads (12x9)
+    f:["....DDDD....","..DDDDDDDD..",".DDDDDDDDDD.",".DDDDDDDDDD.",".DDWWWWWWDD.",".DWWWKWWKWD.",".DWWWKWWKWD.","..WWWWWWWW..","...WWWWWW..."],
+    u:["....DDDD....","..DDDDDDDD..",".DDDDDDDDDD.",".DDWWWWWWDD.",".DWWWKWWKWD.",".DWWWKWWKWD.",".DWWWWWWWWD.","..WWWWWWWW..","...WWWWWW..."],
+    b:["....DDDD....","..DDDDDDDD..",".DDDDDDDDDD.",".DDDDDDDDDD.",".DDWWWWWWDD.",".DWWWWWWWWD.",".DWWKKWKKWD.","..WWWWWWWW..","...WWWWWW..."]},
+  b:["...GGGGGG...","..GGKKKKRG..","..GGKLLKGG..","...GGGGGG..."], // body with camera (12x4)
+  l:{i:["....D..D....","....D..D....","...DD..DD..."],w1:["...D...D....","..D.....D...",".DD.....DD.."],w2:["....DD......","....D.D.....","...DD.DD...."],
+     t:["....D..D....","....D..D....","....D..D....","....D..D...."],s:["...DDDDDDDD."]},
+  x:{point:[[10,9,'G'],[11,8,'G'],[12,7,'G'],[13,6,'G'],[13,5,'W']],
+     hold:[[1,9,'G'],[0,8,'G'],[-1,7,'G'],[-1,6,'G'],[-1,5,'W'],[10,9,'G'],[11,8,'G'],[12,7,'G'],[12,6,'G'],[12,5,'W']],
+     clap1:[[10,10,'W'],[11,10,'W']],clap2:[[10,9,'W'],[12,11,'W']]}
+};
 const PAL={D:'#4a4a4a',W:'#e8e8e8',G:'#9a9a9a',K:'#121212',R:'#e5484d',L:'#cfcfcf'};
 let last='';
-const draw=(n,dir,up)=>{
-  const k=n+dir+up;if(k===last)return;last=k;
-  cx.clearRect(0,0,12,17);cx.save();if(dir<0){cx.translate(12,0);cx.scale(-1,1)}
-  SPR[n].forEach((row,y)=>{for(let x=0;x<12;x++){const c=row[x];if(c!=='.'){cx.fillStyle=PAL[c];cx.fillRect(x,y+1-up,1,1)}}});
+const draw=(s,dir)=>{
+  const k=JSON.stringify(s)+dir;if(k===last)return;last=k;
+  const{h='f',hx=0,hy=0,l='i',x=null,dy=0}=s,sit=l==='s',by=dy+(sit?2:0);
+  cx.clearRect(0,0,16,22);cx.save();if(dir<0){cx.translate(16,0);cx.scale(-1,1)}
+  const put=(i,y,c)=>{if(c!=='.'){cx.fillStyle=PAL[c];cx.fillRect(i+2,y+5,1,1)}};
+  const L=P.l[l],ly=l==='t'?12:16-L.length;
+  L.forEach((r,y)=>{for(let i=0;i<12;i++)put(i,ly+y+(l==='t'||sit?0:dy),r[i])});
+  P.b.forEach((r,y)=>{for(let i=0;i<12;i++)put(i,9+y+by,r[i])});
+  P.h[h].forEach((r,y)=>{for(let i=0;i<12;i++)put(i+hx,y+by+hy,r[i])});
+  if(x)P.x[x].forEach(([i,y,c])=>put(i,y+by,c));
   cx.restore();
 };
-let built=false,pos=0,tgt=0,minP=0,maxP=0,dir=1,walked=0,still=0,prev=0;
+
+let built=false,pos=0,tgt=0,minP=0,maxP=0,dir=1,walked=0,still=0,wk=0,wkT=0;
+let act=null,pending=null,anims=[];
 const clamp=v=>Math.max(minP,Math.min(maxP,v));
 const live=()=>frames.filter(f=>!f.classList.contains('bad'));
 const measure=()=>{
@@ -68,8 +89,10 @@ const measure=()=>{
   minP=l[0].c-innerWidth/2;maxP=l[l.length-1].c-innerWidth/2;
   tgt=clamp(tgt);pos=clamp(pos);
 };
-const go=d=>{tgt=clamp(tgt+d);hint.classList.add('gone')};
+const stopAct=()=>{anims.forEach(a=>a.cancel());anims=[];act=null;pending=null;bub.classList.remove('on')};
+const go=d=>{stopAct();tgt=clamp(tgt+d);hint.classList.add('gone')};
 const step=s=>{
+  stopAct();
   const mid=tgt+innerWidth/2,cs=live().map(f=>f.c);
   let i=0,b=1e9;cs.forEach((c,j)=>{const a=Math.abs(c-mid);if(a<b){b=a;i=j}});
   i=Math.max(0,Math.min(cs.length-1,i+s));tgt=clamp(cs[i]-innerWidth/2);hint.classList.add('gone');
@@ -96,8 +119,41 @@ const build=()=>{
   frames.push(end);track.append(end);
   measure();pos=tgt=minP;
 };
+
+// ---- reactions when a photo is clicked (t = 0..1 over d ms). b = speech bubble, fx = effect on the photo
+const walkerTop=()=>cor.querySelector('.walker').getBoundingClientRect();
+const FX={
+  // take the photo off the wall and hold it up
+  present:pic=>{const p=pic.getBoundingClientRect(),w=walkerTop(),s=Math.min(.32,90/p.height),
+    dx=w.left+w.width/2-(p.left+p.width/2),dy=w.top+8-p.height*s/2-(p.top+p.height/2),m=`translate(${dx}px,${dy}px) scale(${s})`;
+    return pic.animate([{transform:'none'},{transform:m,offset:.28},{transform:m,offset:.72},{transform:'none'}],{duration:2400,easing:'cubic-bezier(.5,0,.3,1)'})},
+  // frame is crooked, gets straightened
+  fix:pic=>pic.animate([{transform:'rotate(0)'},{transform:'rotate(4deg)',offset:.12},{transform:'rotate(4deg)',offset:.5},{transform:'rotate(-1deg)',offset:.68},{transform:'rotate(0)'}],{duration:2000,easing:'ease-in-out'})
+};
+const ACT={
+  point:{d:1500,b:'!',f:t=>({h:'u',x:t>.12?'point':null})},
+  nod:{d:1600,f:t=>{const k=(t*4|0)%2;return{h:k?'b':'u',hy:k}}},
+  jump:{d:1500,b:'♪',f:t=>{const p=(t*2)%1,up=Math.round(Math.sin(p*Math.PI)*3);return{h:'b',dy:-up,l:up>1?'w2':'i'}}},
+  present:{d:2400,b:'♡',fx:'present',f:t=>t>.18&&t<.8?{h:'f',x:'hold'}:{h:'u'}},
+  clap:{d:1600,b:'♡',f:t=>({h:'b',x:(t*9|0)%2?'clap1':'clap2'})},
+  spin:{d:1100,f:t=>({h:'f',flip:(t*6|0)%2})},
+  tiptoe:{d:1800,f:t=>({h:'u',dy:-1,l:'t',hx:(t*3|0)%2})},
+  tilt:{d:1600,b:'?',f:t=>({h:'u',hx:t>.15?1:0})},
+  sit:{d:2400,b:'…',f:t=>t<.1||t>.92?{h:'f'}:{h:'u',l:'s'}},
+  fix:{d:2000,b:'!',fx:'fix',f:t=>t>.3&&t<.7?{h:'u',x:'point'}:{h:'u'}},
+  bow:{d:1500,f:t=>{const k=(t*2)%1>.25&&(t*2)%1<.75;return{h:'b',hy:k?2:0,hx:k?1:0}}}
+};
+const actDeck=[];
+const startAct=(f,now)=>{
+  if(!actDeck.length){actDeck.push(...Object.keys(ACT));for(let i=actDeck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[actDeck[i],actDeck[j]]=[actDeck[j],actDeck[i]]}}
+  const n=actDeck.pop(),a=ACT[n];
+  act={n,a,f,t0:now};dir=1;
+  if(a.b){bub.textContent=a.b;bub.classList.add('on')}
+  if(a.fx)anims.push(FX[a.fx](f.querySelector('.pic')));
+};
+
 const upd=t=>{
-  const d0=(tgt-pos)*.09;pos+=d0;
+  const d0=(tgt-pos)*.065;pos+=d0;
   track.style.transform=`translate3d(${(-pos).toFixed(1)}px,0,0)`;
   const iw=innerWidth,mid=pos+iw/2;
   let near=null,nd=1e9;
@@ -109,15 +165,28 @@ const upd=t=>{
     if(a<nd){nd=a;near=f}
   }
   for(const f of frames)if(f.vis===1)f.classList.toggle('lit',f===near&&nd<.18);
-  // walker: walk while moving, raise the camera after standing in front of a photo for a moment
-  const moving=Math.abs(d0)>.4;
+  const moving=Math.abs(d0)>.35;
   if(moving){dir=d0>0?1:-1;walked+=Math.abs(d0);still=t}
-  if(rm){draw('idle',dir,0);return}
-  if(moving){const k=(walked/16|0)%4;draw(k===0?'w1':k===2?'w2':'idle',dir,k%2?1:0)}
-  else draw(near&&nd<.18&&!near.classList.contains('cend')&&t-still>700?'shot':'idle',dir,0);
+  else if(pending){startAct(pending,t);pending=null}
+  if(rm){draw({},dir);return}
+  if(act){ // reaction in progress; when it ends, open the photo
+    const p=(t-act.t0)/act.a.d;
+    if(p>=1){const i=+act.f.dataset.i;bub.classList.remove('on');anims=[];act=null;items[i].click()}
+    else{const s=act.a.f(p);draw(s,s.flip?-1:1);return}
+  }
+  if(moving){
+    // slow, roomy stride: change pose every ~38px walked, never faster than every 130ms
+    const k=(walked/38|0)%4;if(k!==wk&&t-wkT>130){wk=k;wkT=t}
+    draw(wk===0?{l:'w1'}:wk===2?{l:'w2'}:{dy:0},dir);
+  }else{
+    // idle: blink now and then; in front of a photo, look up at it for a while
+    const idle=t-still,blink=t%3700<150,look=near&&near.classList.contains('lit')&&!near.classList.contains('cend')&&idle%9000>1600&&idle%9000<5200;
+    draw({h:blink?'b':look?'u':'f'},dir);
+  }
 };
 const setCor=on=>{
   corOn=on;if(on&&!built)build();
+  if(!on)stopAct();
   cor.classList.toggle('on',on);bar.classList.toggle('cormode',on);
   bGrid.classList.toggle('on',!on);bCor.classList.toggle('on',on);
   document.documentElement.style.overflow=on?'hidden':'';
@@ -131,7 +200,7 @@ let dn=0,dx=0,mv=0,vel=0,vt=0;
 cor.addEventListener('wheel',e=>{
   e.preventDefault();
   const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
-  go(d*(e.deltaMode?32:1));
+  go(d*(e.deltaMode?32:1)*.8);
 },{passive:false});
 cor.addEventListener('pointerdown',e=>{dn=1;dx=e.clientX;mv=0;vel=0;vt=performance.now()});
 // flick: keep walking in the swipe direction, like native scrolling
@@ -139,17 +208,23 @@ addEventListener('pointerup',()=>{if(dn&&corOn&&Math.abs(vel)>.25&&performance.n
 addEventListener('pointermove',e=>{
   if(fine){px=e.clientX;py=e.clientY}
   if(!corOn||!dn)return;
-  const d=e.clientX-dx,now=performance.now();dx=e.clientX;mv+=Math.abs(d);go(-d*1.3);
+  const d=e.clientX-dx,now=performance.now();dx=e.clientX;mv+=Math.abs(d);if(mv>=8)go(-d*1.3);
   vel=vel*.6+(d/Math.max(1,now-vt))*.4;vt=now;
 },{passive:true});
-cor.addEventListener('click',e=>{const f=e.target.closest('.cf:not(.cend)');if(f&&mv<8)items[+f.dataset.i].click()});
+// click a photo: walk over to it, react, then open it. Clicking again during the reaction opens it right away
+cor.addEventListener('click',e=>{
+  const f=e.target.closest('.cf:not(.cend)');if(!f||mv>=8)return;
+  if(rm||(act&&act.f===f)){stopAct();items[+f.dataset.i].click();return}
+  stopAct();pending=f;tgt=clamp(f.c-innerWidth/2);hint.classList.add('gone');
+});
 addEventListener('keydown',e=>{
   if(!corOn||window.lbOpen)return;
   if(e.key==='Escape'){setCor(false);return}
   const s={ArrowDown:1,ArrowRight:1,PageDown:1,' ':1,ArrowUp:-1,ArrowLeft:-1,PageUp:-1}[e.key];
   if(s){e.preventDefault();step(s)}
-  if(e.key==='Home'){e.preventDefault();tgt=minP;hint.classList.add('gone')}
-  if(e.key==='End'){e.preventDefault();tgt=maxP;hint.classList.add('gone')}
+  if(e.key==='Enter'){const l=frames.find(f=>f.classList.contains('lit')&&!f.classList.contains('cend'));if(l){e.preventDefault();stopAct();pending=l}}
+  if(e.key==='Home'){e.preventDefault();stopAct();tgt=minP;hint.classList.add('gone')}
+  if(e.key==='End'){e.preventDefault();stopAct();tgt=maxP;hint.classList.add('gone')}
 },true);
 document.addEventListener('click',e=>{if(corOn&&e.target.closest('#main-nav a[href^="#"]'))setCor(false)},true);
 

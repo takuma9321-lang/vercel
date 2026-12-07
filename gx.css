@@ -41,9 +41,12 @@
 .cend span{font-size:9px;letter-spacing:.8em}
 .msign span{color:rgba(255,255,255,.35)}
 /* walker */
-.walker{position:absolute;left:50%;bottom:var(--floor);transform:translateX(-50%);z-index:2;pointer-events:none;width:72px}
-.walker canvas{display:block;width:72px;height:102px;image-rendering:pixelated;image-rendering:crisp-edges}
-.walker i{position:absolute;left:50%;bottom:-5px;width:44px;height:8px;transform:translateX(-50%);border-radius:50%;background:rgba(255,255,255,.06)}
-@media (max-width:640px){.cor3d{--floor:24vh}.cf{--h:min(36vh,70vw * 1.5)}.walker,.walker canvas{width:48px}.walker canvas{height:68px}}
+.walker{position:absolute;left:50%;bottom:calc(var(--floor) - 6px);transform:translateX(-50%);z-index:2;pointer-events:none;width:96px}
+.walker canvas{display:block;width:96px;height:132px;image-rendering:pixelated;image-rendering:crisp-edges}
+.walker i{position:absolute;left:50%;bottom:2px;width:46px;height:8px;transform:translateX(-50%);border-radius:50%;background:rgba(255,255,255,.06)}
+.walker .bub{position:absolute;left:62%;bottom:calc(100% - 14px);min-width:26px;padding:3px 8px;text-align:center;font:300 13px/1.4 Montserrat,sans-serif;letter-spacing:0;color:#fff;background:#0b0b0b;border:1px solid rgba(255,255,255,.35);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
+.walker .bub.on{opacity:1;transform:none}
+@media (max-width:640px){.walker{width:80px}.walker canvas{width:80px;height:110px}}
+@media (max-width:640px){.cor3d{--floor:24vh}.cf{--h:min(36vh,70vw * 1.5)}}
 .cor-hint{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);z-index:2;font-size:9px;letter-spacing:.5em;color:rgba(255,255,255,.45);text-transform:uppercase;transition:opacity 1s;pointer-events:none;white-space:nowrap}
 .cor-hint.gone{opacity:0}
