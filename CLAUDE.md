@@ -52,9 +52,9 @@ Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）
 
 **gx.js**（ギャラリーのみ。`fx.js` の後に読み込む）
 - 画面下の操作バー: Grid / Corridor / Light / Shutter
-- Light: 全体を暗くしてカーソル周辺だけ明るくする（タッチ端末は画面中央）
+- Light: 全体を暗くしてカーソル周辺だけ明るくする（タッチ端末は画面中央）。**初期状態はオフ**（ボタンでオン）
 - Shutter: 未表示の写真からランダムに1枚。フラッシュ + WebAudioのシャッター音。壊れた画像は飛ばす
-- Corridor: CSS 3D の回廊。`perspective:900px`、`STEP=360`、壁幅は初回構築時の画面幅で決定。ホイール/ドラッグ/キーで前進。`data-lenis-prevent` で Lenis を無効化。近い写真だけ遅延読み込み。
+- Corridor: **横スクロール**の回廊。写真を横一列に並べ、中央から離れた写真ほど `rotateY` で奥へ向き・縮小・暗くなる（壁のように見える）。ホイール（縦横どちらも）/横ドラッグ/←→キー（1枚ずつ）/Home・End で移動。末尾に「FRAGMENTS / END」。`data-lenis-prevent` で Lenis を無効化。画面の約1.4倍以内に近づいた写真だけ遅延読み込み。リサイズ時は位置を再計測。
 
 ## 既知の問題・未対応
 1. `gallery_pics (23)` と `(35)` が欠番（WebPもJPGも無い）。直前のコミットで削除された。
@@ -65,7 +65,7 @@ Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）
 3. `hero.jpg` / `profile.jpg` は未変換（HTML/CSS/JS 内の参照も要修正。`og:image` など meta タグも確認）。`og-card.webp.png` はそのまま。
 4. 遅さの最大要因はおそらく Tailwind CDN。Tailwind CLI で事前ビルドしたCSSに置き換えたい。
 5. 一覧用のサムネイルが無い（一覧もライトボックスも同じ原寸画像）。サムネイル生成 + `width`/`height` 付与で改善できる。
-6. 回廊は未調整。実機で見て、速度・写真の大きさ・奥の暗さを調整する。
+6. 回廊（横スクロール版）は実機で未確認。速度（ホイール係数・追従 0.09）、写真の高さ `--h`、傾き 30deg・縮小 0.16・暗さ 0.65 を見て調整する。
 7. 動作確認は、ブラウザ上ではまだ十分にできていない部分がある。変更後は「動作確認」の手順で確認すること。
 
 ## 方針メモ
@@ -91,5 +91,5 @@ Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）
 2. hero / profile のWebP化（参照の修正含む）
 3. Tailwind の事前ビルド化
 4. サムネイル生成 + 画像の寸法指定
-5. 回廊の実機調整
+5. 回廊（横スクロール版）の実機調整
 6. 余力: COOL ↔ WARM スライダー、写真ごとのキャプション
