@@ -127,18 +127,20 @@ const setCor=on=>{
 addEventListener('resize',()=>{if(built)measure()});
 
 // input
-let dn=0,dx=0,mv=0;
+let dn=0,dx=0,mv=0,vel=0,vt=0;
 cor.addEventListener('wheel',e=>{
   e.preventDefault();
   const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
   go(d*(e.deltaMode?32:1));
 },{passive:false});
-cor.addEventListener('pointerdown',e=>{dn=1;dx=e.clientX;mv=0});
-addEventListener('pointerup',()=>{dn=0});
+cor.addEventListener('pointerdown',e=>{dn=1;dx=e.clientX;mv=0;vel=0;vt=performance.now()});
+// flick: keep walking in the swipe direction, like native scrolling
+addEventListener('pointerup',()=>{if(dn&&corOn&&Math.abs(vel)>.25&&performance.now()-vt<80)go(-vel*420);dn=0});
 addEventListener('pointermove',e=>{
   if(fine){px=e.clientX;py=e.clientY}
   if(!corOn||!dn)return;
-  const d=e.clientX-dx;dx=e.clientX;mv+=Math.abs(d);go(-d*1.3);
+  const d=e.clientX-dx,now=performance.now();dx=e.clientX;mv+=Math.abs(d);go(-d*1.3);
+  vel=vel*.6+(d/Math.max(1,now-vt))*.4;vt=now;
 },{passive:true});
 cor.addEventListener('click',e=>{const f=e.target.closest('.cf:not(.cend)');if(f&&mv<8)items[+f.dataset.i].click()});
 addEventListener('keydown',e=>{
