@@ -9,9 +9,12 @@ let corOn=false;
 
 // ---- control bar
 const bar=document.createElement('div');bar.className='gx-bar';
-bar.innerHTML='<button data-a="grid" class="on">Grid</button><button data-a="cor">Corridor</button><i class="sep"></i><button data-a="shot"><span style="color:#e5484d">●</span> Shutter</button>';
+bar.innerHTML='<button data-a="shot"><span style="color:#e5484d">●</span> Shutter</button>';
 document.body.append(bar);
-const bGrid=bar.querySelector('[data-a=grid]'),bCor=bar.querySelector('[data-a=cor]');
+// small door in the corner: the way into the exhibition (museum) mode
+const door=document.createElement('button');door.className='gx-door';door.setAttribute('aria-label','Enter the exhibition');
+door.innerHTML='<span>Exhibition</span><svg viewBox="0 0 14 20" width="21" height="30" shape-rendering="crispEdges" aria-hidden="true"><rect width="14" height="20" fill="rgba(255,255,255,.7)"/><rect class="lt" x="1" y="1" width="12" height="19" fill="#e8c77e"/><g class="leaf"><rect x="1" y="1" width="12" height="19" fill="#141414"/><rect x="3" y="3" width="8" height="5" fill="#262626"/><rect x="3" y="10" width="8" height="7" fill="#262626"/><rect x="10" y="11" width="1" height="2" fill="#c9a75a"/></g></svg>';
+document.body.append(door);
 
 // ---- 3. shutter: random photo
 const deck=[];let ac;
@@ -137,24 +140,27 @@ const track=cor.querySelector('.track'),hint=cor.querySelector('.cor-hint'),bub=
 const gate=cor.querySelector('.gate'),hud=cor.querySelector('.mhud'),bAuto=hud.querySelector('[data-m=auto]'),bSnd=hud.querySelector('[data-m=snd]');
 const cv=cor.querySelector('canvas'),cx=cv.getContext('2d');
 
-// sprite parts (12 wide). heads: f=front u=looking up b=eyes closed; legs: i=idle w1/w2=walk t=tiptoe s=sitting; x=extra arm pixels
+// sprite parts (12 wide). heads: f=front u=looking up b=eyes closed; legs: cA/cB/pA/pB=walk cycle (S=far leg) i=idle w2=jump t=tiptoe s=sitting; x=extra arm pixels
 const P={
   h:{ // heads (12x9)
     f:["....DDDD....","..DDDDDDDD..",".DDDDDDDDDD.",".DDDDDDDDDD.",".DDWWWWWWDD.",".DWWWKWWKWD.",".DWWWKWWKWD.","..WWWWWWWW..","...WWWWWW..."],
     u:["....DDDD....","..DDDDDDDD..",".DDDDDDDDDD.",".DDWWWWWWDD.",".DWWWKWWKWD.",".DWWWKWWKWD.",".DWWWWWWWWD.","..WWWWWWWW..","...WWWWWW..."],
     b:["....DDDD....","..DDDDDDDD..",".DDDDDDDDDD.",".DDDDDDDDDD.",".DDWWWWWWDD.",".DWWWWWWWWD.",".DWWKKWKKWD.","..WWWWWWWW..","...WWWWWW..."]},
   b:["...GGGGGG...","..GGKKKKRG..","..GGKLLKGG..","...GGGGGG..."], // body with camera (12x4)
-  l:{i:["....D..D....","....D..D....","...DD..DD..."],w1:["...D...D....","..D.....D...",".DD.....DD.."],w2:["....DD......","....D.D.....","...DD.DD...."],
+  l:{cA:["....S.D.....","...S...D....","..SS....DD.."],cB:["....D.S.....","...D...S....","..DD....SS.."],pA:["....SD......","....S.DD....","...SS......."],pB:["....DS......","....D.SS....","...DD......."],
+     i:["....D..D....","....D..D....","...DD..DD..."],w1:["...D...D....","..D.....D...",".DD.....DD.."],w2:["....DD......","....D.D.....","...DD.DD...."],
      t:["....D..D....","....D..D....","....D..D....","....D..D...."],s:["...DDDDDDDD."]},
-  x:{point:[[10,9,'G'],[11,8,'G'],[12,7,'G'],[13,6,'G'],[13,5,'W']],
+  x:{armB:[[1,10,'G'],[0,11,'W']],armF:[[10,11,'G'],[11,11,'W']],
+     point:[[10,9,'G'],[11,8,'G'],[12,7,'G'],[13,6,'G'],[13,5,'W']],
      hold:[[1,9,'G'],[0,8,'G'],[-1,7,'G'],[-1,6,'G'],[-1,5,'W'],[10,9,'G'],[11,8,'G'],[12,7,'G'],[12,6,'G'],[12,5,'W']],
      clap1:[[10,10,'W'],[11,10,'W']],clap2:[[10,9,'W'],[12,11,'W']]}
 };
-const PAL={D:'#4a4a4a',W:'#e8e8e8',G:'#9a9a9a',K:'#121212',R:'#e5484d',L:'#cfcfcf'};
+const PAL={D:'#4a4a4a',W:'#e8e8e8',G:'#9a9a9a',K:'#121212',R:'#e5484d',L:'#cfcfcf',S:'#303030'}; // S = far leg (darker)
+const WALK=[{l:'cA',x:'armB'},{l:'cA',bob:1,x:'armB'},{l:'pB'},{l:'pB'},{l:'cB',x:'armF'},{l:'cB',bob:1,x:'armF'},{l:'pA'},{l:'pA'}];
 let last='';
 const draw=(s,dir)=>{
   const k=JSON.stringify(s)+dir;if(k===last)return;last=k;
-  const{h='f',hx=0,hy=0,l='i',x=null,dy=0}=s,sit=l==='s',by=dy+(sit?2:0);
+  const{h='f',hx=0,hy=0,l='i',x=null,dy=0,bob=0}=s,sit=l==='s',by=dy+(sit?2:0)+bob; // bob moves head+body only (legs stay on the floor)
   cx.clearRect(0,0,16,22);cx.save();if(dir<0){cx.translate(16,0);cx.scale(-1,1)}
   const put=(i,y,c)=>{if(c!=='.'){cx.fillStyle=PAL[c];cx.fillRect(i+2,y+5,1,1)}};
   const L=P.l[l],ly=l==='t'?12:16-L.length;
@@ -297,9 +303,9 @@ const upd=t=>{
     else{const s=act.a.f(p);draw(s,s.flip?-1:1);return}
   }
   if(moving){
-    // slow, roomy stride: change pose every ~38px walked, never faster than every 130ms; footstep on each step
-    const k=(walked/38|0)%4;if(k!==wk&&t-wkT>130){wk=k;wkT=t;if(k%2===0)AU.se('step')}
-    draw(wk===0?{l:'w1'}:wk===2?{l:'w2'}:{dy:0},dir);
+    // 8-frame pixel walk cycle: contact, down (body sinks 1px), passing, passing; then the other leg. ~16px per frame, at most ~10fps
+    const k=(walked/16|0)%8;if(k!==wk&&t-wkT>95){wk=k;wkT=t;if(k===0||k===4)AU.se('step')}
+    draw(WALK[wk],dir);
   }else{
     // idle: blink now and then; in front of a photo, look up at it for a while
     const idle=t-still,blink=t%3700<150,look=nearF&&!nearF.classList.contains('cend')&&idle%9000>1600&&idle%9000<5200;
@@ -319,7 +325,6 @@ const setCor=on=>{
   corOn=on;if(on&&!built)build();
   if(!on){stopAct();AU.stop()}
   cor.classList.toggle('on',on);bar.classList.toggle('cormode',on);document.body.classList.toggle('in-cor',on);
-  bGrid.classList.toggle('on',!on);bCor.classList.toggle('on',on);
   document.documentElement.style.overflow=on?'hidden':'';
   if(on){
     gateUp=true;gate.classList.remove('open','gone');hint.classList.remove('gone');
@@ -378,11 +383,10 @@ addEventListener('keydown',e=>{
 },true);
 document.addEventListener('click',e=>{if(corOn&&e.target.closest('#main-nav a[href^="#"]'))setCor(false)},true);
 
+door.addEventListener('click',()=>setCor(true));
 bar.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const a=b.dataset.a;
-  if(a==='grid')setCor(false);
-  if(a==='cor')setCor(true);
   if(a==='shot')shot();
 });
 
