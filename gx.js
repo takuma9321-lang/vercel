@@ -44,23 +44,33 @@ const shot=(tries=0)=>{
   setTimeout(()=>items[i].click(),rm?0:150);
 };
 
-// ---- 5. corridor (horizontal): photos in a row, the ones off-centre turn away like walls
+// ---- 5. corridor = museum walk: side-scrolling gallery wall, a pixel photographer walks along it
 const cor=document.createElement('div');cor.className='cor3d';cor.setAttribute('data-lenis-prevent','');
-cor.innerHTML='<div class="track"></div><p class="cor-hint">Scroll / Drag</p>';
+cor.innerHTML='<div class="track"><div class="cf cend msign"><p>FRAGMENTS</p><span>PHOTO EXHIBITION</span></div></div><div class="walker"><canvas width="12" height="17"></canvas><i></i></div><p class="cor-hint">Scroll / Drag to walk</p>';
 document.body.append(cor);
 const track=cor.querySelector('.track'),hint=cor.querySelector('.cor-hint'),frames=[];
-let built=false,pos=0,tgt=0,minP=0,maxP=0;
+const cv=cor.querySelector('canvas'),cx=cv.getContext('2d');
+const SPR={"idle": ["....DDDD....", "..DDDDDDDD..", ".DDDDDDDDDD.", ".DDDDDDDDDD.", ".DDWWWWWWDD.", ".DWWWKWWKWD.", ".DWWWKWWKWD.", "..WWWWWWWW..", "...WWWWWW...", "...GGGGGG...", "..GGKKKKRG..", "..GGKLLKGG..", "...GGGGGG...", "....D..D....", "....D..D....", "...DD..DD..."], "w1": ["....DDDD....", "..DDDDDDDD..", ".DDDDDDDDDD.", ".DDDDDDDDDD.", ".DDWWWWWWDD.", ".DWWWKWWKWD.", ".DWWWKWWKWD.", "..WWWWWWWW..", "...WWWWWW...", "...GGGGGG...", "..GGKKKKRG..", "..GGKLLKGG..", "...GGGGGG...", "...D...D....", "..D.....D...", ".DD.....DD.."], "w2": ["....DDDD....", "..DDDDDDDD..", ".DDDDDDDDDD.", ".DDDDDDDDDD.", ".DDWWWWWWDD.", ".DWWWKWWKWD.", ".DWWWKWWKWD.", "..WWWWWWWW..", "...WWWWWW...", "...GGGGGG...", "..GGKKKKRG..", "..GGKLLKGG..", "...GGGGGG...", "....DD......", "....D.D.....", "...DD.DD...."], "shot": ["....DDDD....", "..DDDDDDDD..", ".DDDDDDDDDD.", ".DDDDDDDDDD.", ".DDWWWWDDDD.", ".DWWWKKKKKL.", ".DWWWKKRKKL.", "..WWWKKKKKL.", "...WWWWWW...", "...GGGGGG...", "..GGGGGGG...", "...GGGGGG...", "...GGGGGG...", "....D..D....", "....D..D....", "...DD..DD..."]};
+const PAL={D:'#4a4a4a',W:'#e8e8e8',G:'#9a9a9a',K:'#121212',R:'#e5484d',L:'#cfcfcf'};
+let last='';
+const draw=(n,dir,up)=>{
+  const k=n+dir+up;if(k===last)return;last=k;
+  cx.clearRect(0,0,12,17);cx.save();if(dir<0){cx.translate(12,0);cx.scale(-1,1)}
+  SPR[n].forEach((row,y)=>{for(let x=0;x<12;x++){const c=row[x];if(c!=='.'){cx.fillStyle=PAL[c];cx.fillRect(x,y+1-up,1,1)}}});
+  cx.restore();
+};
+let built=false,pos=0,tgt=0,minP=0,maxP=0,dir=1,walked=0,still=0,prev=0;
 const clamp=v=>Math.max(minP,Math.min(maxP,v));
+const live=()=>frames.filter(f=>!f.classList.contains('bad'));
 const measure=()=>{
   for(const f of frames)f.c=f.offsetLeft+f.offsetWidth/2;
-  const live=frames.filter(f=>!f.classList.contains('bad'));
-  if(!live.length)return;
-  minP=live[0].c-innerWidth/2;maxP=live[live.length-1].c-innerWidth/2;
+  const l=live();if(!l.length)return;
+  minP=l[0].c-innerWidth/2;maxP=l[l.length-1].c-innerWidth/2;
   tgt=clamp(tgt);pos=clamp(pos);
 };
 const go=d=>{tgt=clamp(tgt+d);hint.classList.add('gone')};
 const step=s=>{
-  const mid=tgt+innerWidth/2,cs=frames.filter(f=>!f.classList.contains('bad')).map(f=>f.c);
+  const mid=tgt+innerWidth/2,cs=live().map(f=>f.c);
   let i=0,b=1e9;cs.forEach((c,j)=>{const a=Math.abs(c-mid);if(a<b){b=a;i=j}});
   i=Math.max(0,Math.min(cs.length-1,i+s));tgt=clamp(cs[i]-innerWidth/2);hint.classList.add('gone');
 };
@@ -69,34 +79,42 @@ const load=f=>{
   const im=new Image();im.decoding='async';im.alt='';
   im.onload=()=>{f.classList.add('ok');measure()};
   im.onerror=()=>{if(im.dataset.f){f.classList.add('bad');measure()}else{im.dataset.f=1;im.src=im.src.replace('.webp','.jpg')}};
-  im.src=f._src;f.append(im);
+  im.src=f._src;f.querySelector('.pic').append(im);
 };
 const build=()=>{
-  built=true;
+  built=true;frames.push(track.querySelector('.msign'));
   items.forEach((it,i)=>{
     if(it.classList.contains('gone'))return;
     const f=document.createElement('div');
-    f.className='cf';f.dataset.i=i;f.dataset.n=`REC / ${pad(i+1)}`;f._src=it.querySelector('img').src;
+    f.className='cf';f.dataset.i=i;f._src=it.querySelector('img').src;
+    const r=parseFloat(it.style.aspectRatio);if(r>0)f.style.setProperty('--r',r);
+    f.innerHTML=`<div class="pic"></div><p class="plate">${(it.querySelector('img').alt||'').replace(/\s+/,' ')}</p>`;
     frames.push(f);track.append(f);
   });
-  const end=document.createElement('div');end.className='cend';
+  const end=document.createElement('div');end.className='cf cend';
   end.innerHTML='<p>FRAGMENTS</p><span>END</span>';
   frames.push(end);track.append(end);
   measure();pos=tgt=minP;
 };
-const upd=()=>{
-  pos+=(tgt-pos)*.09;
-  track.style.transform=`translate3d(${(-pos).toFixed(1)}px,-50%,0)`;
+const upd=t=>{
+  const d0=(tgt-pos)*.09;pos+=d0;
+  track.style.transform=`translate3d(${(-pos).toFixed(1)}px,0,0)`;
   const iw=innerWidth,mid=pos+iw/2;
+  let near=null,nd=1e9;
   for(const f of frames){
-    const d=(f.c-mid)/iw,a=Math.abs(d);
+    const a=Math.abs(f.c-mid)/iw;
     if(a>1.4){if(f.vis!==0){f.style.visibility='hidden';f.vis=0}continue}
-    if(!f.loaded&&f.classList.contains('cf'))load(f);
+    if(!f.loaded&&!f.classList.contains('cend'))load(f);
     if(f.vis!==1){f.style.visibility='visible';f.vis=1}
-    const k=Math.min(a,1);
-    if(!rm)f.style.transform=`perspective(1200px) rotateY(${(Math.sign(d)*k*30).toFixed(2)}deg) scale(${(1-k*.16).toFixed(3)})`;
-    f.style.opacity=Math.max(0,1-Math.min(a,1.3)*.65).toFixed(3);
+    if(a<nd){nd=a;near=f}
   }
+  for(const f of frames)if(f.vis===1)f.classList.toggle('lit',f===near&&nd<.18);
+  // walker: walk while moving, raise the camera after standing in front of a photo for a moment
+  const moving=Math.abs(d0)>.4;
+  if(moving){dir=d0>0?1:-1;walked+=Math.abs(d0);still=t}
+  if(rm){draw('idle',dir,0);return}
+  if(moving){const k=(walked/16|0)%4;draw(k===0?'w1':k===2?'w2':'idle',dir,k%2?1:0)}
+  else draw(near&&nd<.18&&!near.classList.contains('cend')&&t-still>700?'shot':'idle',dir,0);
 };
 const setCor=on=>{
   corOn=on;if(on&&!built)build();
@@ -122,7 +140,7 @@ addEventListener('pointermove',e=>{
   if(!corOn||!dn)return;
   const d=e.clientX-dx;dx=e.clientX;mv+=Math.abs(d);go(-d*1.3);
 },{passive:true});
-cor.addEventListener('click',e=>{const f=e.target.closest('.cf');if(f&&mv<8)items[+f.dataset.i].click()});
+cor.addEventListener('click',e=>{const f=e.target.closest('.cf:not(.cend)');if(f&&mv<8)items[+f.dataset.i].click()});
 addEventListener('keydown',e=>{
   if(!corOn||window.lbOpen)return;
   if(e.key==='Escape'){setCor(false);return}
@@ -144,7 +162,7 @@ bar.addEventListener('click',e=>{
 
 // one loop
 const tick=()=>{
-  if(corOn)upd();
+  if(corOn)upd(performance.now());
   else if(fine&&lt.classList.contains('on')){
     lx+=(px-lx)*.15;ly+=(py-ly)*.15;
     lt.style.setProperty('--x',lx+'px');lt.style.setProperty('--y',ly+'px');
