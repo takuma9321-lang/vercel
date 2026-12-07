@@ -11,23 +11,56 @@ if(window.Lenis&&!rm){
 }
 
 // image grid (data-dir / data-count / data-tag on #grid)
+// data-layout="editorial": photo-book rows on a 12-col grid, using data-ratios (w/h per photo, 0 = unknown)
 const g=$('#grid');
 if(g){
-  const{dir,count,tag}=g.dataset;
-  for(let i=1;i<=+count;i++){
-    const n=pad(i),d=document.createElement('div');
-    d.className='gallery-item ld reveal break-inside-avoid mb-4 group cursor-zoom-in relative overflow-hidden bg-black';
-    d.innerHTML=`<img class="fx-img" src="images/${dir}/${dir} (${i}).webp" loading="lazy" decoding="async" alt="${tag} ${n}"><div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-3 pointer-events-none"><span class="text-[8px] text-white/90 tracking-[0.3em] uppercase">${tag} / ${n}</span></div>`;
+  const{dir,count,tag,layout}=g.dataset,ed=layout==='editorial';
+  const R=(g.dataset.ratios||'').split(',').map(Number);
+  const make=i=>{
+    const n=pad(i),d=document.createElement('div'),r=R[i-1];
+    d.className='gallery-item ld reveal group cursor-zoom-in relative overflow-hidden bg-black'+(ed?'':' break-inside-avoid mb-4');
+    if(r>0)d.style.aspectRatio=r;
+    d.innerHTML=`<img class="fx-img" src="images/${dir}/${dir} (${i}).webp"${r>0?` width="${Math.round(r*1000)}" height="1000"`:''} loading="lazy" decoding="async" alt="${tag} ${n}">`+
+      (ed?'':`<div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-3 pointer-events-none"><span class="text-[8px] text-white/90 tracking-[0.3em] uppercase">${tag} / ${n}</span></div>`);
     const im=d.firstChild;
     const ok=()=>{im.classList.add('ok');d.classList.remove('ld')};
-    const gone=()=>d.classList.add('gone'); // missing photo: drop it from the grid
+    const gone=()=>{d.classList.add('gone');d.parentElement&&d.parentElement.classList.contains('ed-cell')&&d.parentElement.classList.add('gone')}; // missing photo: drop it
     im.onload=ok;
     im.onerror=()=>{if(im.dataset.f)return gone();im.dataset.f=1;im.src=im.src.replace('.webp','.jpg')};
-    g.append(d);
     // check early (before lazy-load) so missing photos never leave a hole or shift the layout
     if(location.protocol.startsWith('http')){
       const base=`images/${dir}/${dir} (${i})`,head=u=>fetch(u,{method:'HEAD'}).then(r=>r.ok);
       head(base+'.webp').then(w=>w||head(base+'.jpg').then(j=>{if(j){im.dataset.f=1;im.src=base+'.jpg'}else gone()})).catch(()=>{});
+    }
+    return d;
+  };
+  if(!ed){for(let i=1;i<=+count;i++)g.append(make(i))}
+  else{
+    const ids=[];for(let i=1;i<=+count;i++)if(R[i-1]!==0||!R.length)ids.push(i);
+    const ori=i=>(R[i-1]||.667)>1.1?'l':'p';
+    const cell=(i,s,sp,al,x='')=>{
+      const f=document.createElement('figure');
+      f.className=`ed-cell ed-${ori(i)}${x}`;f.style.gridColumn=`${s} / span ${sp}`;f.style.gridRow='1';f.style.alignSelf=al;
+      f.style.setProperty('--r',R[i-1]||.667);if(s+sp===13)f.style.justifySelf='end'; // keep right-edge photos flush right
+      f.append(make(i));
+      const c=document.createElement('figcaption');c.textContent=`${tag} ${pad(i)}`;f.append(c);
+      return f;
+    };
+    // pair templates [start, span, align, extra class]; every other row is mirrored, every third row is a single photo
+    const T={ll:[[1,7,'start'],[9,4,'end']],pp:[[2,4,'start'],[8,4,'start',' ed-drop']],pl:[[1,4,'end'],[6,7,'start']],lp:[[1,7,'start'],[9,4,'end']]};
+    let j=0,k=0;
+    while(j<ids.length){
+      const row=document.createElement('div');row.className='ed-row';
+      const a=ids[j],b=ids[j+1],mir=k%2===1;
+      if(b&&k%3!==2){
+        T[ori(a)+ori(b)].forEach(([s,sp,al,x],n)=>row.append(cell(n?b:a,mir?14-s-sp:s,sp,al,x)));
+        j+=2;
+      }else{
+        const l=ori(a)==='l';
+        row.append(cell(a,l?(mir?4:1):(mir?8:2),l?9:4,'start',' ed-solo'));
+        j++;
+      }
+      g.append(row);k++;
     }
   }
 }

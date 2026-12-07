@@ -45,6 +45,8 @@ Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）
 ## 実装済みの仕組み
 **fx.js**
 - `#grid` の data 属性（`data-dir` `data-count` `data-tag`）から画像を生成。パスは `images/${dir}/${dir} (${i}).webp`。読み込み失敗時は `.jpg` に1回だけ切り替え。
+- ギャラリー（`gallery.html`）は写真集風レイアウト：`#grid` に `data-layout="editorial"` と `data-ratios`（写真ごとの 幅/高さ、カンマ区切り、0=欠番）。12カラムの行を作り、縦長(p)/横長(l)の組み合わせ（ll / pp / pl / lp）でテンプレートを選ぶ。1行おきに左右反転、3行に1回は1枚だけの行。写真の高さは画面の約78%まで。各写真の下に `REC 07` の小さな番号。スマホは1列（縦長は幅76%で左右交互）。トップ（`index.html`）は従来のマソンリーのまま。
+  - **写真を追加・差し替えたら `data-ratios` を更新すること**（欠番扱いの 0 のままだと表示されない）。比率は Pillow で `w/h` を小数3桁で出す。
 - 存在しない写真は自動で非表示（`.gone`）。ページ表示時に HEAD リクエストで .webp → .jpg の有無を先に確認し、無ければ一覧・ライトボックス・Shutter・回廊のすべてから外す（http(s) のときのみ。file:// では読み込み失敗時に外す）。
 - 画像は読み込み前に `.ld`（aspect-ratio 2/3）の枠を確保し、読み込み後にピントが合うように表示（`.fx-img` → `.ok`）。
 - ライトボックスは JS で生成（REC カウンタ、矢印キー、スワイプ、スライド切替）。`window.lbOpen` で開閉状態を公開。
@@ -58,7 +60,7 @@ Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）
 - Corridor: **横スクロール**の回廊。写真を横一列に並べ、中央から離れた写真ほど `rotateY` で奥へ向き・縮小・暗くなる（壁のように見える）。ホイール（縦横どちらも）/横ドラッグ/←→キー（1枚ずつ）/Home・End で移動。末尾に「FRAGMENTS / END」。`data-lenis-prevent` で Lenis を無効化。画面の約1.4倍以内に近づいた写真だけ遅延読み込み。リサイズ時は位置を再計測。
 
 ## 既知の問題・未対応
-1. `gallery_pics (23)` と `(35)` が欠番（WebPもJPGも無い）。表示上は自動で非表示になるが、元画像は復元したい。
+1. `gallery_pics (23)` と `(35)` が欠番（WebPもJPGも無い）。表示上は自動で非表示になるが、元画像は復元したい。復元したら `data-ratios` の23番目・35番目も実際の比率に直す。
    - まず `git show --name-only a114262 -- images/gallery_pics/` などで、a114262 に実在するファイル名（.webp か .jpg か）を確認する。
    - 復元例（WebPの場合）:
      `git checkout a114262 -- "images/gallery_pics/gallery_pics (23).webp" "images/gallery_pics/gallery_pics (35).webp"`
