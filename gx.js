@@ -5,20 +5,13 @@ const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 const items=[...document.querySelectorAll('.gallery-item')];
 if(!items.length)return;
 const N=items.length;
-let lightOn=false,corOn=false,mainVis=true;
-let px=innerWidth/2,py=innerHeight/2,lx=px,ly=py;
+let corOn=false;
 
 // ---- control bar
 const bar=document.createElement('div');bar.className='gx-bar';
-bar.innerHTML='<button data-a="grid" class="on">Grid</button><button data-a="cor">Corridor</button><i class="sep"></i><button data-a="light" class="lt">Light</button><button data-a="shot"><span style="color:#e5484d">●</span> Shutter</button>';
+bar.innerHTML='<button data-a="grid" class="on">Grid</button><button data-a="cor">Corridor</button><i class="sep"></i><button data-a="shot"><span style="color:#e5484d">●</span> Shutter</button>';
 document.body.append(bar);
 const bGrid=bar.querySelector('[data-a=grid]'),bCor=bar.querySelector('[data-a=cor]');
-
-// ---- 1. light: dark gallery lit only around the cursor
-const lt=document.createElement('div');lt.className='gx-light';document.body.append(lt);
-if(!fine)lt.style.setProperty('--r','58vw');
-const upLight=()=>lt.classList.toggle('on',lightOn&&mainVis&&!corOn);
-new IntersectionObserver(e=>{mainVis=e[0].isIntersecting;upLight()}).observe($('main'));
 
 // ---- 3. shutter: random photo
 const deck=[];let ac;
@@ -191,7 +184,6 @@ const setCor=on=>{
   bGrid.classList.toggle('on',!on);bCor.classList.toggle('on',on);
   document.documentElement.style.overflow=on?'hidden':'';
   if(on){hint.classList.remove('gone');requestAnimationFrame(measure)}
-  upLight();
 };
 addEventListener('resize',()=>{if(built)measure()});
 
@@ -206,7 +198,6 @@ cor.addEventListener('pointerdown',e=>{dn=1;dx=e.clientX;mv=0;vel=0;vt=performan
 // flick: keep walking in the swipe direction, like native scrolling
 addEventListener('pointerup',()=>{if(dn&&corOn&&Math.abs(vel)>.25&&performance.now()-vt<80)go(-vel*420);dn=0});
 addEventListener('pointermove',e=>{
-  if(fine){px=e.clientX;py=e.clientY}
   if(!corOn||!dn)return;
   const d=e.clientX-dx,now=performance.now();dx=e.clientX;mv+=Math.abs(d);if(mv>=8)go(-d*1.3);
   vel=vel*.6+(d/Math.max(1,now-vt))*.4;vt=now;
@@ -233,17 +224,12 @@ bar.addEventListener('click',e=>{
   const a=b.dataset.a;
   if(a==='grid')setCor(false);
   if(a==='cor')setCor(true);
-  if(a==='light'){lightOn=!lightOn;b.classList.toggle('on',lightOn);upLight()}
   if(a==='shot')shot();
 });
 
 // one loop
 const tick=()=>{
   if(corOn)upd(performance.now());
-  else if(fine&&lt.classList.contains('on')){
-    lx+=(px-lx)*.15;ly+=(py-ly)*.15;
-    lt.style.setProperty('--x',lx+'px');lt.style.setProperty('--y',ly+'px');
-  }
   requestAnimationFrame(tick);
 };
 requestAnimationFrame(tick);

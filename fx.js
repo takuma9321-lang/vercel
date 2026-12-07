@@ -40,32 +40,38 @@ if(g){
   };
   if(!ed){for(let i=1;i<=+count;i++)g.append(make(i))}
   else{
-    const ids=[];for(let i=1;i<=+count;i++)if(R[i-1]!==0||!R.length)ids.push(i);
-    const ori=i=>(R[i-1]||.667)>1.1?'l':'p';
-    const cell=(i,s,sp,al,x='')=>{
-      const f=document.createElement('figure');
-      f.className=`ed-cell ed-${ori(i)}${x}`;f.style.gridColumn=`${s} / span ${sp}`;f.style.gridRow='1';f.style.alignSelf=al;
-      f.style.setProperty('--r',R[i-1]||.667);if(s+sp===13)f.style.justifySelf='end'; // keep right-edge photos flush right
+    // in-between density: rows of 2-3 photos sized by aspect ratio (equal height within a row),
+    // with some editorial rhythm: side margins on some rows, a dropped photo now and then, a single feature photo every 6th row
+    const cells=[];
+    for(let i=1;i<=+count;i++){
+      if(R.length&&R[i-1]===0)continue;
+      const f=document.createElement('figure'),r=R[i-1]||.667;
+      f.className=`ed-cell ed-${r>1.1?'l':'p'}`;f.r=r;f.style.setProperty('--r',r);
       f.append(make(i));
       const c=document.createElement('figcaption');c.textContent=`${tag} ${pad(i)}`;f.append(c);
-      return f;
-    };
-    // pair templates [start, span, align, extra class]; every other row is mirrored, every third row is a single photo
-    const T={ll:[[1,7,'start'],[9,4,'end']],pp:[[2,4,'start'],[8,4,'start',' ed-drop']],pl:[[1,4,'end'],[6,7,'start']],lp:[[1,7,'start'],[9,4,'end']]};
-    let j=0,k=0;
-    while(j<ids.length){
-      const row=document.createElement('div');row.className='ed-row';
-      const a=ids[j],b=ids[j+1],mir=k%2===1;
-      if(b&&k%3!==2){
-        T[ori(a)+ori(b)].forEach(([s,sp,al,x],n)=>row.append(cell(n?b:a,mir?14-s-sp:s,sp,al,x)));
-        j+=2;
-      }else{
-        const l=ori(a)==='l';
-        row.append(cell(a,l?(mir?4:1):(mir?8:2),l?9:4,'start',' ed-solo'));
-        j++;
-      }
-      g.append(row);k++;
+      cells.push(f);
     }
+    let mob=null;
+    const lay=()=>{
+      const m=innerWidth<768;if(m===mob)return;mob=m;
+      g.querySelectorAll('.ed-row').forEach(r=>r.remove());
+      const MAX=m?2:3,WT=m?2.3:3.8;
+      let j=0,k=0;
+      while(j<cells.length){
+        const row=document.createElement('div');row.className='ed-row';
+        const grp=[cells[j]],feat=!m&&k%6===5;let w=cells[j].r;
+        if(!feat)while(grp.length<MAX&&j+grp.length<cells.length&&w+cells[j+grp.length].r<=WT){w+=cells[j+grp.length].r;grp.push(cells[j+grp.length])}
+        if(grp.length===1&&!m)row.classList.add('solo',k%2?'r':'l'); // single feature photo, offset left/right
+        else if(!m&&k%3)row.classList.add(k%2?'il':'ir');            // some rows leave a margin on one side
+        grp.forEach((c,n)=>{
+          c.style.flex=grp.length>1||m?`${c.r} ${c.r} 0`:'';           // width proportional to aspect ratio = equal heights in a row
+          c.classList.toggle('ed-drop',!m&&grp.length>1&&k%2===1&&n===1);
+          row.append(c);
+        });
+        g.append(row);j+=grp.length;k++;
+      }
+    };
+    lay();addEventListener('resize',lay);
   }
 }
 

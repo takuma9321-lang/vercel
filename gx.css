@@ -4,12 +4,9 @@
 .gx-bar button:hover{color:#fff}
 .gx-bar button.on{color:#fff;background:rgba(255,255,255,.08)}
 .gx-bar .sep{width:1px;background:rgba(255,255,255,.12);margin:4px 4px}
-.gx-bar.cormode .lt,.gx-bar.cormode .sep{display:none}
+.gx-bar.cormode .sep{display:none}
 @media (max-width:480px){.gx-bar{letter-spacing:.15em}.gx-bar button{padding:10px 9px}}
 
-/* light: everything dark except around the cursor (screen centre on touch) */
-.gx-light{position:fixed;inset:0;z-index:30;pointer-events:none;opacity:0;transition:opacity .6s;background:radial-gradient(circle var(--r,260px) at var(--x,50%) var(--y,50%),transparent 0,rgba(5,5,5,.5) 55%,rgba(5,5,5,.88) 100%)}
-.gx-light.on{opacity:1}
 
 /* shutter flash */
 .gx-flash{position:fixed;inset:0;z-index:95;background:#fff;opacity:0;pointer-events:none}

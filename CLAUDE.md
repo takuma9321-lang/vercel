@@ -24,14 +24,14 @@
 ## 動作確認
 - リポジトリ直下で `python -m http.server 8000` → http://localhost:8000 と http://localhost:8000/gallery.html を開く
 - `file://` で直接開かない（本番と挙動が変わることがある）
-- 確認項目: 画像が全部出るか（欠番・リンク切れ）、ライトボックス、ページ遷移、ギャラリーの Grid / Corridor / Light / Shutter、スマホ幅表示、コンソールエラー
+- 確認項目: 画像が全部出るか（欠番・リンク切れ）、ライトボックス、ページ遷移、ギャラリーの Grid / Corridor / Shutter、スマホ幅表示、コンソールエラー
 
 ## 構成
 ```
 index.html        トップ（ヒーロー + 厳選10枚 + About）
 gallery.html      作品アーカイブ（41枚 + About）
 fx.css / fx.js    両ページ共通（演出・グリッド生成・ライトボックス）
-gx.css / gx.js    ギャラリー専用（Light / Shutter / Corridor）
+gx.css / gx.js    ギャラリー専用（Shutter / Corridor）
 .gitignore        コミットしないファイル（convert_to_webp.py, update_gallery.py, node_modules）
 .vercelignore     公開しないファイル（CLAUDE.md など）
 CLAUDE.md         このファイル（公開しない）
@@ -46,7 +46,7 @@ Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）
 ## 実装済みの仕組み
 **fx.js**
 - `#grid` の data 属性（`data-dir` `data-count` `data-tag`）から画像を生成。パスは `images/${dir}/${dir} (${i}).webp`。読み込み失敗時は `.jpg` に1回だけ切り替え。
-- ギャラリー（`gallery.html`）は写真集風レイアウト：`#grid` に `data-layout="editorial"` と `data-ratios`（写真ごとの 幅/高さ、カンマ区切り、0=欠番）。12カラムの行を作り、縦長(p)/横長(l)の組み合わせ（ll / pp / pl / lp）でテンプレートを選ぶ。1行おきに左右反転、3行に1回は1枚だけの行。写真の高さは画面の約78%まで。各写真の下に `REC 07` の小さな番号。スマホは1列（縦長は幅76%で左右交互）。トップ（`index.html`）は従来のマソンリーのまま。
+- ギャラリー（`gallery.html`）は「写真集風」と「元のタイル」の中間の密度：`#grid` に `data-layout="editorial"` と `data-ratios`（写真ごとの 幅/高さ、カンマ区切り、0=欠番）。flex の行に2〜3枚（縦横比の合計 3.8 まで）を並べ、`flex-grow` を縦横比にして同じ行の高さをそろえる。6行に1回は1枚だけの行（左右交互に寄せる）、一部の行は片側に余白、奇数行の2枚目を少し下げる。各写真の下に `REC 07`。スマホは1行に1〜2枚（合計 2.3 まで）。画面幅768px をまたいだら組み直す。トップ（`index.html`）は従来のマソンリーのまま。
   - **写真を追加・差し替え・削除したら `python update_gallery.py` を実行する**（リポジトリ直下、`.gitignore` 済み）。`images/gallery_pics` を数えて `data-count` と `data-ratios` を書き換える。番号の抜けは 0（欠番）になり自動で飛ばされる。
   - 実行し忘れた場合: `data-count` を超える番号の写真は表示されない。比率が無い写真は縦長として配置され、読み込み後に大きさだけ実際の比率に直る。
 - 存在しない写真は自動で非表示（`.gone`）。ページ表示時に HEAD リクエストで .webp → .jpg の有無を先に確認し、無ければ一覧・ライトボックス・Shutter・回廊のすべてから外す（http(s) のときのみ。file:// では読み込み失敗時に外す）。
@@ -56,8 +56,7 @@ Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）
 - `prefers-reduced-motion` では演出を止める。
 
 **gx.js**（ギャラリーのみ。`fx.js` の後に読み込む）
-- 画面下の操作バー: Grid / Corridor / Light / Shutter
-- Light: 全体を暗くしてカーソル周辺だけ明るくする（タッチ端末は画面中央）。**初期状態はオフ**（ボタンでオン）
+- 画面下の操作バー: Grid / Corridor / Shutter（Light モードはユーザー希望で削除済み）
 - Shutter: 未表示の写真からランダムに1枚。フラッシュ + WebAudioのシャッター音。壊れた画像は飛ばす
 - Corridor: **美術館を横から見た回廊**。壁に額装した写真（下に `REC 07` のプレート）、天井からのスポットライト、床の線。画面中央にドット絵のちびカメラマン（オリジナル。canvas 16×22 にパーツ合成：頭 `P.h`（f正面/u見上げ/b目閉じ）、体 `P.b`、脚 `P.l`（i/w1/w2/t背伸び/s座り）、腕 `P.x`。色は白・グレー・黒＋カメラの REC ランプだけ赤）。
   - スクロール/横ドラッグ/フリック/←→キー（1枚ずつ）/Home・End で歩く。追従 0.065、ホイール係数 0.8、歩きコマは 38px ごと・最短 130ms（ゆったり歩く）。いちばん近い写真だけスポットライトが点く。
