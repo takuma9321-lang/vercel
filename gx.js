@@ -131,7 +131,7 @@ document.addEventListener('visibilitychange',()=>AU.vis(document.hidden));
 const cor=document.createElement('div');cor.className='cor3d';cor.setAttribute('data-lenis-prevent','');
 cor.innerHTML=
   '<div class="track"><div class="wall"></div><div class="floor"></div><div class="cf cend msign"><p>FRAGMENTS</p><span>PHOTO EXHIBITION</span></div></div>'+
-  '<div class="walker"><canvas width="16" height="22"></canvas><i></i><b class="bub"></b></div>'+
+  '<div class="walker"><canvas width="22" height="32"></canvas><i></i><b class="bub"></b></div>'+
   '<p class="cor-hint">Auto walk · Scroll or drag to take over · Tap a photo</p>'+
   '<div class="mhud"><p class="mlab"><b>●</b> Exhibition mode</p><div class="mbtns"><button data-m="auto" class="on">Auto</button><button data-m="snd">Sound</button><button data-m="exit">Exit ✕</button></div></div>'+
   '<div class="gate"><i class="door l"></i><i class="door r"></i><div class="gin"><p class="t1">FRAGMENTS</p><p class="t2">PHOTO EXHIBITION</p><p class="t3">美術館モード — 写真の回廊を歩きます</p><div class="gb"><button data-g="1">♪ Enter with sound</button><button data-g="0">Enter without sound</button></div></div></div>';
@@ -140,34 +140,25 @@ const track=cor.querySelector('.track'),hint=cor.querySelector('.cor-hint'),bub=
 const gate=cor.querySelector('.gate'),hud=cor.querySelector('.mhud'),bAuto=hud.querySelector('[data-m=auto]'),bSnd=hud.querySelector('[data-m=snd]');
 const cv=cor.querySelector('canvas'),cx=cv.getContext('2d');
 
-// sprite parts (12 wide). heads: f=front u=looking up b=eyes closed; legs: cA/cB/pA/pB=walk cycle (S=far leg) i=idle w2=jump t=tiptoe s=sitting; x=extra arm pixels
-const P={
-  h:{ // heads (12x9)
-    f:["....DDDD....","..DDDDDDDD..",".DDDDDDDDDD.",".DDDDDDDDDD.",".DDWWWWWWDD.",".DWWWKWWKWD.",".DWWWKWWKWD.","..WWWWWWWW..","...WWWWWW..."],
-    u:["....DDDD....","..DDDDDDDD..",".DDDDDDDDDD.",".DDWWWWWWDD.",".DWWWKWWKWD.",".DWWWKWWKWD.",".DWWWWWWWWD.","..WWWWWWWW..","...WWWWWW..."],
-    b:["....DDDD....","..DDDDDDDD..",".DDDDDDDDDD.",".DDDDDDDDDD.",".DDWWWWWWDD.",".DWWWWWWWWD.",".DWWKKWKKWD.","..WWWWWWWW..","...WWWWWW..."]},
-  b:["...GGGGGG...","..GGKKKKRG..","..GGKLLKGG..","...GGGGGG..."], // body with camera (12x4)
-  l:{cA:["....S.D.....","...S...D....","..SS....DD.."],cB:["....D.S.....","...D...S....","..DD....SS.."],pA:["....SD......","....S.DD....","...SS......."],pB:["....DS......","....D.SS....","...DD......."],
-     i:["....D..D....","....D..D....","...DD..DD..."],w1:["...D...D....","..D.....D...",".DD.....DD.."],w2:["....DD......","....D.D.....","...DD.DD...."],
-     t:["....D..D....","....D..D....","....D..D....","....D..D...."],s:["...DDDDDDDD."]},
-  x:{armB:[[1,10,'G'],[0,11,'W']],armF:[[10,11,'G'],[11,11,'W']],
-     point:[[10,9,'G'],[11,8,'G'],[12,7,'G'],[13,6,'G'],[13,5,'W']],
-     hold:[[1,9,'G'],[0,8,'G'],[-1,7,'G'],[-1,6,'G'],[-1,5,'W'],[10,9,'G'],[11,8,'G'],[12,7,'G'],[12,6,'G'],[12,5,'W']],
-     clap1:[[10,10,'W'],[11,10,'W']],clap2:[[10,9,'W'],[12,11,'W']]}
-};
-const PAL={D:'#4a4a4a',W:'#e8e8e8',G:'#9a9a9a',K:'#121212',R:'#e5484d',L:'#cfcfcf',S:'#303030'}; // S = far leg (darker)
-const WALK=[{l:'cA',x:'armB'},{l:'cA',bob:1,x:'armB'},{l:'pB'},{l:'pB'},{l:'cB',x:'armF'},{l:'cB',bob:1,x:'armF'},{l:'pA'},{l:'pA'}];
+// sprite: original big-headed (~2 heads tall) dreamy chibi in flat RPG-style pixels, side view, 22x32 canvas.
+// head rows (eye variants f/u/b made in code), body rows, legs (stand / A,B = stride / t tiptoe / sit), arm overlays (pixels relative to body top)
+const SP={head:["......KKKKK.........", "....KKHHHHHKK.......", "...KHHhhHHHHHK......", "..KHHhhHHHHHHHK.....", "..KHHHHHHHHHHHHK....", ".KHHHHHHHHHHHHHK....", ".KHHHHHHHHHHHHHHK...", ".KHHHHHHHHFFFFFFK...", ".KHHHHHHHFFFFFFFK...", ".KHHHHHHHFFFFEFFK...", ".KHHHHHHHFFFFEFFK...", ".KHHHHHHHfFFFFFFK...", "..KHHHHHHfFFFFFK....", "..KHHHHHHKfFFFK.....", "...KKKKKK.KKKK......"],body:[".......KJJJJK.......", "......KJJJJJJK......", ".....KJJJJJJJJK.....", ".....KJJJJJJJJK.....", ".....KjJJJJJJjK.....", "......KKKKKKKK......"],legs:{"stand": ["......KPPKPPK.......", "......KPPKPPK.......", "......KWWKWWK.......", "......KSSKSSSK......", ".......KK.KKK......."], "A": ["......KpPKPPK.......", ".....KpWK.KWPK......", "....KSSK...KSSSK....", ".....KK.....KKK....."], "B": ["......KPPKpPK.......", ".....KPWK.KWpK......", "....KSSK...KSSSK....", ".....KK.....KKK....."], "t": ["......KPPKPPK.......", "......KPPKPPK.......", "......KWWKWWK.......", "......KWWKWWK.......", ".......KSKKSK.......", "........K..K........"], "sit": ["......KPPPPPPWWSSK..", ".......KKKKKKKKKK..."]},arm:{"down": [[10, 1, "a"], [10, 2, "a"], [10, 3, "a"], [10, 4, "F"]], "back": [[9, 1, "a"], [8, 2, "a"], [7, 3, "a"], [6, 4, "F"]], "fwd": [[11, 1, "a"], [12, 2, "a"], [13, 3, "a"], [14, 4, "F"]], "point": [[11, 1, "a"], [12, 0, "a"], [13, -1, "a"], [14, -2, "a"], [15, -3, "F"]], "hold": [[11, 1, "a"], [12, 0, "a"], [12, -1, "a"], [12, -2, "F"], [7, 1, "a"], [6, 0, "a"], [6, -1, "a"], [6, -2, "F"]], "clap1": [[11, 1, "a"], [12, 2, "a"], [13, 2, "F"], [14, 2, "F"]], "clap2": [[11, 1, "a"], [12, 1, "a"], [13, 0, "F"], [15, 3, "F"]]}};
+const PAL={"K": "#120d10", "H": "#423342", "h": "#5e4a5c", "F": "#f4e2d6", "f": "#dcc4b6", "E": "#1e161c", "J": "#708068", "j": "#566450", "a": "#606e58", "P": "#463a44", "p": "#342a32", "W": "#e2ded2", "S": "#422c28"};
+const WALK=[{legs:'A',arm:'back'},{},{legs:'B',arm:'fwd'},{}]; // stride, stand, other stride, stand
 let last='';
 const draw=(s,dir)=>{
   const k=JSON.stringify(s)+dir;if(k===last)return;last=k;
-  const{h='f',hx=0,hy=0,l='i',x=null,dy=0,bob=0}=s,sit=l==='s',by=dy+(sit?2:0)+bob; // bob moves head+body only (legs stay on the floor)
-  cx.clearRect(0,0,16,22);cx.save();if(dir<0){cx.translate(16,0);cx.scale(-1,1)}
-  const put=(i,y,c)=>{if(c!=='.'){cx.fillStyle=PAL[c];cx.fillRect(i+2,y+5,1,1)}};
-  const L=P.l[l],ly=l==='t'?12:16-L.length;
-  L.forEach((r,y)=>{for(let i=0;i<12;i++)put(i,ly+y+(l==='t'||sit?0:dy),r[i])});
-  P.b.forEach((r,y)=>{for(let i=0;i<12;i++)put(i,9+y+by,r[i])});
-  P.h[h].forEach((r,y)=>{for(let i=0;i<12;i++)put(i+hx,y+by+hy,r[i])});
-  if(x)P.x[x].forEach(([i,y,c])=>put(i,y+by,c));
+  const{h='f',arm='down',legs='stand',lift=0,hx=0,hy=0}=s;
+  cx.clearRect(0,0,22,32);cx.save();if(dir<0){cx.translate(22,0);cx.scale(-1,1)}
+  const put=(x,y,c)=>{if(c&&c!=='.'){cx.fillStyle=PAL[c];cx.fillRect(x+1,y+4+lift,1,1)}};
+  const L=SP.legs[legs],ly=26-L.length,bob=5-L.length; // shorter legs (stride/sit) lower the body, longer (tiptoe) raise it
+  L.forEach((r,y)=>{for(let x=0;x<20;x++)put(x,ly+y,r[x])});
+  SP.body.forEach((r,y)=>{for(let x=0;x<20;x++)put(x,15+y+bob,r[x])});
+  SP.head.forEach((r,y)=>{for(let x=0;x<20;x++){let c=r[x];
+    if(h==='u'){if(y===10&&x===13)c='F';if(y===8&&x===13)c='E'}
+    if(h==='b'){if(y===9&&x===13)c='F';if(y===10&&(x===12||x===13))c='K'}
+    put(x+hx,y+bob+hy,c)}});
+  SP.arm[arm].forEach(([x,y,c])=>put(x,15+y+bob,c));
   cx.restore();
 };
 
@@ -227,16 +218,16 @@ const FX={
   fix:pic=>pic.animate([{transform:'rotate(0)'},{transform:'rotate(4deg)',offset:.12},{transform:'rotate(4deg)',offset:.5},{transform:'rotate(-1deg)',offset:.68},{transform:'rotate(0)'}],{duration:2000,easing:'ease-in-out'})
 };
 const ACT={
-  point:{d:1500,b:'!',se:[[.12,'bang']],f:t=>({h:'u',x:t>.12?'point':null})},
+  point:{d:1500,b:'!',se:[[.12,'bang']],f:t=>({h:'u',arm:t>.12?'point':'down'})},
   nod:{d:1600,se:[[.25,'nod'],[.75,'nod']],f:t=>{const k=(t*4|0)%2;return{h:k?'b':'u',hy:k}}},
-  jump:{d:1500,b:'♪',se:[[0,'jump'],[.5,'jump']],f:t=>{const p=(t*2)%1,up=Math.round(Math.sin(p*Math.PI)*3);return{h:'b',dy:-up,l:up>1?'w2':'i'}}},
-  present:{d:2400,b:'♡',fx:'present',se:[[.1,'sparkle'],[.75,'sparkle']],f:t=>t>.18&&t<.8?{h:'f',x:'hold'}:{h:'u'}},
-  clap:{d:1600,b:'♡',se:[[.111,'clap'],[.333,'clap'],[.555,'clap'],[.777,'clap']],f:t=>({h:'b',x:(t*9|0)%2?'clap1':'clap2'})},
+  jump:{d:1500,b:'♪',se:[[0,'jump'],[.5,'jump']],f:t=>{const p=(t*2)%1,up=Math.round(Math.sin(p*Math.PI)*4);return{h:'b',lift:-up,legs:up>1?'B':'stand',arm:up>1?'fwd':'down'}}},
+  present:{d:2400,b:'♡',fx:'present',se:[[.1,'sparkle'],[.75,'sparkle']],f:t=>t>.18&&t<.8?{h:'f',arm:'hold'}:{h:'u'}},
+  clap:{d:1600,b:'♡',se:[[.111,'clap'],[.333,'clap'],[.555,'clap'],[.777,'clap']],f:t=>({h:'b',arm:(t*9|0)%2?'clap1':'clap2'})},
   spin:{d:1100,se:[[0,'whoosh']],f:t=>({h:'f',flip:(t*6|0)%2})},
-  tiptoe:{d:1800,se:[[0,'tick'],[.33,'tick'],[.66,'tick']],f:t=>({h:'u',dy:-1,l:'t',hx:(t*3|0)%2})},
+  tiptoe:{d:1800,se:[[0,'tick'],[.33,'tick'],[.66,'tick']],f:t=>({h:'u',legs:'t',hx:(t*3|0)%2})},
   tilt:{d:1600,b:'?',se:[[.15,'q']],f:t=>({h:'u',hx:t>.15?1:0})},
-  sit:{d:2400,b:'…',se:[[.1,'thud'],[.3,'dots']],f:t=>t<.1||t>.92?{h:'f'}:{h:'u',l:'s'}},
-  fix:{d:2000,b:'!',fx:'fix',se:[[.1,'click'],[.6,'click'],[.72,'chime']],f:t=>t>.3&&t<.7?{h:'u',x:'point'}:{h:'u'}},
+  sit:{d:2400,b:'…',se:[[.1,'thud'],[.3,'dots']],f:t=>t<.1||t>.92?{h:'f'}:{h:'u',legs:'sit'}},
+  fix:{d:2000,b:'!',fx:'fix',se:[[.1,'click'],[.6,'click'],[.72,'chime']],f:t=>t>.3&&t<.7?{h:'u',arm:'point'}:{h:'u'}},
   bow:{d:1500,se:[[.3,'chime']],f:t=>{const k=(t*2)%1>.25&&(t*2)%1<.75;return{h:'b',hy:k?2:0,hx:k?1:0}}}
 };
 const actDeck=[];
@@ -303,8 +294,8 @@ const upd=t=>{
     else{const s=act.a.f(p);draw(s,s.flip?-1:1);return}
   }
   if(moving){
-    // 8-frame pixel walk cycle: contact, down (body sinks 1px), passing, passing; then the other leg. ~16px per frame, at most ~10fps
-    const k=(walked/16|0)%8;if(k!==wk&&t-wkT>95){wk=k;wkT=t;if(k===0||k===4)AU.se('step')}
+    // pixel walk cycle: stride, stand, other stride, stand. ~22px walked per frame, at most ~7fps; footstep on each stride
+    const k=(walked/22|0)%4;if(k!==wk&&t-wkT>140){wk=k;wkT=t;if(k===0||k===2)AU.se('step')}
     draw(WALK[wk],dir);
   }else{
     // idle: blink now and then; in front of a photo, look up at it for a while

@@ -64,10 +64,10 @@ body.in-cor #main-nav,body.in-cor .gx-bar{opacity:0;pointer-events:none}
 .bench{flex:none;align-self:flex-end;width:170px;height:46px;margin:0 -50px;transform:translateY(16px);border-radius:4px 4px 0 0;
   background:linear-gradient(#5a2a24,#2e1411) 0 0/100% 15px no-repeat,linear-gradient(90deg,transparent 12px,#9a7a3c 12px 17px,transparent 17px calc(100% - 17px),#9a7a3c calc(100% - 17px) calc(100% - 12px),transparent 0) 0 15px/100% 31px no-repeat}
 /* walker */
-.walker{position:absolute;left:50%;bottom:calc(var(--floor) - 18px);transform:translateX(-50%);z-index:2;pointer-events:none;width:96px}
-.walker canvas{display:block;width:96px;height:132px;image-rendering:pixelated;image-rendering:crisp-edges}
+.walker{position:absolute;left:50%;bottom:calc(var(--floor) - 14px);transform:translateX(-50%);z-index:2;pointer-events:none;width:88px}
+.walker canvas{display:block;width:88px;height:128px;image-rendering:pixelated;image-rendering:crisp-edges}
 .walker i{position:absolute;left:50%;bottom:2px;width:50px;height:9px;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,.45)}
-.walker .bub{position:absolute;left:62%;bottom:calc(100% - 14px);min-width:26px;padding:3px 8px;text-align:center;font:300 13px/1.4 Montserrat,sans-serif;letter-spacing:0;color:#fff;background:#120d09;border:1px solid rgba(var(--gold),.6);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
+.walker .bub{position:absolute;left:70%;bottom:calc(100% - 22px);min-width:26px;padding:3px 8px;text-align:center;font:300 13px/1.4 Montserrat,sans-serif;letter-spacing:0;color:#fff;background:#120d09;border:1px solid rgba(var(--gold),.6);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
 .walker .bub.on{opacity:1;transform:none}
 /* HUD: makes it obvious you are in exhibition mode */
 .mhud{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px clamp(14px,3vw,40px);font-size:9px;letter-spacing:.35em;text-transform:uppercase;color:rgba(255,255,255,.65);pointer-events:none}
@@ -96,7 +96,7 @@ body.in-cor #main-nav,body.in-cor .gx-bar{opacity:0;pointer-events:none}
 .gb button:hover,.gb button.pref{background:rgba(var(--gold),.2)}
 @media (max-width:640px){
   .cor3d{--floor:24vh}.cf{--h:min(34vh,70vw * 1.5)}
-  .walker{width:80px}.walker canvas{width:80px;height:110px}
+  .walker{width:77px}.walker canvas{width:77px;height:112px}
   .mlab{display:none}.mhud{justify-content:flex-end}
 }
 .cor-hint{position:absolute;left:50%;bottom:84px;transform:translateX(-50%);z-index:2;font-size:9px;letter-spacing:.5em;color:rgba(255,255,255,.45);text-transform:uppercase;transition:opacity 1s;pointer-events:none;white-space:nowrap}
