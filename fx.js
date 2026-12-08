@@ -168,13 +168,19 @@ if(items.length){
   const live=()=>items.filter(it=>it.isConnected&&!it.classList.contains('gone')); // skip missing photos and other tabs
   const src=i=>L[(i+L.length)%L.length].querySelector('img').src;
   let busy=false;
+  let swapTok=0;
   const swap=()=>{
-    const it=L[(cur+L.length)%L.length];
-    mi.classList.remove('ok');mi.src=src(cur);
+    const it=L[(cur+L.length)%L.length],gi=it.querySelector('img'),full=gi.src,tok=++swapTok;
+    // never leave the previous photo on screen: show the grid's already-loaded image (usually the thumbnail) at once,
+    // out of focus, and swap in the full photo when it has arrived. With nothing loaded yet, show nothing until then.
+    const quick=gi.complete&&gi.naturalWidth?gi.currentSrc:'';
+    mi.classList.remove('ok');
+    if(quick){mi.style.opacity='';mi.src=quick}else mi.style.opacity='0';
     mc.textContent=`REC / ${pad(cur+1)} / ${pad(L.length)}`;
     mex.classList.remove('on');mex.innerHTML=it.dataset.ex?exHTML(it.dataset.ex):'';
     if(it.dataset.tone)m.style.setProperty('--lc',it.dataset.tone);m.classList.toggle('toned',!!it.dataset.tone);
-    const done=()=>{mi.classList.add('ok');if(mex.innerHTML)setTimeout(()=>mex.classList.add('on'),rm?0:180)};mi.decode().then(done,done);
+    const done=()=>{if(tok!==swapTok)return;mi.src=full;mi.style.opacity='';mi.classList.add('ok');if(mex.innerHTML)setTimeout(()=>mex.classList.add('on'),rm?0:180)};
+    const pre=new Image();pre.src=full;pre.decode().then(done,done);
     new Image().src=src(cur+1);new Image().src=src(cur-1);
   };
   // dir: 0=no slide (opening), 1=next, -1=prev, undefined=infer from index
