@@ -172,7 +172,9 @@ const load=f=>{
   f.loaded=1;
   const im=new Image();im.decoding='async';im.alt='';
   im.onload=()=>{f.classList.add('ok');measure()};
-  im.onerror=()=>{if(im.dataset.f){f.classList.add('bad');measure()}else{im.dataset.f=1;im.src=im.src.replace('.webp','.jpg')}};
+  im.onerror=()=>{
+    if(f._full&&im.src!==new URL(f._full,location.href).href&&!im.dataset.t){im.dataset.t=1;im.src=f._full;return} // thumbnail missing: full photo
+    if(im.dataset.f){f.classList.add('bad');measure()}else{im.dataset.f=1;im.src=im.src.replace('.webp','.jpg')}};
   im.src=f._src;f.querySelector('.pic').append(im);
 };
 const build=()=>{
@@ -186,7 +188,7 @@ const build=()=>{
       s.innerHTML=`<p>ROOM ${++room}</p><span>${(it.querySelector('img').alt||'').replace(/\s*\d+$/,'')}</span>`;frames.push(s);track.append(s);
     }
     const f=document.createElement('div');
-    f.className='cf';f.dataset.i=i;f._src=it.querySelector('img').src;
+    f.className='cf';f.dataset.i=i;f._full=it.querySelector('img').src;f._src=it.dataset.thumb||f._full; // the frames are small: show the thumbnail
     const r=parseFloat(it.style.aspectRatio);if(r>0)f.style.setProperty('--r',r);
     f.innerHTML=`<div class="pic"></div><p class="plate">${(it.querySelector('img').alt||'').replace(/\s+/,' ')}</p>`;
     frames.push(f);track.append(f);

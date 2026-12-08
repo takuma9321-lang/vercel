@@ -38,7 +38,10 @@ if(g){
     if(c.C[i-1])d.dataset.tone=c.C[i-1];
     if(c.X[i])d.dataset.ex=c.X[i];
     if(r>0)d.style.aspectRatio=r;
-    d.innerHTML=`<img class="fx-img" src="images/${c.path} (${i}).webp"${r>0?` width="${Math.round(r*1000)}" height="1000"`:''} loading="lazy" decoding="async" alt="${cap} ${n}">`+
+    // the grid shows the 800px thumbnail (images/thumbs/...) when it is big enough; the lightbox always loads the full photo
+    const full=`images/${c.path} (${i}).webp`,thumb=`images/thumbs/${c.path} (${i}).webp`,fw=r>0?(r>=1?2048:Math.round(2048*r)):2048;
+    d.dataset.thumb=thumb;
+    d.innerHTML=`<img class="fx-img" src="${full}" srcset="${encodeURI(thumb)} 800w, ${encodeURI(full)} ${fw}w" sizes="${ed?'(min-width:768px) 33vw, 50vw':'(min-width:1024px) 25vw, (min-width:768px) 33vw, 50vw'}"${r>0?` width="${Math.round(r*1000)}" height="1000"`:''} loading="lazy" decoding="async" alt="${cap} ${n}">`+
       (ed?'':`<div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-3 pointer-events-none"><span class="text-[8px] text-white/90 tracking-[0.3em] uppercase">${cap} / ${n}</span></div>`);
     const im=d.firstChild;
     const ok=()=>{
@@ -48,11 +51,16 @@ if(g){
     };
     const gone=()=>{d.classList.add('gone');d.parentElement&&d.parentElement.classList.contains('ed-cell')&&d.parentElement.classList.add('gone')}; // missing photo: drop it
     im.onload=ok;
-    im.onerror=()=>{if(im.dataset.f)return gone();im.dataset.f=1;im.src=im.src.replace('.webp','.jpg')};
-    // check early (before lazy-load) so missing photos never leave a hole or shift the layout
-    if(location.protocol.startsWith('http')){
+    const noThumb=()=>{im.removeAttribute('srcset');im.removeAttribute('sizes');delete d.dataset.thumb};
+    im.onerror=()=>{
+      if(im.hasAttribute('srcset')){noThumb();im.src=full;return} // thumbnail missing: use the full photo
+      if(im.dataset.f)return gone();im.dataset.f=1;im.src=full.replace('.webp','.jpg');
+    };
+    // photos listed with a ratio by update_gallery.py are known to exist; only unlisted ones are checked early
+    // (before lazy-load) so a missing photo never leaves a hole or shifts the layout
+    if(!(r>0)&&location.protocol.startsWith('http')){
       const base=`images/${c.path} (${i})`,head=u=>fetch(u,{method:'HEAD'}).then(r=>r.ok);
-      head(base+'.webp').then(w=>w||head(base+'.jpg').then(j=>{if(j){im.dataset.f=1;im.src=base+'.jpg'}else gone()})).catch(()=>{});
+      head(base+'.webp').then(w=>w||head(base+'.jpg').then(j=>{if(j){noThumb();im.dataset.f=1;im.src=base+'.jpg'}else gone()})).catch(()=>{});
     }
     return d;
   };
@@ -90,6 +98,8 @@ if(g){
         });
         g.append(row);j+=grp.length;k++;
       }
+      // tell the browser the real width of each photo so it picks the thumbnail or the full photo correctly
+      for(const c of list){const im=c.firstChild.firstChild;if(im&&im.hasAttribute('srcset'))im.sizes=Math.ceil(c.getBoundingClientRect().width)+'px'}
       g.querySelectorAll('.reveal:not(.active)').forEach(el=>el.classList.add('active'));
     };
     // category tabs (only when 2+ categories have photos): ALL · COSPLAY · SCENES, also reachable as gallery.html#scenes
