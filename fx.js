@@ -25,13 +25,18 @@ if(g){
     // data-o-<key>: display order (colour order written by update_gallery.py); numbers not listed follow in numeric order
     const os=g.dataset['o'+key[0].toUpperCase()+key.slice(1)]||'',O=[...new Set(os.split(',').map(Number).filter(i=>i>=1&&i<=n))];
     for(let i=1;i<=n;i++)O.includes(i)||O.push(i);
-    return{key,label,path,n,O,R:rs?rs.split(',').map(Number):[]};
+    // data-c-<key>: tone of each photo (glow colour), data-x-<key>: "n~camera|lens|mm|f|shutter|iso|date;..." (both written by update_gallery.py)
+    const K=key[0].toUpperCase()+key.slice(1),C=(g.dataset['c'+K]||'').split(','),X={};
+    (g.dataset['x'+K]||'').split(';').forEach(e=>{const j=e.indexOf('~');if(j>0)X[e.slice(0,j)]=e.slice(j+1)});
+    return{key,label,path,n,O,C,X,R:rs?rs.split(',').map(Number):[]};
   });
   const multi=!!g.dataset.cats&&CATS.filter(c=>c.n>0).length>1;
   const make=(c,i)=>{
     const n=pad(i),d=document.createElement('div'),r=c.R[i-1],cap=g.dataset.cats?c.label.toUpperCase():tag;
     d.className='gallery-item ld reveal group cursor-zoom-in relative overflow-hidden bg-black'+(ed?'':' break-inside-avoid mb-4');
     d.dataset.cat=c.key;
+    if(c.C[i-1])d.dataset.tone=c.C[i-1];
+    if(c.X[i])d.dataset.ex=c.X[i];
     if(r>0)d.style.aspectRatio=r;
     d.innerHTML=`<img class="fx-img" src="images/${c.path} (${i}).webp"${r>0?` width="${Math.round(r*1000)}" height="1000"`:''} loading="lazy" decoding="async" alt="${cap} ${n}">`+
       (ed?'':`<div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-3 pointer-events-none"><span class="text-[8px] text-white/90 tracking-[0.3em] uppercase">${cap} / ${n}</span></div>`);
@@ -104,6 +109,25 @@ if(g){
       cur=location.hash.slice(1);pick(cur);
     }else lay();
     addEventListener('resize',()=>lay());
+    // ambient glow: the colour of the photo nearest the middle of the screen seeps softly into the black around the grid
+    if(!rm&&cells.some(f=>f.firstChild.dataset.tone)){
+      const amb=document.createElement('div');amb.className='amb';amb.innerHTML='<i></i><i></i>';document.body.prepend(amb);
+      const [A,B]=amb.children;let front=A,shown='',tick=0;
+      const set=col=>{
+        if(col===shown)return;shown=col;
+        const back=front===A?B:A;back.style.setProperty('--c',col);back.classList.add('on');front.classList.remove('on');front=back;
+      };
+      const pickTone=()=>{
+        tick=0;const gr=g.getBoundingClientRect(),mid=innerHeight/2;
+        const on=gr.top<innerHeight*.75&&gr.bottom>innerHeight*.25;amb.classList.toggle('vis',on);if(!on)return;
+        let best=null,bd=1e9;
+        for(const f of cells){if(!f.isConnected||f.classList.contains('gone'))continue;const r=f.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)continue;
+          const d=Math.abs((r.top+r.bottom)/2-mid);if(d<bd){bd=d;best=f}}
+        const t=best&&best.firstChild.dataset.tone;if(t)set(t);
+      };
+      addEventListener('scroll',()=>{if(!tick)tick=setTimeout(pickTone,120)},{passive:true});
+      addEventListener('resize',pickTone);setTimeout(pickTone,300);
+    }
   }
 }
 
@@ -121,9 +145,13 @@ const items=[...document.querySelectorAll('.gallery-item')];
 if(items.length){
   const m=document.createElement('div');
   m.className='fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300 select-none cursor-zoom-out';
-  m.innerHTML=`<div class="absolute top-6 left-6 text-[9px] text-white/60 tracking-[0.4em] font-mono pointer-events-none"><span class="rec">●</span> <span id="mc"></span></div><button id="mx" class="absolute top-6 right-6 text-2xl font-thin px-4 py-2 text-white/50 hover:text-white" aria-label="Close">✕</button><button id="mp" class="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 text-3xl font-thin p-4 text-white/30 hover:text-white hidden sm:block" aria-label="Previous">‹</button><img id="mi" class="fx-m max-w-full max-h-[80vh] object-contain p-4" alt=""><button id="mn" class="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 text-3xl font-thin p-4 text-white/30 hover:text-white hidden sm:block" aria-label="Next">›</button>`;
+  m.innerHTML=`<div class="absolute top-6 left-6 text-[9px] text-white/60 tracking-[0.4em] font-mono pointer-events-none"><span class="rec">●</span> <span id="mc"></span></div><button id="mx" class="absolute top-6 right-6 text-2xl font-thin px-4 py-2 text-white/50 hover:text-white" aria-label="Close">✕</button><button id="mp" class="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 text-3xl font-thin p-4 text-white/30 hover:text-white hidden sm:block" aria-label="Previous">‹</button><img id="mi" class="fx-m max-w-full max-h-[80vh] object-contain p-4" alt=""><div id="mx2" class="lb-ex" aria-live="polite"></div><button id="mn" class="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 text-3xl font-thin p-4 text-white/30 hover:text-white hidden sm:block" aria-label="Next">›</button>`;
   document.body.append(m);
-  const mi=m.querySelector('#mi'),mc=m.querySelector('#mc');
+  m.classList.add('lbx');
+  const mi=m.querySelector('#mi'),mc=m.querySelector('#mc'),mex=m.querySelector('#mx2');
+  // shooting data: camera | lens | mm | f | shutter | iso | date  ->  settings first, gear and date after
+  const exHTML=s=>{const[cam,lens,mm,f,t,iso,date]=s.split('|');const a=[mm,f,t,iso].filter(Boolean),b=[cam,lens,date].filter(Boolean);
+    return (a.length?`<b>${a.join('<em>·</em>')}</b>`:'')+(b.length?`<span>${b.join('<em>·</em>')}</span>`:'')};
   let cur=0,isOpen=false;
   Object.defineProperty(window,'lbOpen',{get:()=>isOpen});
   let L=items; // photos currently shown (missing ones skipped)
@@ -131,9 +159,12 @@ if(items.length){
   const src=i=>L[(i+L.length)%L.length].querySelector('img').src;
   let busy=false;
   const swap=()=>{
+    const it=L[(cur+L.length)%L.length];
     mi.classList.remove('ok');mi.src=src(cur);
     mc.textContent=`REC / ${pad(cur+1)} / ${pad(L.length)}`;
-    const done=()=>mi.classList.add('ok');mi.decode().then(done,done);
+    mex.classList.remove('on');mex.innerHTML=it.dataset.ex?exHTML(it.dataset.ex):'';
+    if(it.dataset.tone)m.style.setProperty('--lc',it.dataset.tone);m.classList.toggle('toned',!!it.dataset.tone);
+    const done=()=>{mi.classList.add('ok');if(mex.innerHTML)setTimeout(()=>mex.classList.add('on'),rm?0:180)};mi.decode().then(done,done);
     new Image().src=src(cur+1);new Image().src=src(cur-1);
   };
   // dir: 0=no slide (opening), 1=next, -1=prev, undefined=infer from index
