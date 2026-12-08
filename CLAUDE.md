@@ -28,7 +28,7 @@
 ## 構成
 ```
 index.html        トップ（ヒーロー + 厳選10枚 + About）
-gallery.html      作品アーカイブ（41枚 + About）
+gallery.html      作品アーカイブ（COSPLAY 46枚 + SCENES 18枚 + About）
 fx.css / fx.js    両ページ共通（演出・グリッド生成・ライトボックス）
 gx.css / gx.js    ギャラリー専用（扉アイコン / 美術館モード）
 .gitignore        コミットしないファイル（convert_to_webp.py, update_gallery.py, node_modules）
@@ -46,7 +46,7 @@ images/
   strip/          `strip (N).webp`（N=1..10）トップのギャラリー入口の帯
   thumbs/         一覧用サムネイル（幅800px、quality 78）。`images/` 以下と同じ構成・同じ名前（例 `thumbs/works/cosplay/cosplay (1).webp`、`thumbs/index_pics/...`）。`update_gallery.py` が自動で作る・消す
   works/
-    cosplay/      `cosplay (N).webp`（N=1..41、全部 WebP）
+    cosplay/      `cosplay (N).webp`（N=1..46、全部 WebP。42〜46 は 2026-12-09 追加、撮影データ無し）
     scenes/       `scenes (N).webp`（N=1..18、人物以外：街・建物・花・猫・雲海など。2026-12-08 追加、長辺 2048px）
 ```
 画像名は「スペースと括弧入り」。コマンドでは必ずパスを `"..."` で囲む。
