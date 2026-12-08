@@ -38,14 +38,11 @@ nav{transition:background-color .5s,padding .5s,border-color .5s}
 @keyframes spOut{to{opacity:0;transform:translateX(40px) scale(.95)}}
 @keyframes spIn{from{opacity:0;transform:translateX(-40px) scale(.95)}to{opacity:1;transform:none}}
 
-/* shutter page transition */
-.shutter{position:fixed;inset:0;z-index:100;pointer-events:none}
-.shutter i{position:absolute;left:0;width:100%;height:50.5%;background:#000}
-.shutter i:first-child{top:0;transform-origin:top;animation:shOpen .7s .05s cubic-bezier(.7,0,.3,1) both}
-.shutter i:last-child{bottom:0;transform-origin:bottom;animation:shOpen .7s .05s cubic-bezier(.7,0,.3,1) both}
-.shutter.closing i{animation:shClose .5s cubic-bezier(.7,0,.3,1) both}
-@keyframes shOpen{to{transform:scaleY(0)}}
-@keyframes shClose{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+/* aperture (iris) page transition, drawn by fx.js. Safety: if the script never runs, hide it after 4s */
+.iris{position:fixed;inset:0;width:100%;height:100%;z-index:100;pointer-events:none;animation:irisSafe .01s 4s forwards}
+.iris .ib{fill:#050505;fill-rule:evenodd}
+.iris .ie{fill:none;stroke:rgba(255,255,255,.13);stroke-width:1}
+@keyframes irisSafe{to{visibility:hidden}}
 
 .rec{color:#e5484d;animation:blink 1.4s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
@@ -57,7 +54,7 @@ nav{transition:background-color .5s,padding .5s,border-color .5s}
 /* hero slideshow: slides cross-fade */
 .hs{position:absolute;inset:0;opacity:0;transition:opacity 2.4s ease}
 .hs.on{opacity:1}
-/* opening: the photo fades in as the shutter opens, then the title letters rise one by one */
+/* opening: the photo fades in as the aperture opens, then the title letters rise one by one */
 .hero-px{animation:heroIn 1.6s .15s ease both}
 @keyframes heroIn{from{opacity:0}}
 .hero-title .ch{display:inline-block;opacity:0;transform:translateY(.4em);animation:chIn 1s cubic-bezier(.2,.7,.2,1) both}
@@ -86,7 +83,7 @@ nav{transition:background-color .5s,padding .5s,border-color .5s}
 .af.lock b:nth-child(4){transform:translate(-7px,-7px)}
 
 @media (prefers-reduced-motion:reduce){
-  .kb,.rec{animation:none}.shutter{display:none}
+  .kb,.rec{animation:none}.iris{display:none}
   .hero-px,.hero-sub,.hero-title .ch{animation:none;opacity:1;transform:none}.gal-track{animation:none}
   .reveal,.fp{opacity:1;transform:none;filter:none;transition:none}
 }

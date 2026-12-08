@@ -140,9 +140,33 @@ if(items.length){
   m.addEventListener('touchend',e=>{const d=e.changedTouches[0].screenX-sx;if(d<-50)show(cur+1);if(d>50)show(cur-1)},{passive:true});
 }
 
-// shutter transition between pages
-const sh=$('.shutter'),norm=p=>p.replace(/index\.html$/,'');
-addEventListener('pageshow',e=>{if(e.persisted&&sh)sh.classList.remove('closing')});
+// aperture (iris) transition between pages: 7 blades open on load and close before leaving for another page.
+// The hole is a rotating heptagon; each blade's edge is drawn as a faint line running on past the corner.
+const iris=$('.iris'),norm=p=>p.replace(/index\.html$/,'');
+const irisDraw=p=>{ // p: 0 = closed, 1 = fully open
+  const w=innerWidth,h=innerHeight,cx=w/2,cy=h/2,n=7,R=Math.hypot(w,h)/2/Math.cos(Math.PI/n)+2,r=R*p,rot=-1.1+p*1.1,L=R*2.4;
+  let hole='',edges='';
+  for(let k=0;k<n;k++){
+    const a=rot+k*2*Math.PI/n,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a),t=rot+(k-.5)*2*Math.PI/n+Math.PI/2;
+    hole+=(k?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);
+    edges+=`M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(t)*L).toFixed(1)} ${(Math.sin(t)*L).toFixed(1)}`;
+  }
+  iris.setAttribute('viewBox',`0 0 ${w} ${h}`);
+  iris.firstChild.setAttribute('d',`M0 0H${w}V${h}H0Z`+(r>.5?hole+'Z':''));
+  iris.lastChild.setAttribute('d',edges);
+};
+const irisRun=(from,to,ms,ease,done)=>{
+  iris.style.display='';const t0=performance.now();
+  const f=t=>{const k=Math.min(1,(t-t0)/ms);irisDraw(from+(to-from)*ease(k));if(k<1)requestAnimationFrame(f);else{if(to>=1)iris.style.display='none';done&&done()}};
+  requestAnimationFrame(f);
+};
+const easeIO=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,easeIn=k=>k*k*k;
+if(iris){
+  iris.style.animation='none'; // the script runs, so drop the CSS safety timeout
+  if(rm)iris.style.display='none';
+  else{irisDraw(0);setTimeout(()=>irisRun(0,1,950,easeIO),60)}
+  addEventListener('pageshow',e=>{if(e.persisted)iris.style.display='none'});
+}
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[href]');
   if(!a||a.target||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;
@@ -153,8 +177,8 @@ document.addEventListener('click',e=>{
     return;
   }
   e.preventDefault();
-  if(rm||!sh){location.href=a.href;return}
-  sh.classList.add('closing');setTimeout(()=>{location.href=a.href},520);
+  if(rm||!iris){location.href=a.href;return}
+  irisRun(1,0,560,easeIn,()=>{location.href=a.href});
 });
 
 // hero parallax: the photo drifts at ~0.4x scroll speed and fades into a pre-blurred copy (opacity only, no live blur);
@@ -177,7 +201,7 @@ if(hero&&!rm){
   addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);ask();
 }
 
-// hero opening: split the title into letters that rise one by one after the shutter opens
+// hero opening: split the title into letters that rise one by one as the aperture opens
 const ttl=$('.hero-title');
 if(ttl&&!rm){
   ttl.innerHTML=[...ttl.textContent].map((c,i)=>`<span class="ch" aria-hidden="true" style="animation-delay:${(.55+i*.08).toFixed(2)}s">${c}</span>`).join('');

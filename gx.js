@@ -7,38 +7,10 @@ if(!items.length)return;
 const N=items.length;
 let corOn=false;
 
-// ---- control bar
-const bar=document.createElement('div');bar.className='gx-bar';
-bar.innerHTML='<button data-a="shot"><span style="color:#e5484d">●</span> Shutter</button>';
-document.body.append(bar);
 // small door in the corner: the way into the exhibition (museum) mode
 const door=document.createElement('button');door.className='gx-door';door.setAttribute('aria-label','Enter the exhibition');
 door.innerHTML='<span>Exhibition</span><svg viewBox="0 0 14 20" width="21" height="30" shape-rendering="crispEdges" aria-hidden="true"><rect width="14" height="20" fill="rgba(255,255,255,.7)"/><rect class="lt" x="1" y="1" width="12" height="19" fill="#e8c77e"/><g class="leaf"><rect x="1" y="1" width="12" height="19" fill="#141414"/><rect x="3" y="3" width="8" height="5" fill="#262626"/><rect x="3" y="10" width="8" height="7" fill="#262626"/><rect x="10" y="11" width="1" height="2" fill="#c9a75a"/></g></svg>';
 document.body.append(door);
-
-// ---- 3. shutter: random photo
-const deck=[];let ac;
-const snd=()=>{try{
-  ac=ac||new(window.AudioContext||window.webkitAudioContext)();
-  const burst=t=>{const n=ac.sampleRate*.04|0,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);
-    for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n)**3;
-    const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=.2;s.buffer=b;s.connect(g);g.connect(ac.destination);s.start(ac.currentTime+t)};
-  burst(0);burst(.07);
-}catch(e){}};
-const fl=document.createElement('div');fl.className='gx-flash';document.body.append(fl);
-const shot=(tries=0)=>{
-  if(window.lbOpen)return;
-  if(!deck.length){
-    for(let i=0;i<N;i++)deck.push(i);
-    for(let i=N-1;i>0;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]]}
-  }
-  if(tries>N)return;
-  const i=deck.pop(),im=items[i].querySelector('img');
-  if(items[i].classList.contains('gone')||(im.complete&&!im.naturalWidth))return shot(tries+1); // skip missing photos
-  snd();
-  if(!rm)fl.animate([{opacity:0},{opacity:.6,offset:.12},{opacity:0}],{duration:420,easing:'ease-out'});
-  setTimeout(()=>items[i].click(),rm?0:150);
-};
 
 // ---- sound: everything is synthesized with WebAudio (no audio files). Cafe-jazz loop + footsteps + reaction sounds
 const AU=(()=>{
@@ -315,7 +287,7 @@ setSnd(sndOn);setAuto(true);
 const setCor=on=>{
   corOn=on;if(on&&!built)build();
   if(!on){stopAct();AU.stop()}
-  cor.classList.toggle('on',on);bar.classList.toggle('cormode',on);document.body.classList.toggle('in-cor',on);
+  cor.classList.toggle('on',on);document.body.classList.toggle('in-cor',on);
   document.documentElement.style.overflow=on?'hidden':'';
   if(on){
     gateUp=true;gate.classList.remove('open','gone');hint.classList.remove('gone');
@@ -375,11 +347,6 @@ addEventListener('keydown',e=>{
 document.addEventListener('click',e=>{if(corOn&&e.target.closest('#main-nav a[href^="#"]'))setCor(false)},true);
 
 door.addEventListener('click',()=>setCor(true));
-bar.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
-  const a=b.dataset.a;
-  if(a==='shot')shot();
-});
 
 // one loop
 const tick=()=>{
