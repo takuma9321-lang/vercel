@@ -9,9 +9,8 @@
 - リポジトリ: https://github.com/takuma9321-lang/vercel.git ／ ブランチ `main`
 - ローカル: `D:\ドキュメント\ポートフォリオ`（Windows 11 / PowerShell）
 - `convert_to_webp.py` と `update_gallery.py` はリポジトリ直下に置いて実行する（自分の場所を基準に `images/` を探すため）。`.gitignore` で除外済みなのでコミットされない。
-- 写真を追加する手順: `images/gallery_pics/gallery_pics (次の番号).jpg` を置く → `python convert_to_webp.py` → `python update_gallery.py` → 動作確認 → 写真と gallery.html をコミット。
-- 作業用の外部フォルダ（リポジトリには入れない）:
-  - JPG退避先: `D:\ドキュメント\ポートフォリオ_jpg退避\`（`images/` 以下のフォルダ構成を保って移す）　※要確認
+- 写真を追加する手順: `images/works/<ジャンル>/<ジャンル> (次の番号).jpg` を置く（例 `images/works/landscape/landscape (1).jpg`）→ `python convert_to_webp.py` → `python update_gallery.py` → 動作確認 → 写真と gallery.html をコミット。新しいジャンルはフォルダを作るだけで自動でタブに加わる。
+- 元の JPG などの退避先: リポジトリ直下の `_originals/`（`.gitignore` / `.vercelignore` 済み。コミットも公開もされない）。旧 `images/gallery_pics` の中身もここに退避済み。
 - Node.js: 未確認（Tailwind 事前ビルドの前に `node -v` で確認する）
 - Python: Pillow 使用（`python -c "import PIL"` で確認できる）
 
@@ -37,8 +36,12 @@ gx.css / gx.js    ギャラリー専用（扉アイコン / 美術館モード�
 CLAUDE.md         このファイル（公開しない）
 images/
   hero.jpg, profile.jpg, og-card.webp.png
-  index_pics/     `index_pics (N).webp`（N=1..10）
-  gallery_pics/   `gallery_pics (N).webp`（N=1..41）。一部JPGが混在
+  hero.webp, hero-blur.webp   トップのヒーロー（hero.jpg は未使用）
+  index_pics/     `index_pics (N).webp`（N=1..10）トップの厳選
+  strip/          `strip (N).webp`（N=1..10）トップのギャラリー入口の帯
+  works/
+    cosplay/      `cosplay (N).webp`（N=1..41、全部 WebP）
+    landscape/    `landscape (N).webp`（まだ無い。ユーザーが後で追加）
 ```
 画像名は「スペースと括弧入り」。コマンドでは必ずパスを `"..."` で囲む。
 Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）。
@@ -47,10 +50,10 @@ Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）
 **fx.js**
 - `#grid` の data 属性（`data-dir` `data-count` `data-tag`）から画像を生成。パスは `images/${dir}/${dir} (${i}).webp`。読み込み失敗時は `.jpg` に1回だけ切り替え。
 - ギャラリー（`gallery.html`）は「写真集風」と「元のタイル」の中間の密度：`#grid` に `data-layout="editorial"` と `data-ratios`（写真ごとの 幅/高さ、カンマ区切り、0=欠番）。flex の行に2〜3枚（縦横比の合計 3.8 まで）を並べ、`flex-grow` を縦横比にして同じ行の高さをそろえる。6行に1回は1枚だけの行（左右交互に寄せる）、一部の行は片側に余白、奇数行の2枚目を少し下げる。各写真の下に `REC 07`。スマホは1行に1〜2枚（合計 2.3 まで）。画面幅768px をまたいだら組み直す。トップ（`index.html`）は従来のマソンリーのまま。
-  - **写真を追加・差し替え・削除したら `python update_gallery.py` を実行する**（リポジトリ直下、`.gitignore` 済み）。`images/gallery_pics` を数えて `data-count` と `data-ratios` を書き換える。番号の抜けは 0（欠番）になり自動で飛ばされる。
-  - 実行し忘れた場合: `data-count` を超える番号の写真は表示されない。比率が無い写真は縦長として配置され、読み込み後に大きさだけ実際の比率に直る。
-- **ジャンル（カテゴリ）分け**（ユーザー希望。仕組みのみ先に実装、風景の写真は後でユーザーが追加）: gallery.html の `#grid` に `data-cats="cosplay:Cosplay:gallery_pics/gallery_pics,landscape:Landscape:works/landscape/landscape"`（キー:表示名:パスの接頭辞 → `images/<接頭辞> (N).webp`）。各ジャンルの枚数・比率は `data-n-<key>` / `data-r-<key>`（cosplay はフォルダ移動まで従来の `data-count` / `data-ratios` を使う）。写真があるジャンルが2つ以上になると、グリッド上に `ALL · COSPLAY · LANDSCAPE` のタブ（`.cat-tabs`、枚数つき）を表示し、`gallery.html#landscape` で直接開ける（ハッシュ連動）。1つだけのあいだはタブを出さない。写真の下の表記はジャンル名（`COSPLAY 07`）。ライトボックスは開いているタブの写真だけを送る。美術館モードはタブに関係なく全ジャンルを順に展示し、ジャンルが2つ以上なら各ジャンルの先頭に「ROOM 1 / COSPLAY」のような看板（`.cend.room`）。`window.galleryItems` に全写真を公開。
-  - **最終的なフォルダ構成（決定）**: `images/works/<key>/<key> (N).webp`（例 `images/works/cosplay/cosplay (1).webp`、`images/works/landscape/landscape (1).webp`）。風景は最初からここに置く。**cosplay（今の `gallery_pics`）の移動は、ユーザーの PC（OMEN）につながったときに、未コミットの WebP 整理と一緒に行う**。移動したら `data-cats` の cosplay を `works/cosplay/cosplay` にし、`data-n-cosplay` / `data-r-cosplay` に切り替える。`update_gallery.py` も全ジャンル対応（`images/works/*` を走査して `data-n-*` / `data-r-*` を書く）に作り直す。
+  - **写真を追加・差し替え・削除したら `python update_gallery.py` を実行する**（リポジトリ直下、`.gitignore` 済み）。`images/works/*` を全部調べて、gallery.html の `data-cats` と各ジャンルの `data-n-<key>` / `data-r-<key>` を書き換える。番号の抜けは 0（欠番）になり自動で飛ばされる。新しいジャンルのフォルダは自動で `data-cats` に追加（表示名はフォルダ名の先頭を大文字に）。
+  - 実行し忘れた場合: 枚数（`data-n-<key>`）を超える番号の写真は表示されない。比率が無い写真は縦長として配置され、読み込み後に大きさだけ実際の比率に直る。
+- **ジャンル（カテゴリ）分け**（ユーザー希望。仕組みのみ先に実装、風景の写真は後でユーザーが追加）: gallery.html の `#grid` に `data-cats="cosplay:Cosplay:works/cosplay/cosplay,landscape:Landscape:works/landscape/landscape"`（キー:表示名:パスの接頭辞 → `images/<接頭辞> (N).webp`）。各ジャンルの枚数・比率は `data-n-<key>` / `data-r-<key>`。写真があるジャンルが2つ以上になると、グリッド上に `ALL · COSPLAY · LANDSCAPE` のタブ（`.cat-tabs`、枚数つき）を表示し、`gallery.html#landscape` で直接開ける（ハッシュ連動）。1つだけのあいだはタブを出さない。写真の下の表記はジャンル名（`COSPLAY 07`）。ライトボックスは開いているタブの写真だけを送る。美術館モードはタブに関係なく全ジャンルを順に展示し、ジャンルが2つ以上なら各ジャンルの先頭に「ROOM 1 / COSPLAY」のような看板（`.cend.room`）。`window.galleryItems` に全写真を公開。
+  - フォルダ構成: `images/works/<key>/<key> (N).webp`。cosplay は 2026-12-08 に旧 `images/gallery_pics` から移動済み（23・35 番は最初のコミット 523c181 から復元）。
   - トップの「Enter the Gallery」は、風景の写真がそろったら COSPLAY / LANDSCAPE の2つの入口に分け、背景の帯にも風景を混ぜる予定（未実装）。風景の部屋の内装を少し明るくするのも予定（未実装）。
 - 存在しない写真は自動で非表示（`.gone`）。ページ表示時に HEAD リクエストで .webp → .jpg の有無を先に確認し、無ければ一覧・ライトボックス・Shutter・回廊のすべてから外す（http(s) のときのみ。file:// では読み込み失敗時に外す）。
 - 画像は読み込み前に `.ld`（aspect-ratio 2/3）の枠を確保し、読み込み後にピントが合うように表示（`.fx-img` → `.ok`）。
@@ -75,11 +78,8 @@ Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）
   - `data-lenis-prevent` で Lenis 無効化。画面の約1.4倍以内の写真だけ遅延読み込み。`prefers-reduced-motion` ではアクション無しで即拡大。
 
 ## 既知の問題・未対応
-1. `gallery_pics (23)` と `(35)` が欠番（WebPもJPGも無い）。表示上は自動で非表示になるが、元画像は復元したい。復元したら `python update_gallery.py` を実行する。
-   - まず `git show --name-only a114262 -- images/gallery_pics/` などで、a114262 に実在するファイル名（.webp か .jpg か）を確認する。
-   - 復元例（WebPの場合）:
-     `git checkout a114262 -- "images/gallery_pics/gallery_pics (23).webp" "images/gallery_pics/gallery_pics (35).webp"`
-2. JPG→WebP変換が途中。`convert_to_webp.py`（Pillow、quality 92、元JPGは残す）で一括変換する。変換後、JPGは上記の退避先へ移動し、git 上は削除として扱う。変換後、スクリプトの出力で欠番が無いことを確認する。
+1. （解決済み）23・35 番の欠番は復元済み。
+2. （解決済み）コスプレ写真は全部 WebP 化済み。元の JPG は `_originals/` に退避。
 3. ヒーローは WebP 化済み（`hero.webp`）。`hero.jpg` はもう参照していないが、リポジトリには残っている（不要なら退避・削除可）。`profile.jpg` は未変換（233KB で小さいので優先度低）。`og-card.webp.png` はそのまま。
 4. 遅さの最大要因はおそらく Tailwind CDN。Tailwind CLI で事前ビルドしたCSSに置き換えたい。
 5. 一覧用のサムネイルが無い（一覧もライトボックスも同じ原寸画像）。サムネイル生成 + `width`/`height` 付与で改善できる。
@@ -105,7 +105,7 @@ Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）
 
 ## 次の候補（優先順）
 0. `.gitignore` / `.vercelignore` / `CLAUDE.md` をコミット → push 後、本番URLの `/CLAUDE.md` が 404 になることを確認
-1. 欠番画像の復元 → WebP一括変換 → JPG退避 → 動作確認 → push
+1. （済）欠番画像の復元 → WebP一括変換 → JPG退避
 2. hero / profile のWebP化（参照の修正含む）
 3. Tailwind の事前ビルド化
 4. サムネイル生成 + 画像の寸法指定
