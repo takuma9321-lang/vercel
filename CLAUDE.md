@@ -9,7 +9,7 @@
 - リポジトリ: https://github.com/takuma9321-lang/vercel.git ／ ブランチ `main`
 - ローカル: `D:\ドキュメント\ポートフォリオ`（Windows 11 / PowerShell）
 - `convert_to_webp.py` と `update_gallery.py` はリポジトリ直下に置いて実行する（自分の場所を基準に `images/` を探すため）。`.gitignore` で除外済みなのでコミットされない。
-- 写真を追加する手順: `images/works/<ジャンル>/<ジャンル> (次の番号).jpg` を置く（例 `images/works/landscape/landscape (1).jpg`）→ `python convert_to_webp.py` → `python update_gallery.py` → 動作確認 → 写真と gallery.html をコミット。新しいジャンルはフォルダを作るだけで自動でタブに加わる。
+- 写真を追加する手順: `images/works/<ジャンル>/<ジャンル> (次の番号).jpg` を置く（例 `images/works/landscape/landscape (1).jpg`）→ `python convert_to_webp.py` → `python update_gallery.py` → 動作確認 → 写真と gallery.html をコミット。新しいジャンルはフォルダを作るだけで自動でタブに加わる。`convert_to_webp.py`（2026-12-08 版）は `images/index_pics` と `images/works/*` の JPG を WebP（quality 92）にし、変換済みの JPG を `_originals/<同じ構成>/` へ自動で移す（写真フォルダには WebP だけが残る）。
 - 元の JPG などの退避先: リポジトリ直下の `_originals/`（`.gitignore` / `.vercelignore` 済み。コミットも公開もされない）。旧 `images/gallery_pics` の中身もここに退避済み。
 - Node.js: 未確認（Tailwind 事前ビルドの前に `node -v` で確認する）
 - Python: Pillow 使用（`python -c "import PIL"` で確認できる）
