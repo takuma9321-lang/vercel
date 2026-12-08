@@ -157,6 +157,26 @@ document.addEventListener('click',e=>{
   sh.classList.add('closing');setTimeout(()=>{location.href=a.href},520);
 });
 
+// hero parallax: the photo drifts at ~0.4x scroll speed and fades into a pre-blurred copy (opacity only, no live blur);
+// the title rises a little faster and fades out. Runs only while the hero is on screen.
+const hero=$('#hero');
+if(hero&&!rm){
+  const px=hero.querySelector('.hero-px'),bl=hero.querySelector('.hero-blur'),tx=hero.querySelector('.hero-txt'),cue=hero.querySelector('.hero-cue');
+  let vis=true,req=0;
+  const paint=()=>{
+    req=0;
+    const y=Math.max(0,scrollY),h=hero.offsetHeight||1,p=Math.min(1,y/h);
+    px.style.transform=`translate3d(0,${(y*.4).toFixed(1)}px,0)`;
+    bl.style.opacity=Math.min(1,p*1.6).toFixed(3);
+    tx.style.transform=`translate3d(0,${(-y*.15).toFixed(1)}px,0)`;
+    tx.style.opacity=Math.max(0,1-p*1.8).toFixed(3);
+    if(cue)cue.style.opacity=Math.max(0,1-p*3).toFixed(3); // the "Scroll" cue goes first
+  };
+  const ask=()=>{if(vis&&!req)req=requestAnimationFrame(paint)};
+  new IntersectionObserver(e=>{vis=e[0].isIntersecting;ask()}).observe(hero);
+  addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);ask();
+}
+
 // AF-frame cursor (mouse only)
 const af=fine&&!rm?document.body.appendChild(Object.assign(document.createElement('div'),{className:'af',innerHTML:'<b></b><b></b><b></b><b></b>'})):null;
 if(af){

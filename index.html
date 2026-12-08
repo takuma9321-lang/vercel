@@ -35,14 +35,21 @@
     </nav>
 
     <section id="hero" class="relative w-full h-[75vh] overflow-hidden bg-black">
-        <img src="images/hero.jpg" fetchpriority="high" decoding="async" class="absolute inset-0 w-full h-full object-cover opacity-80 kb" alt="Hero">
+        <!-- parallax layer: the photo plus a pre-blurred copy whose opacity follows the scroll (see fx.js "hero parallax") -->
+        <div class="hero-px absolute inset-0">
+            <div class="kb absolute inset-0">
+                <img src="images/hero.jpg" fetchpriority="high" decoding="async" class="absolute inset-0 w-full h-full object-cover opacity-80" alt="Hero">
+                <img src="images/hero.jpg" decoding="async" class="hero-blur absolute inset-0 w-full h-full object-cover" alt="" aria-hidden="true">
+            </div>
+        </div>
+        <div class="hero-fade" aria-hidden="true"></div>
 
-        <div class="absolute inset-0 flex flex-col justify-center items-center text-center pointer-events-none">
+        <div class="hero-txt absolute inset-0 flex flex-col justify-center items-center text-center pointer-events-none">
             <h2 class="hero-title text-3xl sm:text-5xl md:text-8xl font-thin tracking-[0.3em] sm:tracking-[0.4em] mb-6 reveal fp">FRAGMENTS</h2>
             <p class="text-[9px] font-light tracking-[1.2em] text-gray-300 uppercase reveal">Visual Portfolio</p>
         </div>
 
-        <div class="absolute bottom-0 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-none">
+        <div class="hero-cue absolute bottom-0 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-none">
             <div class="text-[8px] tracking-[0.4em] text-gray-400 uppercase font-normal mb-2 flex flex-col items-center gap-1 animate-bounce select-none">
                 <span>Scroll</span>
                 <span class="text-[9px] opacity-80">↓</span>

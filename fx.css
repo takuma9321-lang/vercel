@@ -50,6 +50,10 @@ nav{transition:background-color .5s,padding .5s,border-color .5s}
 .rec{color:#e5484d;animation:blink 1.4s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 .hero-title{text-shadow:0 2px 30px rgba(0,0,0,.8)}
+/* hero parallax + scroll blur (driven by fx.js) */
+.hero-px,.hero-txt{will-change:transform}
+.hero-blur{filter:blur(14px) brightness(.75);transform:scale(1.06);opacity:0;will-change:opacity}
+.hero-fade{position:absolute;left:0;right:0;bottom:0;height:32%;pointer-events:none;background:linear-gradient(to bottom,transparent,rgba(5,5,5,.55) 55%,#050505)}
 
 /* AF-frame cursor (mouse only, created by fx.js) */
 .af{position:fixed;left:0;top:0;width:0;height:0;z-index:90;pointer-events:none;opacity:0;transition:opacity .3s}
