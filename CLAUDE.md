@@ -9,7 +9,7 @@
 - リポジトリ: https://github.com/takuma9321-lang/vercel.git ／ ブランチ `main`
 - ローカル: `D:\ドキュメント\ポートフォリオ`（Windows 11 / PowerShell）
 - `convert_to_webp.py` と `update_gallery.py` はリポジトリ直下に置いて実行する（自分の場所を基準に `images/` を探すため）。`.gitignore` で除外済みなのでコミットされない。
-- 写真を追加する手順: `images/works/<ジャンル>/<ジャンル> (次の番号).jpg` を置く（例 `images/works/landscape/landscape (1).jpg`）→ `python convert_to_webp.py` → `python update_gallery.py` → 動作確認 → 写真と gallery.html をコミット。新しいジャンルはフォルダを作るだけで自動でタブに加わる。`convert_to_webp.py`（2026-12-08 版）は `images/index_pics` と `images/works/*` の JPG を WebP（quality 92）にし、変換済みの JPG を `_originals/<同じ構成>/` へ自動で移す（写真フォルダには WebP だけが残る）。
+- 写真を追加する手順: `images/works/<ジャンル>/<ジャンル> (次の番号).jpg` を置く（例 `images/works/scenes/scenes (19).jpg`）→ `python convert_to_webp.py` → `python update_gallery.py` → 動作確認 → 写真と gallery.html をコミット。新しいジャンルはフォルダを作るだけで自動でタブに加わる。`convert_to_webp.py`（2026-12-08 版）は `images/index_pics` と `images/works/*` の JPG を WebP（quality 92）にし、変換済みの JPG を `_originals/<同じ構成>/` へ自動で移す（写真フォルダには WebP だけが残る）。
 - 元の JPG などの退避先: リポジトリ直下の `_originals/`（`.gitignore` / `.vercelignore` 済み。コミットも公開もされない）。旧 `images/gallery_pics` の中身もここに退避済み。
 - Node.js: 未確認（Tailwind 事前ビルドの前に `node -v` で確認する）
 - Python: Pillow 使用（`python -c "import PIL"` で確認できる）
@@ -41,7 +41,7 @@ images/
   strip/          `strip (N).webp`（N=1..10）トップのギャラリー入口の帯
   works/
     cosplay/      `cosplay (N).webp`（N=1..41、全部 WebP）
-    landscape/    `landscape (N).webp`（まだ無い。ユーザーが後で追加）
+    scenes/       `scenes (N).webp`（N=1..18、人物以外：街・建物・花・猫・雲海など。2026-12-08 追加、長辺 2048px）
 ```
 画像名は「スペースと括弧入り」。コマンドでは必ずパスを `"..."` で囲む。
 Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）。
@@ -53,9 +53,10 @@ Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）
   - **写真を追加・差し替え・削除したら `python update_gallery.py` を実行する**（リポジトリ直下、`.gitignore` 済み）。`images/works/*` を全部調べて、gallery.html の `data-cats` と各ジャンルの `data-n-<key>` / `data-r-<key>` を書き換える。番号の抜けは 0（欠番）になり自動で飛ばされる。新しいジャンルのフォルダは自動で `data-cats` に追加（表示名はフォルダ名の先頭を大文字に）。
   - **表示順は色順**（ユーザー希望。区切りは出さず並べ替えだけ）: `update_gallery.py` が各写真の色を解析し（64px に縮小、HSV の色相を「彩度²×明るさ」で重み付けした平均）、色味のある写真は赤→黄→緑→青→紫、色の薄い写真（強さ 0.035 以下）は後ろに明るい順で、`data-o-<key>` に番号を並べる。fx.js はこの順で一覧を作る（ライトボックス・美術館モードも同じ順）。番号・表記（`COSPLAY 07`）は写真ごとにそのまま。番号順に戻すなら `python update_gallery.py --no-color`。
   - 実行し忘れた場合: 枚数（`data-n-<key>`）を超える番号の写真は表示されない。比率が無い写真は縦長として配置され、読み込み後に大きさだけ実際の比率に直る。
-- **ジャンル（カテゴリ）分け**（ユーザー希望。仕組みのみ先に実装、風景の写真は後でユーザーが追加）: gallery.html の `#grid` に `data-cats="cosplay:Cosplay:works/cosplay/cosplay,landscape:Landscape:works/landscape/landscape"`（キー:表示名:パスの接頭辞 → `images/<接頭辞> (N).webp`）。各ジャンルの枚数・比率は `data-n-<key>` / `data-r-<key>`。写真があるジャンルが2つ以上になると、グリッド上に `ALL · COSPLAY · LANDSCAPE` のタブ（`.cat-tabs`、枚数つき）を表示し、`gallery.html#landscape` で直接開ける（ハッシュ連動）。1つだけのあいだはタブを出さない。写真の下の表記はジャンル名（`COSPLAY 07`）。ライトボックスは開いているタブの写真だけを送る。美術館モードはタブに関係なく全ジャンルを順に展示し、ジャンルが2つ以上なら各ジャンルの先頭に「ROOM 1 / COSPLAY」のような看板（`.cend.room`）。`window.galleryItems` に全写真を公開。
+- **ジャンル（カテゴリ）分け**（ユーザー希望）: gallery.html の `#grid` に `data-cats="cosplay:Cosplay:works/cosplay/cosplay,scenes:Scenes:works/scenes/scenes"`（キー:表示名:パスの接頭辞 → `images/<接頭辞> (N).webp`）。各ジャンルの枚数・比率は `data-n-<key>` / `data-r-<key>`。写真があるジャンルが2つ以上になると、グリッド上に `ALL · COSPLAY · SCENES` のタブ（`.cat-tabs`、枚数つき）を表示し、`gallery.html#scenes` で直接開ける（ハッシュ連動）。1つだけのあいだはタブを出さない。写真の下の表記はジャンル名（`COSPLAY 07`）。ライトボックスは開いているタブの写真だけを送る。美術館モードはタブに関係なく全ジャンルを順に展示し、ジャンルが2つ以上なら各ジャンルの先頭に「ROOM 1 / COSPLAY」のような看板（`.cend.room`）。`window.galleryItems` に全写真を公開。
   - フォルダ構成: `images/works/<key>/<key> (N).webp`。cosplay は 2026-12-08 に旧 `images/gallery_pics` から移動済み（23・35 番は最初のコミット 523c181 から復元）。
-  - トップの「Enter the Gallery」は、風景の写真がそろったら COSPLAY / LANDSCAPE の2つの入口に分け、背景の帯にも風景を混ぜる予定（未実装）。風景の部屋の内装を少し明るくするのも予定（未実装）。
+  - 人物以外の区分の名前は SCENES（ユーザーが「風景」より「その他もろもろ」に近いとして選んだ。旧案 landscape は使わない）。
+  - トップの「Enter the Gallery」を COSPLAY / SCENES の2つの入口に分け、背景の帯にも SCENES を混ぜる予定（未実装）。SCENES の部屋の内装を少し明るくするのも予定（未実装）。
 - 存在しない写真は自動で非表示（`.gone`）。ページ表示時に HEAD リクエストで .webp → .jpg の有無を先に確認し、無ければ一覧・ライトボックス・Shutter・回廊のすべてから外す（http(s) のときのみ。file:// では読み込み失敗時に外す）。
 - 画像は読み込み前に `.ld`（aspect-ratio 2/3）の枠を確保し、読み込み後にピントが合うように表示（`.fx-img` → `.ok`）。
 - ライトボックスは JS で生成（REC カウンタ、矢印キー、スワイプ、スライド切替）。`window.lbOpen` で開閉状態を公開。

@@ -87,7 +87,7 @@ if(g){
       }
       g.querySelectorAll('.reveal:not(.active)').forEach(el=>el.classList.add('active'));
     };
-    // category tabs (only when 2+ categories have photos): ALL · COSPLAY · LANDSCAPE, also reachable as gallery.html#landscape
+    // category tabs (only when 2+ categories have photos): ALL · COSPLAY · SCENES, also reachable as gallery.html#scenes
     if(multi){
       const tabs=document.createElement('nav');tabs.className='cat-tabs';tabs.setAttribute('aria-label','Categories');
       const all=cells.length,btn=(k,l,n)=>`<button data-c="${k}"><span>${l}</span><sup>${n}</sup></button>`;
