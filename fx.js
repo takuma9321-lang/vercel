@@ -22,7 +22,10 @@ if(g){
   const CATS=(g.dataset.cats||`all:${tag}:${dir}/${dir}`).split(',').map((s,k)=>{
     const[key,label,path]=s.split(':'),n=+(g.dataset['n'+key[0].toUpperCase()+key.slice(1)]??(k?0:count))||0,
       rs=g.dataset['r'+key[0].toUpperCase()+key.slice(1)]??(k?'':g.dataset.ratios||'');
-    return{key,label,path,n,R:rs?rs.split(',').map(Number):[]};
+    // data-o-<key>: display order (colour order written by update_gallery.py); numbers not listed follow in numeric order
+    const os=g.dataset['o'+key[0].toUpperCase()+key.slice(1)]||'',O=[...new Set(os.split(',').map(Number).filter(i=>i>=1&&i<=n))];
+    for(let i=1;i<=n;i++)O.includes(i)||O.push(i);
+    return{key,label,path,n,O,R:rs?rs.split(',').map(Number):[]};
   });
   const multi=!!g.dataset.cats&&CATS.filter(c=>c.n>0).length>1;
   const make=(c,i)=>{
@@ -48,12 +51,12 @@ if(g){
     }
     return d;
   };
-  if(!ed){for(const c of CATS)for(let i=1;i<=c.n;i++)g.append(make(c,i))}
+  if(!ed){for(const c of CATS)for(const i of c.O)g.append(make(c,i))}
   else{
     // in-between density: rows of 2-3 photos sized by aspect ratio (equal height within a row),
     // with some editorial rhythm: side margins on some rows, a dropped photo now and then, a single feature photo every 6th row
     const cells=[];
-    for(const c of CATS)for(let i=1;i<=c.n;i++){
+    for(const c of CATS)for(const i of c.O){
       if(c.R.length&&c.R[i-1]===0)continue;
       const f=document.createElement('figure'),r=c.R[i-1]||.667;
       f.className=`ed-cell ed-${r>1.1?'l':'p'}`;f.r=r;f.cat=c.key;f.style.setProperty('--r',r);
