@@ -155,11 +155,10 @@ document.addEventListener('click',e=>{
   sh.classList.add('closing');setTimeout(()=>{location.href=a.href},520);
 });
 
-// AF-frame cursor + hero spotlight (one rAF loop)
-const hero=$('#hero'),hud=$('#hud');
+// AF-frame cursor (mouse only)
 const af=fine&&!rm?document.body.appendChild(Object.assign(document.createElement('div'),{className:'af',innerHTML:'<b></b><b></b><b></b><b></b>'})):null;
-let tx=0,ty=0,x=0,y=0,on=0,hv=!!hero,lx=.5,ly=.55,mx=null,my=0,k=0;
 if(af){
+  let tx=0,ty=0,x=0,y=0,on=0;
   addEventListener('pointermove',e=>{
     tx=e.clientX;ty=e.clientY;
     if(!on){on=1;x=tx;y=ty;af.style.opacity=1}
@@ -167,23 +166,7 @@ if(af){
   },{passive:true});
   document.documentElement.addEventListener('mouseleave',()=>{af.style.opacity=0});
   document.documentElement.addEventListener('mouseenter',()=>{if(on)af.style.opacity=1});
-}
-const sp=hero&&hero.querySelector('.spot'),cor=hero&&hero.querySelector('.cor');
-if(hero){
-  new IntersectionObserver(e=>{hv=e[0].isIntersecting}).observe(hero);
-  hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();mx=(e.clientX-r.left)/r.width;my=(e.clientY-r.top)/r.height},{passive:true});
-  hero.addEventListener('pointerleave',()=>{mx=null});
-}
-const tick=t=>{
-  if(af){x+=(tx-x)*.2;y+=(ty-y)*.2;af.style.transform=`translate(${x}px,${y}px)`}
-  if(hero&&hv){
-    const a=mx==null?.5+.3*Math.sin(t/2600):mx,b=mx==null?.55+.18*Math.sin(t/1700):my;
-    lx+=(a-lx)*.06;ly+=(b-ly)*.06;
-    sp.style.setProperty('--lx',lx*100+'%');sp.style.setProperty('--ly',ly*100+'%');
-    cor.style.transform=`translate(${(.5-lx)*26}px,${(.5-ly)*14}px) scale(1.08)`;
-    if(hud&&++k%8===0)hud.textContent=`ISO ${Math.round((100+ly*700)/50)*50} · F${(1.4+lx*3.2).toFixed(1)} · 1/${Math.round((60+lx*940)/10)*10}`;
-  }
+  const tick=()=>{x+=(tx-x)*.2;y+=(ty-y)*.2;af.style.transform=`translate(${x}px,${y}px)`;requestAnimationFrame(tick)};
   requestAnimationFrame(tick);
-};
-if(af||(hero&&!rm))requestAnimationFrame(tick);
+}
 })();

@@ -52,7 +52,7 @@ Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）
 - 存在しない写真は自動で非表示（`.gone`）。ページ表示時に HEAD リクエストで .webp → .jpg の有無を先に確認し、無ければ一覧・ライトボックス・Shutter・回廊のすべてから外す（http(s) のときのみ。file:// では読み込み失敗時に外す）。
 - 画像は読み込み前に `.ld`（aspect-ratio 2/3）の枠を確保し、読み込み後にピントが合うように表示（`.fx-img` → `.ok`）。
 - ライトボックスは JS で生成（REC カウンタ、矢印キー、スワイプ、スライド切替）。`window.lbOpen` で開閉状態を公開。
-- ページ遷移はシャッター演出（`.shutter`）。AF枠カーソル（マウスのみ）。ヒーローのスポットライト（`#hero .spot` `.cor` `#hud`）。Lenis。
+- ページ遷移はシャッター演出（`.shutter`）。AF枠カーソル（マウスのみ）。Lenis。トップのヒーローは写真＋ゆっくりズーム（`.kb`）だけ（回廊の線・スポットライト・REC/ISO 表示はユーザー希望で削除済み）。
 - `prefers-reduced-motion` では演出を止める。
 
 **gx.js**（ギャラリーのみ。`fx.js` の後に読み込む）
