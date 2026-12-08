@@ -13,6 +13,16 @@ nav{transition:background-color .5s,padding .5s,border-color .5s}
 /* grid images: placeholder box + focus-in */
 .gallery-item.ld{aspect-ratio:2/3}
 .gallery-item.gone{display:none!important}
+/* category tabs above the gallery grid (shown only when 2+ categories have photos) */
+.cat-tabs{display:flex;justify-content:center;gap:clamp(14px,4vw,48px);margin:0 auto clamp(36px,5vw,64px);font-size:9px;letter-spacing:.45em;text-transform:uppercase}
+.cat-tabs button{position:relative;padding:8px 2px;color:rgba(255,255,255,.4);transition:color .4s}
+.cat-tabs button:hover{color:rgba(255,255,255,.8)}
+.cat-tabs button.on{color:#fff}
+.cat-tabs button::after{content:"";position:absolute;left:0;right:.45em;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transition:transform .4s}
+.cat-tabs button.on::after{transform:none}
+.cat-tabs sup{font-size:7px;letter-spacing:.1em;margin-left:4px;color:rgba(255,255,255,.35)}
+#grid.swap{animation:gridIn .7s ease both}
+@keyframes gridIn{from{opacity:0;transform:translateY(10px)}}
 /* gallery layout (gallery.html #grid.ed): flex rows of 2-3 photos, widths proportional to aspect ratio */
 #grid.ed{max-width:1500px;margin:0 auto;padding:0 clamp(0px,2.5vw,40px)}
 .ed-row{display:flex;align-items:flex-start;gap:clamp(10px,1.6vw,24px);margin-bottom:clamp(26px,4vw,64px)}

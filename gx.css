@@ -54,6 +54,7 @@ body.in-cor #main-nav{opacity:0;pointer-events:none}
 .cend::before,.cend::after{display:none}
 .cend p{font-size:clamp(28px,6vw,72px);font-weight:100;letter-spacing:.4em;margin-bottom:12px}
 .cend span{font-size:9px;letter-spacing:.8em;color:rgba(var(--gold),.85)}
+.cend.room p{font-size:clamp(20px,3.4vw,40px);letter-spacing:.5em}
 /* velvet bench */
 .bench{flex:none;align-self:flex-end;width:170px;height:46px;margin:0 -50px;transform:translateY(16px);border-radius:4px 4px 0 0;
   background:linear-gradient(#5a2a24,#2e1411) 0 0/100% 15px no-repeat,linear-gradient(90deg,transparent 12px,#9a7a3c 12px 17px,transparent 17px calc(100% - 17px),#9a7a3c calc(100% - 17px) calc(100% - 12px),transparent 0) 0 15px/100% 31px no-repeat}

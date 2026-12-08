@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
-const items=[...document.querySelectorAll('.gallery-item')];
+const items=window.galleryItems||[...document.querySelectorAll('.gallery-item')]; // all photos, whatever tab is open
 if(!items.length)return;
 const N=items.length;
 let corOn=false;
@@ -177,9 +177,14 @@ const load=f=>{
 };
 const build=()=>{
   built=true;frames.push(track.querySelector('.msign'));
-  let n=0;
+  let n=0,prev=null,room=0;
+  const rooms=new Set(items.filter(it=>!it.classList.contains('gone')).map(it=>it.dataset.cat)).size>1;
   items.forEach((it,i)=>{
     if(it.classList.contains('gone'))return;
+    if(rooms&&it.dataset.cat!==prev){ // a sign at the start of each category's room
+      prev=it.dataset.cat;const s=document.createElement('div');s.className='cf cend msign room';
+      s.innerHTML=`<p>ROOM ${++room}</p><span>${(it.querySelector('img').alt||'').replace(/\s*\d+$/,'')}</span>`;frames.push(s);track.append(s);
+    }
     const f=document.createElement('div');
     f.className='cf';f.dataset.i=i;f._src=it.querySelector('img').src;
     const r=parseFloat(it.style.aspectRatio);if(r>0)f.style.setProperty('--r',r);

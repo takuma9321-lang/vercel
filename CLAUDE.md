@@ -49,13 +49,16 @@ Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）
 - ギャラリー（`gallery.html`）は「写真集風」と「元のタイル」の中間の密度：`#grid` に `data-layout="editorial"` と `data-ratios`（写真ごとの 幅/高さ、カンマ区切り、0=欠番）。flex の行に2〜3枚（縦横比の合計 3.8 まで）を並べ、`flex-grow` を縦横比にして同じ行の高さをそろえる。6行に1回は1枚だけの行（左右交互に寄せる）、一部の行は片側に余白、奇数行の2枚目を少し下げる。各写真の下に `REC 07`。スマホは1行に1〜2枚（合計 2.3 まで）。画面幅768px をまたいだら組み直す。トップ（`index.html`）は従来のマソンリーのまま。
   - **写真を追加・差し替え・削除したら `python update_gallery.py` を実行する**（リポジトリ直下、`.gitignore` 済み）。`images/gallery_pics` を数えて `data-count` と `data-ratios` を書き換える。番号の抜けは 0（欠番）になり自動で飛ばされる。
   - 実行し忘れた場合: `data-count` を超える番号の写真は表示されない。比率が無い写真は縦長として配置され、読み込み後に大きさだけ実際の比率に直る。
+- **ジャンル（カテゴリ）分け**（ユーザー希望。仕組みのみ先に実装、風景の写真は後でユーザーが追加）: gallery.html の `#grid` に `data-cats="cosplay:Cosplay:gallery_pics/gallery_pics,landscape:Landscape:works/landscape/landscape"`（キー:表示名:パスの接頭辞 → `images/<接頭辞> (N).webp`）。各ジャンルの枚数・比率は `data-n-<key>` / `data-r-<key>`（cosplay はフォルダ移動まで従来の `data-count` / `data-ratios` を使う）。写真があるジャンルが2つ以上になると、グリッド上に `ALL · COSPLAY · LANDSCAPE` のタブ（`.cat-tabs`、枚数つき）を表示し、`gallery.html#landscape` で直接開ける（ハッシュ連動）。1つだけのあいだはタブを出さない。写真の下の表記はジャンル名（`COSPLAY 07`）。ライトボックスは開いているタブの写真だけを送る。美術館モードはタブに関係なく全ジャンルを順に展示し、ジャンルが2つ以上なら各ジャンルの先頭に「ROOM 1 / COSPLAY」のような看板（`.cend.room`）。`window.galleryItems` に全写真を公開。
+  - **最終的なフォルダ構成（決定）**: `images/works/<key>/<key> (N).webp`（例 `images/works/cosplay/cosplay (1).webp`、`images/works/landscape/landscape (1).webp`）。風景は最初からここに置く。**cosplay（今の `gallery_pics`）の移動は、ユーザーの PC（OMEN）につながったときに、未コミットの WebP 整理と一緒に行う**。移動したら `data-cats` の cosplay を `works/cosplay/cosplay` にし、`data-n-cosplay` / `data-r-cosplay` に切り替える。`update_gallery.py` も全ジャンル対応（`images/works/*` を走査して `data-n-*` / `data-r-*` を書く）に作り直す。
+  - トップの「Enter the Gallery」は、風景の写真がそろったら COSPLAY / LANDSCAPE の2つの入口に分け、背景の帯にも風景を混ぜる予定（未実装）。風景の部屋の内装を少し明るくするのも予定（未実装）。
 - 存在しない写真は自動で非表示（`.gone`）。ページ表示時に HEAD リクエストで .webp → .jpg の有無を先に確認し、無ければ一覧・ライトボックス・Shutter・回廊のすべてから外す（http(s) のときのみ。file:// では読み込み失敗時に外す）。
 - 画像は読み込み前に `.ld`（aspect-ratio 2/3）の枠を確保し、読み込み後にピントが合うように表示（`.fx-img` → `.ok`）。
 - ライトボックスは JS で生成（REC カウンタ、矢印キー、スワイプ、スライド切替）。`window.lbOpen` で開閉状態を公開。
 - ページ遷移は**絞り羽根（アイリス）**演出（`.iris`、HTML に置いた SVG を fx.js が描画。7枚羽根の七角形の穴が回転しながら開閉し、羽根の境目を細い線で表示）。ページを開くと約0.95秒で開き、別ページへのリンクでは約0.56秒で閉じてから移動。JS が動かない場合は CSS で4秒後に隠れる。上下に閉じる旧シャッター演出（`.shutter`）は廃止。AF枠カーソル（マウスのみ）。Lenis。トップのヒーローは写真＋ゆっくりズーム（`.kb`）（回廊の線・スポットライト・REC/ISO 表示はユーザー希望で削除済み）。ヒーロー写真は `images/hero.webp`（2400px、元の hero.jpg 6000px・8MB から変換）。スクロールで視差効果：写真レイヤー `.hero-px` が約0.4倍速で動き、事前にぼかした小さな画像 `images/hero-blur.webp`（640px、ぼかし・暗さ込み）の透明度（CSS 変数 `--hb`）だけを上げて、写真エリアへなめらかにぼかしてつなぐ。タイトル `.hero-txt` は少し速く上がりながら消え、`.hero-cue`（SCROLL↓）は先に消える。下端は `.hero-fade` のグラデーションで黒へ。ヒーローが画面内のときだけ動く。
 - ヒーローのスライドショー: `#hero` の `data-slides` にカンマ区切りで写真を並べると、7秒ごとにゆっくりクロスフェード（1枚なら切り替えなし。画面外・タブ非表示中は止まる）。各写真の隣に `名前-blur.webp` があればそれをぼかし用に使い、無ければ CSS でぼかす（`.raw`）。**ユーザーが追加の写真を後で用意する予定**。追加時はヒーロー写真も 2400px 程度の WebP にし、ぼかし版（640px・GaussianBlur 6・明るさ0.75）も作るとよい。
 - 開いた瞬間の演出: 絞り羽根が開くのと同時に写真がフェードイン、タイトル FRAGMENTS を1文字ずつ（`.ch`、0.08秒間隔）浮かび上がらせ、最後に Visual Portfolio。
-- ギャラリー入口: トップ下部の「Enter the Gallery」の背景に、ギャラリー写真の小さなサムネイル `images/strip/strip (1..10).webp`（高さ480px）が70秒で1周する帯（`.gal-gate` `.gal-track`、JS で2周分並べて途切れなくループ。ホバーで少し明るく）。
+- ギャラリー入口: トップ下部の「Enter the Gallery」の背景に、ギャラリー写真の小さなサムネイル `images/strip/strip (1..10).webp`（高さ480px）が70秒で1周する帯（`.gal-gate` `.gal-track`、JS で2周分並べて途切れなくループ。ホバーで少し明るく）。帯の写真は遅延読み込みせず全部読み込み（遅延読み込みだと帯の長さが短く計算され、ほぼ止まって見えた）、帯の長さから約80px/秒になるよう JS で再生時間を設定。
 - `prefers-reduced-motion` では演出を止める。
 
 **gx.js**（ギャラリーのみ。`fx.js` の後に読み込む）

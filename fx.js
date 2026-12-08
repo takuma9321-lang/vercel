@@ -17,52 +17,62 @@ if(window.Lenis&&!rm){
 const g=$('#grid');
 if(g){
   const{dir,count,tag,layout}=g.dataset,ed=layout==='editorial';
-  const R=(g.dataset.ratios||'').split(',').map(Number);
-  const make=i=>{
-    const n=pad(i),d=document.createElement('div'),r=R[i-1];
+  // categories (gallery.html): data-cats="key:Label:path-prefix,..." with data-n-<key> (count) and data-r-<key> (ratios).
+  // Without data-cats it is one category from data-dir / data-count / data-ratios (top page).
+  const CATS=(g.dataset.cats||`all:${tag}:${dir}/${dir}`).split(',').map((s,k)=>{
+    const[key,label,path]=s.split(':'),n=+(g.dataset['n'+key[0].toUpperCase()+key.slice(1)]??(k?0:count))||0,
+      rs=g.dataset['r'+key[0].toUpperCase()+key.slice(1)]??(k?'':g.dataset.ratios||'');
+    return{key,label,path,n,R:rs?rs.split(',').map(Number):[]};
+  });
+  const multi=!!g.dataset.cats&&CATS.filter(c=>c.n>0).length>1;
+  const make=(c,i)=>{
+    const n=pad(i),d=document.createElement('div'),r=c.R[i-1],cap=g.dataset.cats?c.label.toUpperCase():tag;
     d.className='gallery-item ld reveal group cursor-zoom-in relative overflow-hidden bg-black'+(ed?'':' break-inside-avoid mb-4');
+    d.dataset.cat=c.key;
     if(r>0)d.style.aspectRatio=r;
-    d.innerHTML=`<img class="fx-img" src="images/${dir}/${dir} (${i}).webp"${r>0?` width="${Math.round(r*1000)}" height="1000"`:''} loading="lazy" decoding="async" alt="${tag} ${n}">`+
-      (ed?'':`<div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-3 pointer-events-none"><span class="text-[8px] text-white/90 tracking-[0.3em] uppercase">${tag} / ${n}</span></div>`);
+    d.innerHTML=`<img class="fx-img" src="images/${c.path} (${i}).webp"${r>0?` width="${Math.round(r*1000)}" height="1000"`:''} loading="lazy" decoding="async" alt="${cap} ${n}">`+
+      (ed?'':`<div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 flex items-end p-3 pointer-events-none"><span class="text-[8px] text-white/90 tracking-[0.3em] uppercase">${cap} / ${n}</span></div>`);
     const im=d.firstChild;
     const ok=()=>{
       im.classList.add('ok');d.classList.remove('ld');
       // ratio not listed (photo added without running update_gallery.py): size it from the loaded image
-      if(!(r>0)&&im.naturalWidth){const c=d.parentElement;c&&c.classList.contains('ed-cell')&&c.style.setProperty('--r',im.naturalWidth/im.naturalHeight)}
+      if(!(r>0)&&im.naturalWidth){const p=d.parentElement;p&&p.classList.contains('ed-cell')&&p.style.setProperty('--r',im.naturalWidth/im.naturalHeight)}
     };
     const gone=()=>{d.classList.add('gone');d.parentElement&&d.parentElement.classList.contains('ed-cell')&&d.parentElement.classList.add('gone')}; // missing photo: drop it
     im.onload=ok;
     im.onerror=()=>{if(im.dataset.f)return gone();im.dataset.f=1;im.src=im.src.replace('.webp','.jpg')};
     // check early (before lazy-load) so missing photos never leave a hole or shift the layout
     if(location.protocol.startsWith('http')){
-      const base=`images/${dir}/${dir} (${i})`,head=u=>fetch(u,{method:'HEAD'}).then(r=>r.ok);
+      const base=`images/${c.path} (${i})`,head=u=>fetch(u,{method:'HEAD'}).then(r=>r.ok);
       head(base+'.webp').then(w=>w||head(base+'.jpg').then(j=>{if(j){im.dataset.f=1;im.src=base+'.jpg'}else gone()})).catch(()=>{});
     }
     return d;
   };
-  if(!ed){for(let i=1;i<=+count;i++)g.append(make(i))}
+  if(!ed){for(const c of CATS)for(let i=1;i<=c.n;i++)g.append(make(c,i))}
   else{
     // in-between density: rows of 2-3 photos sized by aspect ratio (equal height within a row),
     // with some editorial rhythm: side margins on some rows, a dropped photo now and then, a single feature photo every 6th row
     const cells=[];
-    for(let i=1;i<=+count;i++){
-      if(R.length&&R[i-1]===0)continue;
-      const f=document.createElement('figure'),r=R[i-1]||.667;
-      f.className=`ed-cell ed-${r>1.1?'l':'p'}`;f.r=r;f.style.setProperty('--r',r);
-      f.append(make(i));
-      const c=document.createElement('figcaption');c.textContent=`${tag} ${pad(i)}`;f.append(c);
+    for(const c of CATS)for(let i=1;i<=c.n;i++){
+      if(c.R.length&&c.R[i-1]===0)continue;
+      const f=document.createElement('figure'),r=c.R[i-1]||.667;
+      f.className=`ed-cell ed-${r>1.1?'l':'p'}`;f.r=r;f.cat=c.key;f.style.setProperty('--r',r);
+      f.append(make(c,i));
+      const cap=document.createElement('figcaption');cap.textContent=`${g.dataset.cats?c.label.toUpperCase():tag} ${pad(i)}`;f.append(cap);
       cells.push(f);
     }
-    let mob=null;
-    const lay=()=>{
-      const m=innerWidth<768;if(m===mob)return;mob=m;
+    window.galleryItems=cells.map(f=>f.firstChild); // every photo in order, whatever the tab (used by museum mode)
+    let mob=null,cur='all';
+    const lay=force=>{
+      const m=innerWidth<768;if(m===mob&&!force)return;mob=m;
       g.querySelectorAll('.ed-row').forEach(r=>r.remove());
+      const list=cells.filter(f=>cur==='all'||f.cat===cur);
       const MAX=m?2:3,WT=m?2.3:3.8;
       let j=0,k=0;
-      while(j<cells.length){
+      while(j<list.length){
         const row=document.createElement('div');row.className='ed-row';
-        const grp=[cells[j]],feat=!m&&k%6===5;let w=cells[j].r;
-        if(!feat)while(grp.length<MAX&&j+grp.length<cells.length&&w+cells[j+grp.length].r<=WT){w+=cells[j+grp.length].r;grp.push(cells[j+grp.length])}
+        const grp=[list[j]],feat=!m&&k%6===5;let w=list[j].r;
+        if(!feat)while(grp.length<MAX&&j+grp.length<list.length&&w+list[j+grp.length].r<=WT){w+=list[j+grp.length].r;grp.push(list[j+grp.length])}
         if(grp.length===1&&!m)row.classList.add('solo',k%2?'r':'l'); // single feature photo, offset left/right
         else if(!m&&k%3)row.classList.add(k%2?'il':'ir');            // some rows leave a margin on one side
         grp.forEach((c,n)=>{
@@ -72,8 +82,25 @@ if(g){
         });
         g.append(row);j+=grp.length;k++;
       }
+      g.querySelectorAll('.reveal:not(.active)').forEach(el=>el.classList.add('active'));
     };
-    lay();addEventListener('resize',lay);
+    // category tabs (only when 2+ categories have photos): ALL · COSPLAY · LANDSCAPE, also reachable as gallery.html#landscape
+    if(multi){
+      const tabs=document.createElement('nav');tabs.className='cat-tabs';tabs.setAttribute('aria-label','Categories');
+      const all=cells.length,btn=(k,l,n)=>`<button data-c="${k}"><span>${l}</span><sup>${n}</sup></button>`;
+      tabs.innerHTML=btn('all','All',all)+CATS.filter(c=>c.n>0).map(c=>btn(c.key,c.label,cells.filter(f=>f.cat===c.key).length)).join('');
+      g.before(tabs);
+      const pick=k=>{
+        cur=CATS.some(c=>c.key===k&&c.n>0)?k:'all';
+        tabs.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===cur));
+        g.classList.remove('swap');void g.offsetWidth;g.classList.add('swap');lay(true);
+      };
+      tabs.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+        history.replaceState(null,'',b.dataset.c==='all'?location.pathname:'#'+b.dataset.c);pick(b.dataset.c)});
+      addEventListener('hashchange',()=>pick(location.hash.slice(1)));
+      cur=location.hash.slice(1);pick(cur);
+    }else lay();
+    addEventListener('resize',()=>lay());
   }
 }
 
@@ -97,7 +124,7 @@ if(items.length){
   let cur=0,isOpen=false;
   Object.defineProperty(window,'lbOpen',{get:()=>isOpen});
   let L=items; // photos currently shown (missing ones skipped)
-  const live=()=>items.filter(it=>!it.classList.contains('gone'));
+  const live=()=>items.filter(it=>it.isConnected&&!it.classList.contains('gone')); // skip missing photos and other tabs
   const src=i=>L[(i+L.length)%L.length].querySelector('img').src;
   let busy=false;
   const swap=()=>{
@@ -122,7 +149,8 @@ if(items.length){
   };
   const hide=()=>{isOpen=false;m.classList.add('opacity-0','pointer-events-none');document.body.style.overflow='';lenis&&lenis.start()};
   items.forEach((it,i)=>it.addEventListener('click',()=>{
-    L=live();isOpen=true;show(L.indexOf(it),0);m.classList.remove('opacity-0','pointer-events-none');
+    L=live();if(!L.includes(it))L=items.filter(x=>!x.classList.contains('gone')); // opened from museum mode for a photo outside the current tab
+    isOpen=true;show(L.indexOf(it),0);m.classList.remove('opacity-0','pointer-events-none');
     document.body.style.overflow='hidden';lenis&&lenis.stop();
   }));
   m.addEventListener('click',e=>{if(!e.target.closest('button'))hide()});
@@ -227,8 +255,11 @@ if(hero){
 // gallery entrance strip: fill with the strip photos twice so the loop is seamless
 const gt=$('.gal-track');
 if(gt){
-  const imgs=Array.from({length:10},(_,i)=>`<img src="images/strip/strip (${i+1}).webp" loading="lazy" decoding="async" alt="">`).join('');
+  const imgs=Array.from({length:10},(_,i)=>`<img src="images/strip/strip (${i+1}).webp" decoding="async" alt="">`).join(''); // small files: load all, so the strip has its real length
   gt.innerHTML=imgs+imgs;
+  // constant speed (~80px/s) whatever the strip length or screen size
+  const speed=()=>{const half=gt.scrollWidth/2;if(half>0)gt.style.animationDuration=(half/80).toFixed(1)+'s'};
+  gt.querySelectorAll('img').forEach(i=>i.addEventListener('load',speed));addEventListener('resize',speed);speed();
 }
 
 // AF-frame cursor (mouse only)
