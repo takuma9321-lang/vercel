@@ -8,6 +8,8 @@ let lenis;
 if(window.Lenis&&!rm){
   lenis=new Lenis({duration:1.2,easing:t=>Math.min(1,1.001-Math.pow(2,-10*t))});
   const r=t=>{lenis.raf(t);requestAnimationFrame(r)};requestAnimationFrame(r);
+  // the gallery builds its grid and loads photos after Lenis starts, so keep its idea of the page height up to date
+  if(window.ResizeObserver)new ResizeObserver(()=>lenis.resize()).observe(document.body);
 }
 
 // image grid (data-dir / data-count / data-tag on #grid)
@@ -147,7 +149,7 @@ document.addEventListener('click',e=>{
   const u=new URL(a.href,location);
   if(u.origin!==location.origin)return;
   if(norm(u.pathname)===norm(location.pathname)){
-    if(u.hash&&lenis&&$(u.hash)){e.preventDefault();lenis.scrollTo(u.hash)}
+    if(u.hash&&lenis&&$(u.hash)){e.preventDefault();lenis.resize();lenis.scrollTo(u.hash)} // re-measure first, or it stops short of sections below late-loaded content
     return;
   }
   e.preventDefault();
