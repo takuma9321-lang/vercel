@@ -65,8 +65,8 @@ body.in-cor #main-nav{opacity:0;pointer-events:none}
 .walker canvas{pointer-events:auto;cursor:pointer}
 .walker canvas{display:block;width:88px;height:128px;image-rendering:pixelated;image-rendering:crisp-edges}
 .walker i{position:absolute;left:50%;bottom:2px;width:50px;height:9px;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,.45)}
-.walker .bub,.npc .bub,.gbub{position:absolute;left:70%;bottom:calc(100% - 38px);white-space:pre;min-width:26px;padding:3px 8px;text-align:center;font:300 13px/1.4 Montserrat,sans-serif;letter-spacing:0;color:#fff;background:#120d09;border:1px solid rgba(var(--gold),.6);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
-.walker .bub.on,.npc .bub.on,.gbub.on{opacity:1;transform:none}
+.walker .bub,.npc .bub{position:absolute;left:70%;bottom:calc(100% - 38px);white-space:pre;min-width:26px;padding:3px 8px;text-align:center;font:300 13px/1.4 Montserrat,sans-serif;letter-spacing:0;color:#fff;background:#120d09;border:1px solid rgba(var(--gold),.6);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
+.walker .bub.on,.npc .bub.on{opacity:1;transform:none}
 /* dust drifting in the lit spotlight (one layer at screen centre, where the lit photo always is) */
 .motes{position:absolute;left:50%;top:6vh;width:min(440px,60vw);height:calc(100% - var(--floor) - 6vh);transform:translateX(-50%);pointer-events:none;z-index:1;opacity:0;transition:opacity 1.2s}
 .cor3d.motes-on .motes{opacity:1}
@@ -170,17 +170,6 @@ body.in-cor #main-nav{opacity:0;pointer-events:none}
 .rope svg{position:absolute;left:3px;top:1px;width:calc(100% - 6px);height:42%;overflow:visible}
 .rope path{fill:none;stroke:#5e161c;stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke}
 .rope path.hl{stroke:rgba(255,150,150,.22);stroke-width:1.2}
-.dnt{position:absolute;left:0;bottom:-26px;width:0;height:0}
-.dnt i{position:absolute;left:-1px;bottom:0;width:3px;height:clamp(44px,6vh,60px);background:linear-gradient(90deg,#4a3514,#f0d590,#7a5a28)}
-.dnt i::after{content:"";position:absolute;left:-8px;bottom:-3px;width:19px;height:6px;border-radius:50%;background:linear-gradient(#e3c57a,#4a3514)}
-.dnt b{position:absolute;left:0;bottom:clamp(44px,6vh,60px);transform:translateX(-50%);white-space:nowrap;padding:6px 12px 5px;text-align:center;background:linear-gradient(#22190f,#120d08);border:1px solid rgba(var(--gold),.5);
-  font:300 9px/1.5 'Noto Sans JP',sans-serif;letter-spacing:.18em;color:rgba(240,222,186,.88)}
-.dnt em{display:block;font:400 6px/1.6 Montserrat,sans-serif;font-style:normal;letter-spacing:.38em;color:rgba(var(--gold),.7)}
-/* "no flash" plaque under the entrance / room signs */
-.noflash{display:flex;width:max-content;align-items:center;gap:8px;margin:28px auto 0;padding:6px 10px;border:1px solid rgba(var(--gold),.3);background:rgba(12,8,5,.5)}
-.noflash svg{width:18px;height:18px;fill:none;stroke:rgba(var(--gold),.85);stroke-width:1.5}
-.noflash svg .x{stroke:#b3484c;stroke-width:2}
-.noflash b{font:400 7px Montserrat,sans-serif;letter-spacing:.35em;color:rgba(255,255,255,.5)}
 /* emergency exit sign above END, and the invitation link */
 .mend .exit{position:absolute;left:50%;top:-16vh;width:54px;height:29px;transform:translateX(-50%);box-shadow:0 0 22px rgba(40,200,110,.3)}
 .mend .exit svg{display:block;width:100%;height:100%}
@@ -203,22 +192,22 @@ body.in-cor #main-nav{opacity:0;pointer-events:none}
 .mflash{position:absolute;inset:0;z-index:7;background:#fff;opacity:0;pointer-events:none}
 /* photos seen so far (this browser) */
 .mseen{position:absolute;left:50%;bottom:calc(36px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:4;margin:0;font:400 8px Montserrat,sans-serif;letter-spacing:.35em;text-transform:uppercase;color:rgba(var(--gold),.75);pointer-events:none;white-space:nowrap}
-/* night: lights out, a torch shows the way (a big dark layer with a hole, moved with transform only) */
-.torch{position:absolute;left:0;top:0;width:0;height:0;z-index:1;pointer-events:none;display:none}
-.cor3d.night .torch{display:block}
-.torch::before{content:"";position:absolute;left:-150vmax;top:-150vmax;width:300vmax;height:300vmax;background:radial-gradient(ellipse 250px 300px at 50% 50%,rgba(255,236,190,.07) 0,rgba(0,0,0,0) 46%,rgba(4,4,10,.94) 100%)}
-.cor3d.night .cf .beam,.cor3d.night .cf .glow,.cor3d.night .cf::before,.cor3d.night .dk .pool{opacity:0!important}
-.cor3d.night .cf .fix::after{background:#2a2015!important;box-shadow:none!important}
-.cor3d.night .cf.lit::after{box-shadow:none}
-.cor3d.night .cf .pic::after{background:rgba(8,5,3,.3)}
-.cor3d.night .walker canvas{filter:brightness(.85)}
-.cor3d.night .mend .exit{box-shadow:0 0 30px rgba(40,220,120,.6)}
 @media (max-width:640px){
-  .torch::before{background:radial-gradient(ellipse 220px 260px at 50% 50%,rgba(255,236,190,.07) 0,rgba(0,0,0,0) 48%,rgba(4,4,10,.94) 100%)}
   .npc{left:-31px;width:62px}.npc canvas{width:62px;height:90px}
-  .dnt b{font-size:8px;padding:5px 9px 4px}
   .mbtns button{padding:8px 9px;font-size:8px;letter-spacing:.15em}
   .mcta{font-size:10px;padding:12px 16px}
 }
 @media (prefers-reduced-motion:reduce){.mflash{display:none}}
-.cor3d .gbub{left:0;bottom:calc(var(--floor) + 62px);z-index:2;margin-left:8px;font-size:12px;pointer-events:none}
+/* night: the room is darker and bluish, spotlights cooler and softer; the lit photo stays visible (no torch) */
+.nveil{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:0;transition:opacity 1.2s;background:radial-gradient(ellipse 60% 70% at 50% 42%,rgba(10,16,40,.12),rgba(6,9,24,.5))}
+.cor3d.night .nveil{opacity:1}
+.cor3d.night .wall,.cor3d.night .floor{filter:brightness(.62) saturate(.75)}
+.cor3d.night .cf .pic::after{background:rgba(6,8,18,.62)}
+.cor3d.night .cf .beam{background:linear-gradient(rgba(205,222,255,.16),rgba(185,205,255,.05) 65%,transparent);opacity:.12}
+.cor3d.night .cf.lit .beam{opacity:.85}
+.cor3d.night .cf::before{background:radial-gradient(ellipse 45% 70% at 50% 0,rgba(190,210,255,.13),transparent 72%)}
+.cor3d.night .cf.lit .glow{opacity:.12}
+.cor3d.night .dk.lit .pool{opacity:.16}
+.cor3d.night .cf.lit::after{box-shadow:0 8px 22px rgba(200,220,255,.35)}
+.cor3d.night .cf.lit .fix::after{background:#e8f0ff;box-shadow:0 0 10px 3px rgba(190,210,255,.55)}
+.cor3d.night .mend .exit{box-shadow:0 0 30px rgba(40,220,120,.55)}

@@ -144,7 +144,7 @@ const cor=document.createElement('div');cor.className='cor3d';cor.setAttribute('
 cor.innerHTML=
   '<div class="track"><div class="wall"></div><div class="floor"></div><div class="cf cend msign"><p>FRAGMENTS</p><span>PHOTO EXHIBITION</span></div></div>'+
   '<div class="motes" aria-hidden="true">'+'<i></i>'.repeat(14)+'</div>'+
-  '<i class="torch" aria-hidden="true"></i><i class="mflash" aria-hidden="true"></i><b class="gbub" aria-live="polite"></b>'+
+  '<i class="nveil" aria-hidden="true"></i><i class="mflash" aria-hidden="true"></i>'+
   '<div class="walker" title="♡"><canvas width="22" height="32"></canvas><i></i><b class="bub"></b></div>'+
   '<div class="cor-hint"><i class="swipe" aria-hidden="true"><b></b></i><p>← Scroll / Drag →</p><span>Tap a photo or the visitor</span></div>'+
   '<button class="nav-arr l" aria-label="Previous photo">‹</button><button class="nav-arr r" aria-label="Next photo">›</button>'+
@@ -155,9 +155,8 @@ document.body.append(cor);
 const track=cor.querySelector('.track'),hint=cor.querySelector('.cor-hint'),bub=cor.querySelector('.bub'),frames=[];
 const arrL=cor.querySelector('.nav-arr.l'),arrR=cor.querySelector('.nav-arr.r'),progDot=cor.querySelector('.mprog b'),progTxt=cor.querySelector('.mprog span');let progLast='';
 const gate=cor.querySelector('.gate'),hud=cor.querySelector('.mhud'),bAuto=hud.querySelector('[data-m=auto]'),bSnd=hud.querySelector('[data-m=snd]');
-const bTrk=hud.querySelector('[data-m=trk]'),bNight=hud.querySelector('[data-m=night]'),torch=cor.querySelector('.torch'),flashEl=cor.querySelector('.mflash'),seenEl=cor.querySelector('.mseen');
+const bTrk=hud.querySelector('[data-m=trk]'),bNight=hud.querySelector('[data-m=night]'),flashEl=cor.querySelector('.mflash'),seenEl=cor.querySelector('.mseen');
 const narrow=matchMedia('(max-width:640px)');
-const gbub=cor.querySelector('.gbub'); // the guard's words sit above the darkness of the night
 const cv=cor.querySelector('canvas'),cx=cv.getContext('2d');
 
 // sprite: original big-headed (~2 heads tall) chibi in soft flat pixels (same-hue outlines, big eye with a highlight, blush,
@@ -197,8 +196,7 @@ const makeDraw=(cx,PAL)=>{let last='';return(s,dir)=>{
 }};
 const draw=makeDraw(cx,PAL);
 let night=false;
-// at night the visitor carries a torch in the walking hand
-const drawW=(s,d)=>draw(night&&!s.front&&(!s.arm||s.arm==='down'||s.arm==='back'||s.arm==='fwd')?{...s,arm:'torch'}:s,d);
+const drawW=draw;
 
 let built=false,pos=0,tgt=0,minP=0,maxP=0,dir=1,walked=0,still=0,wk=0,wkT=0,lastT=0;
 let act=null,pending=null,anims=[],nearF=null;
@@ -218,14 +216,13 @@ const measure=()=>{
   for(const f of frames)f.c=f.offsetLeft+f.offsetWidth/2;
   benches=[...track.querySelectorAll('.bench')];for(const b of benches)b.c=b.offsetLeft+b.offsetWidth/2;
   for(const f of frames)if(f._dk){f._dk.style.transform=`translateX(${f.c.toFixed(1)}px)`;f._dk.style.setProperty('--rw',(f.offsetWidth+64)+'px');f._dk.style.display=f.classList.contains('bad')?'none':''}
-  for(const g of signs)g.el.style.transform=`translateX(${((g.a.c+g.b.c)/2).toFixed(1)}px)`;
   const tr=track.getBoundingClientRect();floorY=tr.bottom;
   for(const f of frames){const p=f.querySelector('.pic');if(p){const r=p.getBoundingClientRect();f._py=r.top+r.height/2}}
   const l=live();if(!l.length)return;
   minP=l[0].c-innerWidth/2;maxP=l[l.length-1].c-innerWidth/2;
   tgt=clamp(tgt);pos=clamp(pos);if(autoTo!==null)autoTo=clamp(autoTo);
 };
-let floorY=0,torchX=0,torchY=0,nearSince=0,lastNear=null,compPending=false;
+let floorY=0,nearSince=0,lastNear=null,compPending=false;
 const stopAct=()=>{anims.forEach(a=>a.cancel());anims=[];act=null;pending=null;bub.classList.remove('on')};
 const hold=()=>{holdUntil=performance.now()+7000;autoTo=null;toBench=null;dwell0=0;reacted=false}; // hand control to the user for a while
 const go=d=>{stopAct();hold();tgt=clamp(tgt+d);hint.classList.add('gone')};
@@ -245,17 +242,16 @@ const load=f=>{
   im.src=f._src;f.querySelector('.pic').append(im);
 };
 const deco=document.createElement('div');deco.className='deco';track.append(deco);
-const NOFLASH='<i class="noflash" title="No flash"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8l1.5-2.5h3L15 8"/><circle cx="12" cy="13.5" r="3"/><path class="x" d="M3 3l18 18"/></svg><b>NO FLASH</b></i>';
-let signs=[],npcs=[],endF=null;
+let npcs=[],endF=null;
 const build=()=>{
-  built=true;const ms=track.querySelector('.msign');ms.insertAdjacentHTML('beforeend',NOFLASH);frames.push(ms);
+  built=true;frames.push(track.querySelector('.msign'));
   let n=0,prev=null,room=0;
   const rooms=new Set(items.filter(it=>!it.classList.contains('gone')).map(it=>it.dataset.cat)).size>1;
   items.forEach((it,i)=>{
     if(it.classList.contains('gone'))return;
     if(rooms&&it.dataset.cat!==prev){ // a sign at the start of each category's room
       prev=it.dataset.cat;const s=document.createElement('div');s.className='cf cend msign room';
-      s.innerHTML=`<p>ROOM ${++room}</p><span>${(it.querySelector('img').alt||'').replace(/\s*\d+$/,'')}</span>`+NOFLASH;frames.push(s);track.append(s);
+      s.innerHTML=`<p>ROOM ${++room}</p><span>${(it.querySelector('img').alt||'').replace(/\s*\d+$/,'')}</span>`;frames.push(s);track.append(s);
     }
     const f=document.createElement('div');
     f.className='cf';f.dataset.i=i;f._full=it.querySelector('img').src;f._src=it.dataset.thumb||f._full; // the frames are small: show the thumbnail
@@ -274,9 +270,7 @@ const build=()=>{
   end.innerHTML='<i class="exit" title="Exit"><svg viewBox="0 0 30 16" aria-hidden="true"><rect width="30" height="16" rx="1.5"/><circle cx="8" cy="4" r="1.6"/><path d="M8 6.2l-2 4 2 1-1.5 3.3M8 6.2l2.6 2.2 2.4-.6M7.4 9.6l3 1.2-.6 3.4"/><path class="dr" d="M17 3h9v11h-9z"/></svg></i><p>FRAGMENTS</p><span>END</span>'+
     '<a class="mcta" href="request.html">撮影のご依頼 <em>Request</em> →</a>';
   frames.push(end);track.append(end);endF=end;if(rm)end.classList.add('invited');
-  // "please do not touch" stands, between some photos (not where a bench is)
   const ph=frames.filter(f=>!f.classList.contains('cend'));
-  for(let k=2;k<ph.length-1;k+=7){const g=document.createElement('div');g.className='dnt';g.innerHTML='<b>お手を触れないでください<em>PLEASE DO NOT TOUCH</em></b><i></i>';deco.append(g);signs.push({el:g,a:ph[k],b:ph[k+1]})}
   // other visitors (daytime) and a night guard
   if(!rm){
     for(const k of ['coat','elder','kid'])npcs.push(mkNpc(NPAL[k],k));
@@ -308,7 +302,7 @@ const npcStep=(n,t,dt)=>{
   }
   n.dir=Math.sign(d);n.x+=n.dir*sp;n.walked+=sp;n.pose=WALK[(n.walked/20|0)%4];
 };
-const npcSay=(n,txt,t)=>{const b=n.kind==='guard'?gbub:n.bub;b.textContent=txt;b.classList.add('on');n.bubT=t+1600};
+const npcSay=(n,txt,t)=>{n.bub.textContent=txt;n.bub.classList.add('on');n.bubT=t+1600};
 
 // ---- reactions (t = 0..1 over d ms). b = speech bubble, fx = effect on the photo, se = [[t, sound]]
 const walkerTop=()=>cor.querySelector('.walker').getBoundingClientRect();
@@ -432,14 +426,6 @@ const upd=t=>{
   else if(pending){startAct(pending,t,true);pending=null}
   // reached the exit by hand: the invitation plays too
   if(!byeDone&&endF&&nearF===endF&&!act&&!pending&&!moving&&!gateUp&&t-still>1600){byeDone=true;if(rm)endF.classList.add('invited');else startAct(null,t,false,'invite')}
-  // night: the torch lights the way ahead while walking, and the photo while standing in front of it
-  if(night){
-    let x=iw/2+dir*150,y=floorY-50;
-    if(!moving&&nearF&&nearF._py&&!nearF.classList.contains('cend')){x=nearF.c-pos;y=nearF._py}
-    else if(!moving&&nearF){x=nearF.c-pos;y=floorY*.45}
-    torchX+=(x-torchX)*(rm?1:.07);torchY+=(y-torchY)*(rm?1:.07);
-    torch.style.transform=`translate3d(${(torchX).toFixed(1)}px,${(torchY).toFixed(1)}px,0)`;
-  }
   // other visitors
   for(const n of npcs){
     const show=n.kind==='guard'?night:!night;
@@ -448,10 +434,9 @@ const upd=t=>{
     const sx=n.x-pos;
     if(sx<-200||sx>iw+200)continue;
     n.el.style.transform=`translate3d(${n.x.toFixed(1)}px,0,0)`;n.dr(n.pose,n.dir);
-    if(n.bubT&&t>n.bubT){n.bubT=0;n.bub.classList.remove('on');if(n.kind==='guard')gbub.classList.remove('on')}
-    if(n.kind==='guard'&&n.bubT)gbub.style.left=`${sx.toFixed(0)}px`;
-    // the guard is startled when the torch finds him
-    if(n.kind==='guard'&&Math.abs(sx-torchX)<70&&t-n.met>20000){n.met=t;npcSay(n,'!',t);setTimeout(()=>{if(night)npcSay(n,'ごゆっくり',performance.now())},1300)}
+    if(n.bubT&&t>n.bubT){n.bubT=0;n.bub.classList.remove('on')}
+    // the night guard greets the visitor when they pass each other
+    if(n.kind==='guard'&&Math.abs(sx-iw/2)<80&&t-n.met>20000){n.met=t;npcSay(n,'こんばんは',t);setTimeout(()=>{if(night)npcSay(n,'ごゆっくり',performance.now())},1700)}
   }
   if(rm){drawW({},dir);return}
   if(act){ // reaction in progress; a clicked photo opens when it ends
@@ -491,12 +476,11 @@ const setTrack=(k,save)=>{AU.setTrack(k);if(save){trkPick=AU.track;try{localStor
 const isNightNow=()=>{const h=new Date().getHours();return h>=19||h<5};
 const setNight=v=>{
   night=v;cor.classList.toggle('night',v);last0();
-  gate.querySelector('.t3').textContent=v?'夜間開館中 — 懐中電灯で回廊を歩きます':'美術館モード — 写真の回廊を歩きます';
-  torchX=innerWidth/2;torchY=floorY?floorY*.5:innerHeight*.4;
+  gate.querySelector('.t3').textContent=v?'夜間開館中 — 夜の回廊を歩きます':'美術館モード — 写真の回廊を歩きます';
   if(trkPick===null)AU.setTrack(v?3:(Math.random()*3|0)); // the night has its own music unless a track was chosen
   labels();
 };
-const last0=()=>draw({lift:1},1); // forces the next drawing (the torch arm appears / disappears at once)
+const last0=()=>{};
 const photoNames=()=>live().filter(f=>f._name).map(f=>f._name);
 const updSeen=()=>{const all=photoNames(),n=all.filter(x=>REC.seen.has(x)).length;
   seenEl.textContent=all.length&&n?(n>=all.length?`★ All ${all.length} seen`:`Seen ${n} / ${all.length}`):''};
@@ -527,7 +511,7 @@ hud.addEventListener('click',e=>{
   if(b.dataset.m==='auto')setAuto(!auto);
   if(b.dataset.m==='snd')setSnd(!sndOn);
   if(b.dataset.m==='trk'){setTrack(AU.track+1,true);if(!sndOn)setSnd(true)}
-  if(b.dataset.m==='night'){nightPick=!night;setNight(nightPick);AU.se('torch')}
+  if(b.dataset.m==='night'){nightPick=!night;setNight(nightPick);AU.se('click')}
   if(b.dataset.m==='exit')setCor(false);
 });
 addEventListener('resize',()=>{if(built)measure()});
