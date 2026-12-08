@@ -150,7 +150,7 @@ cor.innerHTML=
   '<button class="nav-arr l" aria-label="Previous photo">‹</button><button class="nav-arr r" aria-label="Next photo">›</button>'+
   '<div class="mprog" aria-hidden="true"><i><b></b></i><span>01 / 01</span></div><p class="mseen" aria-live="polite"></p>'+
   '<div class="mhud"><p class="mlab"><b>●</b> Exhibition mode</p><div class="mbtns"><button data-m="auto" class="on">Auto</button><button data-m="snd">Sound</button><button data-m="trk">♪</button><button data-m="night">☾</button><button data-m="exit">Exit ✕</button></div></div>'+
-  '<div class="gate"><i class="door l"></i><i class="door r"></i><div class="gin"><p class="t1">FRAGMENTS</p><p class="t2">PHOTO EXHIBITION</p><p class="t3">美術館モード — 写真の回廊を歩きます</p><div class="gb"><button data-g="1">♪ Enter with sound</button><button data-g="0">Enter without sound</button></div></div></div>';
+  '<div class="gate"><i class="door l"></i><i class="door r"></i><div class="gin"><p class="t1">FRAGMENTS</p><p class="t2">PHOTO EXHIBITION</p><p class="t3">美術館モード — 写真の回廊を歩きます</p><p class="t4"></p><div class="gb"><button data-g="1">♪ Enter with sound</button><button data-g="0">Enter without sound</button></div></div></div>';
 document.body.append(cor);
 const track=cor.querySelector('.track'),hint=cor.querySelector('.cor-hint'),bub=cor.querySelector('.bub'),frames=[];
 const arrL=cor.querySelector('.nav-arr.l'),arrR=cor.querySelector('.nav-arr.r'),progDot=cor.querySelector('.mprog b'),progTxt=cor.querySelector('.mprog span');let progLast='';
@@ -166,10 +166,20 @@ const cv=cor.querySelector('canvas'),cx=cv.getContext('2d');
 const SP={side:{head:["......KKKKKK........", "....KKHHHHHHKK......", "...KHHhhHHHHHHK.....", "..KHHhhHHHHHHHHK....", "..KHHHHHHHHHHHHHK...", ".KHHHHHHHHHHHHHHK...", ".KHHHHHHHHHHFFFHHK..", ".KHHHHHHHFFFFFFFFK..", ".KHHHHHHFFFFFWEFFK..", ".KHHHHHHFFFFFEEFFK..", ".KHHHHHHFFFFBBFFFK..", "..KHHHHHFFFFFFFFK...", "...KHHHKKFFFFFFK....", "....KKK..KKKKKK....."],body:[".......kJJJJk.......", "......kJJJJJJk......", ".....kJJJJJJJJk.....", ".....kjJJJJJJjk.....", "......kkkkkkkk......"],legs:{"stand": [".......KPPKPPK......", ".......sSSKSSs......", "........ss.ss......."], "A": [".......KPPPPK.......", "......sSK..KSs......", ".....ss.....ss......"], "B": [".......KPPPPK.......", "......KPs..sPK......", ".....ss.....ss......"], "t": [".......KPPKPPK......", ".......KPPKPPK......", "........sS.Ss.......", "........s..s........"], "sit": [".......KPPPPPSSs....", "........KKKKsss....."]},arm:{"down": [[10, 1, "a"], [10, 2, "a"], [10, 3, "F"], [11, 3, "F"]], "back": [[9, 1, "a"], [8, 2, "a"], [7, 3, "F"], [6, 3, "F"]], "fwd": [[11, 1, "a"], [12, 2, "a"], [13, 2, "F"], [14, 2, "F"]], "point": [[11, 1, "a"], [12, 0, "a"], [13, -1, "a"], [14, -2, "F"], [15, -2, "F"]], "hold": [[11, 1, "a"], [12, 0, "a"], [12, -1, "F"], [13, -1, "F"], [7, 1, "a"], [6, 0, "a"], [5, -1, "F"], [6, -1, "F"]], "clap1": [[11, 1, "a"], [12, 1, "a"], [13, 1, "F"], [14, 1, "F"]], "clap2": [[11, 1, "a"], [12, 0, "F"], [13, 0, "F"], [14, 2, "F"]], "torch": [[11, 1, "a"], [12, 1, "a"], [13, 1, "F"], [14, 1, "L"], [15, 1, "L"], [16, 1, "Y"]]},eyes:[[13,14]]},
  front:{head:["......KKKKKKKK......", "....KKHHHHHHHHKK....", "...KHHhhHHHHHHHHK...", "..KHHhhHHHHHHHHHHK..", "..KHHHHHHHHHHHHHHK..", ".KHHHHHHHHHHHHHHHHK.", ".KHHHFFFFFFFFFFHHHK.", ".KHHFFFFFFFFFFFFHHK.", ".KHHFFWEFFFFWEFFHHK.", ".KHHFFEEFFFFEEFFHHK.", ".KHHFBBFFFFFFBBFHHK.", "..KHHFFFFFFFFFFHHK..", "..KHHKFFFFFFFFKHHK..", "...KK.KKKKKKKK.KK..."],body:["........kJJJJk......", ".......kJJJJJJk.....", "......kJJJJJJJJk....", "......kjJJJJJJjk....", ".......kkkkkkkk....."],legs:{"stand": ["........KPPKPPK.....", "........sSSKSSs.....", ".........ss.ss......"]},arm:{"down": [[6, 2, "a"], [6, 3, "F"], [15, 2, "a"], [15, 3, "F"]], "wave1": [[6, 2, "a"], [6, 3, "F"], [15, 1, "a"], [16, 0, "a"], [16, -1, "F"], [17, -1, "F"]], "wave2": [[6, 2, "a"], [6, 3, "F"], [15, 1, "a"], [16, 1, "a"], [17, 0, "F"], [18, 0, "F"]],
   "cam": [[6, 1, "a"], [5, 0, "a"], [4, -1, "a"], [3, -2, "a"], [15, 1, "a"], [16, 0, "a"], [16, -1, "a"], [16, -2, "a"], [6, -7, "G"], [7, -7, "G"], [12, -7, "L"], [13, -7, "L"], [4, -6, "L"], [5, -6, "L"], [6, -6, "L"], [7, -6, "L"], [8, -6, "L"], [9, -6, "L"], [10, -6, "L"], [11, -6, "L"], [12, -6, "L"], [13, -6, "L"], [14, -6, "L"], [15, -6, "L"], [4, -5, "G"], [5, -5, "G"], [6, -5, "G"], [7, -5, "G"], [8, -5, "O"], [9, -5, "O"], [10, -5, "O"], [11, -5, "O"], [12, -5, "G"], [13, -5, "G"], [14, -5, "G"], [15, -5, "G"], [4, -4, "G"], [5, -4, "G"], [6, -4, "G"], [7, -4, "O"], [8, -4, "E"], [9, -4, "W"], [10, -4, "E"], [11, -4, "E"], [12, -4, "O"], [13, -4, "G"], [14, -4, "G"], [15, -4, "G"], [4, -3, "G"], [5, -3, "G"], [6, -3, "G"], [7, -3, "O"], [8, -3, "E"], [9, -3, "E"], [10, -3, "E"], [11, -3, "E"], [12, -3, "O"], [13, -3, "G"], [14, -3, "G"], [15, -3, "G"], [4, -2, "G"], [5, -2, "G"], [6, -2, "G"], [7, -2, "G"], [8, -2, "O"], [9, -2, "O"], [10, -2, "O"], [11, -2, "O"], [12, -2, "G"], [13, -2, "G"], [14, -2, "G"], [15, -2, "G"], [3, -3, "F"], [3, -4, "F"], [16, -3, "F"], [16, -4, "F"]]},eyes:[[6,7],[12,13]]}};
+// boy: the same body with short hair (only the heads differ)
+SP.side.headBoy=["......KKKKK.........", "....KKHHHHHKKK......", "...KHHhhHHHHHHK.....", "..KHHhhHHHHHHHHK....", "..KHHHHHHHHHHHHHK...", ".KHHHHHHHHHHHHHHK...", ".KHHHHHHHHHFHFHHK...", ".KHHHHHHFFFFFFFFK...", ".KHHHHFFFFFFFWEFFK..", ".KHHHFFFFFFFFEEFFK..", ".KHHHFFFFFFFBBFFFK..", "..KHHFFFFFFFFFFK....", "...KKFFFFFFFFFK.....", "....KKKKKKKKKK......"];
+SP.front.headBoy=["......KKKKKKKK......", "....KKHHHHHHHHKK....", "...KHHhhHHHHHHHHK...", "..KHHhhHHHHHHHHHHK..", "..KHHHHHHHHHHHHHHK..", ".KHHHHHHHHHHHHHHHHK.", ".KHHHFHFFFFFFHFHHHK.", "..KHFFFFFFFFFFFFHK..", "..KFFFWEFFFFWEFFFK..", "..KFFFEEFFFFEEFFFK..", "..KFFBBFFFFFFBBFFK..", "...KFFFFFFFFFFFFK...", "....KKFFFFFFFFKK....", "......KKKKKKKK......"];
+// cats: side view (top rows + legs, 13 rows tall, standing on the floor) and a sitting front view (16 rows)
+const CAT={side:["............K...K...", "...........KcK.KcK..", "..KK.......KCCKCCCK.", ".KCK......KCCCCCCCCK", ".KCK......KCCCCCWECK", "..KCK.....KCCCCCEECK", "..KCKKKKKKKCCCCBCCNK", "...KCCCCCCCKCCCCCCK.", "...KCCCCCCCCKKKKKK..", "...KCCCCCCCCCCCCK...", "...KccCCCCCCCCccK..."],legs:{"stand": ["....KCK.KCK.KCK.KCK.", "....KKK.KKK.KKK.KKK."], "A": ["...KCK..KCK..KCK.KCK", "...KK...KKK..KK..KKK"], "B": [".....KCKKCK.KCKKCK..", ".....KKKKK..KKKKK..."], "sit": ["....KCCCCCCCCCCCK...", "...KKKKKKKKKKKKKK..."]},front:["....K........K......", "...KcK......KcK.....", "...KCCKKKKKKCCK.....", "..KCCCCCCCCCCCCK....", "..KCCCCCCCCCCCCK....", ".KCCWECCCCCCWECCK...", ".KCCEECCCCCCEECCK...", ".KCBCCCCNNCCCCBCK...", "..KCCCCCKKCCCCCK....", "...KKCCCCCCCCKK.....", "....KCCCCCCCCK......", "...KCCCCCCCCCCK.KK..", "...KCCCCCCCCCCKKCK..", "...KCCCCCCCCCCK.KK..", "...KCFFCCCCFFCK.....", "....KKKKKKKKKK......"],
+  calicoSide:[[12, 2, "R"], [12, 3, "R"], [11, 4, "R"], [12, 4, "R"], [13, 3, "R"], [16, 2, "D"], [17, 2, "D"], [17, 3, "D"], [18, 3, "D"], [5, 7, "R"], [6, 7, "R"], [7, 7, "R"], [5, 8, "R"], [6, 8, "R"], [7, 8, "R"], [6, 9, "R"], [9, 8, "D"], [10, 8, "D"], [9, 9, "D"], [10, 9, "D"], [1, 3, "D"], [2, 3, "D"], [1, 4, "D"], [2, 4, "D"]],calicoFront:[[3, 2, "R"], [4, 2, "R"], [3, 3, "R"], [4, 3, "R"], [5, 3, "R"], [3, 4, "R"], [4, 4, "R"], [12, 2, "D"], [13, 2, "D"], [11, 3, "D"], [12, 3, "D"], [13, 3, "D"], [14, 3, "D"], [13, 4, "D"], [14, 4, "D"], [5, 10, "R"], [6, 10, "R"], [5, 11, "R"], [6, 11, "R"], [7, 11, "R"], [10, 12, "D"], [11, 12, "D"], [12, 12, "D"], [11, 13, "D"], [12, 13, "D"]]};
 const PAL={"K": "#342434", "k": "#46543e", "H": "#4c3a50", "h": "#705a76", "F": "#faeae0", "B": "#f0acb0", "E": "#281c2c", "W": "#ffffff", "J": "#809674", "j": "#687c5e", "a": "#708666", "P": "#4e4052", "S": "#6e4c3e", "s": "#4e362c",
   "L": "#3c3c46", "Y": "#fff2b0", "G": "#26262c", "O": "#5c6370"};
 // other visitors: the same original sprite in other colours (hair / outline / coat / trousers)
 const pal=o=>Object.assign({},PAL,o);
+const BOYPAL=pal({K:'#2c2220',H:'#3a2c26',h:'#5a463c',J:'#7f9cb0',j:'#6a8596',k:'#4a5e6c',a:'#7894a6',P:'#3c3a44'});
+const CATPAL={
+  black:{K:'#141118',C:'#2b2733',c:'#1f1c25',W:'#e9d86a',E:'#1a1a10',B:'#b86a78',N:'#e7a0a8',F:'#3a3540',R:'#c98a4a',D:'#2a2420',G:'#55555e',O:'#8a909c',L:'#3c3c46'},
+  calico:{K:'#4a3a30',C:'#f4efe6',c:'#ddd5c8',W:'#ffffff',E:'#2a2420',B:'#f0acb0',N:'#e7a0a8',F:'#ffffff',R:'#e0a050',D:'#3a3030',G:'#26262c',O:'#5c6370',L:'#3c3c46'}};
 const NPAL={
   coat:pal({K:'#3a2a22',H:'#6b4a32',h:'#8a6446',J:'#b8a07a',j:'#9c8662',k:'#6e5e44',a:'#a89070',P:'#3e3a46'}),
   elder:pal({K:'#4a4a52',H:'#9a9aa2',h:'#c0c0c6',J:'#6a5040',j:'#58422f',k:'#44342a',a:'#604838',P:'#3a3a40',B:'#e8b0a8'}),
@@ -177,7 +187,7 @@ const NPAL={
   guard:pal({K:'#171a26',H:'#23283a',h:'#2f3650',J:'#2c3550',j:'#252c44',k:'#1b2134',a:'#29314a',P:'#1f2433',S:'#1a1a1e',s:'#111114'})
 };
 const WALK=[{legs:'A',arm:'back'},{},{legs:'B',arm:'fwd'},{}]; // stride, stand, other stride, stand
-const makeDraw=(cx,PAL)=>{let last='';return(s,dir)=>{
+const makeDraw=(cx,PAL,boy)=>{let last='';return(s,dir)=>{
   const k=JSON.stringify(s)+dir;if(k===last)return;last=k;
   const V=s.front?SP.front:SP.side,{h='f',lift=0,hx=0,hy=0}=s,arm=V.arm[s.arm]?s.arm:'down',legs=V.legs[s.legs]?s.legs:'stand';
   cx.clearRect(0,0,22,32);cx.save();if(dir<0&&!s.front){cx.translate(22,0);cx.scale(-1,1)}
@@ -185,7 +195,7 @@ const makeDraw=(cx,PAL)=>{let last='';return(s,dir)=>{
   const L=V.legs[legs],ly=22-L.length,bob=3-L.length; // shorter legs (sit) lower the body, longer (tiptoe) raise it
   L.forEach((r,y)=>{for(let x=0;x<20;x++)put(x,ly+y,r[x])});
   V.body.forEach((r,y)=>{for(let x=0;x<20;x++)put(x,14+y+bob,r[x])});
-  const hd=V.head.map(r=>[...r]);
+  const hd=(boy&&V.headBoy?V.headBoy:V.head).map(r=>[...r]);
   for(const[a,b]of V.eyes){
     if(h==='u'){hd[9][a]=hd[9][b]='F';hd[8][a]='E';hd[8][b]='E';hd[7][a]='W';hd[7][b]='E'}
     if(h==='b'){hd[8][a]=hd[8][b]='F';hd[9][a]=hd[9][b]='E'}
@@ -194,9 +204,44 @@ const makeDraw=(cx,PAL)=>{let last='';return(s,dir)=>{
   V.arm[arm].forEach(([x,y,c])=>put(x,14+y+bob,c));
   cx.restore();
 }};
-const draw=makeDraw(cx,PAL);
+// a cat: same specs as the people ({h, legs, front, arm, lift, hx, hy}); arms become paws, the camera hangs at the chest
+const makeCatDraw=(cx,P,calico)=>{let last='';return(s,dir)=>{
+  const k=JSON.stringify(s)+dir;if(k===last)return;last=k;
+  const{h='f',lift=0,hx=0,hy=0}=s,front=!!s.front;
+  cx.clearRect(0,0,22,32);cx.save();if(dir<0&&!front){cx.translate(22,0);cx.scale(-1,1)}
+  const put=(x,y,c)=>{if(c&&c!=='.'&&P[c]){cx.fillStyle=P[c];cx.fillRect(x+1+hx,y+lift+hy,1,1)}};
+  if(front){
+    const R=CAT.front.map(r=>[...r]),oy=16;
+    for(const[a,b]of[[4,5],[12,13]]){
+      if(h==='b'){R[5][a]=R[5][b]='C';R[6][a]=R[6][b]='K'}
+      if(h==='u'){R[5][a]=R[5][b]='E';R[6][a]=R[6][b]='C'}
+    }
+    R.forEach((r,y)=>r.forEach((c,x)=>put(x,y+oy,c)));
+    if(calico)CAT.calicoFront.forEach(([x,y,c])=>{if(R[y][x]==='C')put(x,y+oy,c)});
+    const paw=(x,y)=>{put(x,y-1,'K');put(x-1,y,'K');put(x+1,y,'K');put(x,y,'F')};
+    if(s.arm==='wave1')paw(16,oy+8);
+    if(s.arm==='wave2')paw(17,oy+7);
+    if(s.arm==='cam'){for(let x=6;x<=11;x++)for(let y=oy+9;y<=oy+11;y++)put(x,y,'G');put(7,oy+8,'L');put(8,oy+10,'O');put(9,oy+10,'O');put(8,oy+9,'O');put(9,oy+11,'O');put(8,oy+10,'W');put(5,oy+10,'F');put(12,oy+10,'F')}
+  }else{
+    const legs=CAT.legs[s.legs]?s.legs:s.legs==='t'?'stand':'stand',sit=s.legs==='sit',up=s.legs==='t'?-1:0;
+    const T=CAT.side.map(r=>[...r]),oy=19+(sit?1:0)+up;
+    if(h==='b'){T[4][16]=T[4][17]='C';T[5][16]=T[5][17]='K'}
+    if(h==='u'){T[4][16]=T[4][17]='E';T[5][16]=T[5][17]='C'}
+    T.forEach((r,y)=>r.forEach((c,x)=>put(x,y+oy,c)));
+    if(calico)CAT.calicoSide.forEach(([x,y,c])=>{if(T[y][x]==='C')put(x,y+oy,c)});
+    CAT.legs[sit?'sit':legs].forEach((r,y)=>[...r].forEach((c,x)=>put(x,y+oy+11-(sit?1:0),c)));
+  }
+  cx.restore();
+}};
+// the guide: chosen at random each time you enter (girl / boy / black cat / calico cat)
+const GUIDES={
+  girl:{label:'女の子',make:()=>makeDraw(cx,PAL)},
+  boy:{label:'男の子',make:()=>makeDraw(cx,BOYPAL,true)},
+  black:{label:'黒猫',cat:true,make:()=>makeCatDraw(cx,CATPAL.black)},
+  calico:{label:'三毛猫',cat:true,make:()=>makeCatDraw(cx,CATPAL.calico,true)}};
+let guide='girl',draw=GUIDES.girl.make();
 let night=false;
-const drawW=draw;
+const drawW=(s,d)=>draw(s,d);
 
 let built=false,pos=0,tgt=0,minP=0,maxP=0,dir=1,walked=0,still=0,wk=0,wkT=0,lastT=0;
 let act=null,pending=null,anims=[],nearF=null;
@@ -204,9 +249,10 @@ let act=null,pending=null,anims=[],nearF=null;
 let auto=true,gateUp=false,holdUntil=0,dwell0=0,reacted=false,autoTo=null,autoDir=1;
 let sndOn=false;try{sndOn=localStorage.getItem('nsGallerySound')==='1'}catch(e){}
 // what this browser has seen: photo names, number of visits, and how many photos there were when everything had been seen
-const REC=(()=>{let d={seen:[],visits:0,done:0};try{Object.assign(d,JSON.parse(localStorage.getItem('nsMuseum')||'{}'))}catch(e){}
-  const seen=new Set(d.seen);const save=()=>{try{localStorage.setItem('nsMuseum',JSON.stringify({seen:[...seen],visits:d.visits,done:d.done}))}catch(e){}};
-  return{seen,save,get visits(){return d.visits},visit(){d.visits++;save()},get done(){return d.done},set done(v){d.done=v;save()}}})();
+const REC=(()=>{let d={seen:[],visits:0,done:0,met:{}};try{Object.assign(d,JSON.parse(localStorage.getItem('nsMuseum')||'{}'))}catch(e){}
+  const seen=new Set(d.seen);const save=()=>{try{localStorage.setItem('nsMuseum',JSON.stringify({seen:[...seen],visits:d.visits,done:d.done,met:d.met}))}catch(e){}};
+  return{seen,save,get visits(){return d.visits},visit(){d.visits++;save()},get done(){return d.done},set done(v){d.done=v;save()},
+    met:g=>d.met&&d.met[g]||0,meet(g){d.met=d.met||{};d.met[g]=(d.met[g]||0)+1;save()}}})();
 let trkPick=null;try{const v=localStorage.getItem('nsGalleryTrack');if(v!==null)trkPick=+v}catch(e){}
 let nightPick=null; // the user switched day / night by hand (this visit only)
 const clamp=v=>Math.max(minP,Math.min(maxP,v));
@@ -325,17 +371,17 @@ const ACT={
   fix:{d:2000,b:'!',fx:'fix',se:[[.1,'click'],[.6,'click'],[.72,'chime']],f:t=>t>.3&&t<.7?{h:'u',arm:'point'}:{h:'u'}},
   bow:{d:1500,se:[[.3,'chime']],f:t=>{const k=(t*2)%1>.25&&(t*2)%1<.75;return{h:'b',hy:k?2:0,hx:k?1:0}}},
   // not used for photo clicks: tapping the visitor, little moments on the walk, benches, greetings
-  pet:{d:1300,b:()=>['♡','♪','えへへ','!'][Math.random()*4|0],se:[[0,'jump'],[.3,'sparkle']],f:t=>({front:true,h:'b',lift:-Math.round(Math.sin(Math.min(1,t*1.6)*Math.PI)*4),arm:t<.6?'wave1':'down'})},
+  pet:{d:1300,b:()=>pick(LN().pet),se:[[0,'jump'],[.3,'sparkle']],f:t=>({front:true,h:'b',lift:-Math.round(Math.sin(Math.min(1,t*1.6)*Math.PI)*4),arm:t<.6?'wave1':'down'})},
   wave:{d:1900,b:'♪',se:[[.1,'tick'],[.4,'tick']],f:t=>({front:true,h:t>.8?'b':'f',arm:(t*6|0)%2?'wave1':'wave2'})},
   stumble:{d:1100,b:'!',se:[[.05,'thud']],f:t=>t<.45?{h:'b',hx:1,hy:1,legs:'A',arm:'fwd'}:{h:'f',hy:t<.6?1:0}},
-  sneeze:{d:1400,b:'くしゅん',se:[[.4,'sneeze']],f:t=>t<.38?{front:true,h:'u'}:{front:true,h:'b',hy:t<.6?1:0}},
-  muse:{d:2200,b:()=>['きれい…','いい光','ふむ','すてき','♪','ほぉ…','好き'][Math.random()*7|0],f:t=>({h:'u',hy:(t*2|0)%2&&t>.5?0:0})},
+  sneeze:{d:1400,b:()=>LN().sneeze,se:[[.4,'sneeze']],f:t=>t<.38?{front:true,h:'u'}:{front:true,h:'b',hy:t<.6?1:0}},
+  muse:{d:2200,b:()=>pick(LN().muse),f:t=>({h:'u',hy:(t*2|0)%2&&t>.5?0:0})},
   rest:{d:6200,b:'z z…',se:[[.05,'thud'],[.45,'dots']],f:t=>t<.08||t>.94?{h:'f'}:{h:t>.25?'b':'f',legs:'sit',lift:-7,hy:t>.3?((t*5|0)%2):0}},
   hello:{d:2400,b:()=>helloLine(),se:[[.1,'chime']],f:t=>({front:true,h:t<.15?'f':'b',arm:(t*6|0)%2?'wave1':'wave2'})},
   talk:{d:3600,bsf:()=>talkLines(),se:[[0,'tick']],f:t=>({front:true,h:t>.08&&t<.16||t>.62&&t<.68?'b':'f',arm:t<.22?((t*14|0)%2?'wave1':'wave2'):'down',hy:t>.4&&(t*5|0)%2?1:0})},
-  complete:{d:3200,bs:[[0,'ぜんぶ見てくれた！'],[.5,'ありがとう♡']],se:[[0,'jump'],[.15,'sparkle'],[.55,'sparkle']],f:t=>({front:true,h:'b',lift:-Math.round(Math.abs(Math.sin(t*3*Math.PI))*4),arm:(t*8|0)%2?'wave1':'wave2'})},
+  complete:{d:3200,bsf:()=>[[0,LN().complete[0]],[.5,LN().complete[1]]],se:[[0,'jump'],[.15,'sparkle'],[.55,'sparkle']],f:t=>({front:true,h:'b',lift:-Math.round(Math.abs(Math.sin(t*3*Math.PI))*4),arm:(t*8|0)%2?'wave1':'wave2'})},
   // at the exit: turns round, raises a camera at you, flash, "how about your photo on these walls?" -> the request page
-  invite:{d:6200,bs:[[.34,'あなたの写真も\n飾ってみない？'],[.84,'またね']],se:[[.1,'tick'],[.27,'shutter']],
+  invite:{d:6200,bsf:()=>[[.34,LN().invite[0]],[.84,LN().invite[1]]],se:[[.1,'tick'],[.27,'shutter']],
     f:t=>t<.1?{front:true,h:'f'}:t<.78?{front:true,h:t<.3?'f':'b',arm:'cam'}:{front:true,h:'b',arm:(t*10|0)%2?'wave1':'wave2'},
     end:()=>{if(endF)endF.classList.add('invited')}},
   bye:{d:2800,b:'またね',se:[[.1,'chime']],f:t=>({front:true,h:t>.6?'b':'f',arm:(t*6|0)%2?'wave1':'wave2'})}
@@ -352,27 +398,51 @@ const TALK={
   half:[['もう半分見たね！']],
   few:[['まだまだあるよ'],['こっちもおすすめ']]
 };
+const TALK_CAT={
+  any:[['にゃ'],['にゃー？'],['この写真','すきにゃ'],['ごろごろ…'],['…','（じーっ）'],['しっぽ','ゆらゆら'],['タップすると','大きく見られるにゃ'],['ゆっくり','見ていくにゃ'],['ねえねえ','こっちも見るにゃ']],
+  cosplay:[['いい顔してるにゃ'],['キラキラしてるにゃ'],['この服','ひっかきたいにゃ…']],
+  scenes:[['お外…','行きたいにゃ'],['ここで','ひなたぼっこしたいにゃ'],['この景色','すきにゃ']],
+  night:[['夜は','ねこの時間にゃ'],['しーっ…'],['静かだにゃ']],
+  half:[['もう半分','見たにゃ！']],
+  few:[['まだまだ','あるにゃ']]
+};
+const LINES={
+  human:{pet:['♡','♪','えへへ','!'],muse:['きれい…','いい光','ふむ','すてき','♪','ほぉ…','好き'],sneeze:'くしゅん',
+    complete:['ぜんぶ見てくれた！','ありがとう♡'],invite:['あなたの写真も\n飾ってみない？','またね']},
+  cat:{pet:['にゃ♡','ごろごろ…','にゃっ！','ふみゃ'],muse:['にゃ…','ふみゃ','…','にゃ♪','（じーっ）'],sneeze:'くしゅっ',
+    complete:['ぜんぶ見たにゃ！','ありがとにゃ♡'],invite:['あなたの写真も\n飾ってみないにゃ？','またにゃ']}
+};
+const LN=()=>LINES[GUIDES[guide].cat?'cat':'human'];
+// first meeting / met before / regular, for each guide separately
+const HELLO={
+  girl:{first:'ようこそ',again:'また来てくれた！',often:['おかえり！','いつもありがとう♡','また会えたね'],nf:'こんばんは…',na:'こんばんは、また来たね'},
+  boy:{first:'はじめまして！',again:'また会えたね',often:['よっ、常連さん','おかえり！','今日もゆっくりね'],nf:'こんばんは。はじめまして',na:'こんばんは、また会えたね'},
+  black:{first:'にゃ…？',again:'にゃ！おぼえてるにゃ',often:['ごろごろ…','おかえりにゃ'],nf:'にゃ…（夜のおさんぽ）',na:'こんばんにゃ'},
+  calico:{first:'にゃーん',again:'また来たにゃ♪',often:['すりすり…','おかえりにゃー'],nf:'にゃーん（夜もあいてるにゃ）',na:'こんばんにゃ♪'}};
+let metPrev=0;
 const talkLines=()=>{
+  const TALK_=GUIDES[guide].cat?TALK_CAT:TALK;
   const all=photoNames(),n=all.filter(x=>REC.seen.has(x)).length;
   const room=nearF&&nearF.dataset.i!=null?items[+nearF.dataset.i].dataset.cat:'';
-  let pool=[...TALK.any];
-  if(TALK[room])pool.push(...TALK[room],...TALK[room]); // the room's lines come up more often
-  if(night)pool.push(...TALK.night,...TALK.night);
-  if(all.length&&n>=all.length/2&&n<all.length&&!talkHalf){talkHalf=true;pool=TALK.half}
-  else if(n<5)pool.push(...TALK.few);
+  let pool=[...TALK_.any];
+  if(TALK_[room])pool.push(...TALK_[room],...TALK_[room]); // the room's lines come up more often
+  if(night)pool.push(...TALK_.night,...TALK_.night);
+  if(all.length&&n>=all.length/2&&n<all.length&&!talkHalf){talkHalf=true;pool=TALK_.half}
+  else if(n<5)pool.push(...TALK_.few);
   const l=pick(pool);
   return l.length>1?[[.05,l[0]],[.42,l[1]]]:[[.05,l[0]]];
 };
 let talkHalf=false;
-const helloLine=()=>{const v=REC.visits;
-  if(night)return v>1?'こんばんは、また来たね':'こんばんは…';
-  return v<=1?'ようこそ':v<5?'また来てくれた！':['おかえり！','いつもありがとう♡','また会えたね'][Math.random()*3|0]};
+const helloLine=()=>{const H=HELLO[guide],v=metPrev; // times this guide had met you before today
+  if(night)return v?H.na:H.nf;
+  return v<1?H.first:v<4?H.again:pick(H.often)};
 const flash=()=>{if(!rm)flashEl.animate([{opacity:0},{opacity:.92,offset:.12},{opacity:0}],{duration:480,easing:'ease-out'})};
 const fire=n=>{AU.se(n);if(n==='shutter')flash()};
 const PHOTO_ACTS=['point','nod','jump','present','clap','spin','tiptoe','tilt','sit','fix','bow'];
+const CAT_ACTS=['nod','jump','spin','tiptoe','tilt','sit']; // no hands: no pointing, clapping, holding or fixing frames
 const actDeck=[];
 const startAct=(f,now,open,name)=>{
-  if(!name&&!actDeck.length){actDeck.push(...PHOTO_ACTS);for(let i=actDeck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[actDeck[i],actDeck[j]]=[actDeck[j],actDeck[i]]}}
+  if(!name&&!actDeck.length){actDeck.push(...(GUIDES[guide].cat?CAT_ACTS:PHOTO_ACTS));for(let i=actDeck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[actDeck[i],actDeck[j]]=[actDeck[j],actDeck[i]]}}
   const n=name||actDeck.pop(),a=ACT[n];
   act={n,a,f,t0:now,open,fired:0,bi:-1,bs:a.bsf?a.bsf():a.bs};if(f)dir=1;
   if(a.b){bub.textContent=typeof a.b==='function'?a.b():a.b;bub.classList.add('on')}else bub.classList.remove('on')
@@ -520,11 +590,14 @@ const setCor=on=>{
     pos=tgt=minP;autoTo=null;dwell0=0;autoDir=1;requestAnimationFrame(()=>{measure();updSeen()});
     setNight(nightPick!==null?nightPick:isNightNow());
     gate.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('pref',b.dataset.g===(sndOn?'1':'0')));
+    const ks=Object.keys(GUIDES);guide=ks[Math.random()*ks.length|0];draw=GUIDES[guide].make();actDeck.length=0;
+    cor.querySelector('.walker').classList.toggle('cat',!!GUIDES[guide].cat);
+    gate.querySelector('.t4').textContent='本日の案内係 — '+GUIDES[guide].label+(REC.met(guide)?'':'（はじめまして）');
   }
 };
 const enter=withSound=>{
   if(!gateUp||gate.classList.contains('open'))return;
-  REC.visit();setSnd(withSound);if(withSound)AU.start();AU.se('open');
+  REC.visit();metPrev=REC.met(guide);REC.meet(guide);setSnd(withSound);if(withSound)AU.start();AU.se('open');
   gate.classList.add('open');
   setTimeout(()=>{gate.classList.add('gone');gateUp=false;holdUntil=performance.now()+3600;byeDone=false;nextEvt=0;
     if(!rm)setTimeout(()=>{if(corOn&&!act)startAct(null,performance.now(),false,'hello')},500);

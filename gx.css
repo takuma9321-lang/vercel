@@ -211,3 +211,7 @@ body.in-cor #main-nav{opacity:0;pointer-events:none}
 .cor3d.night .cf.lit::after{box-shadow:0 8px 22px rgba(200,220,255,.35)}
 .cor3d.night .cf.lit .fix::after{background:#e8f0ff;box-shadow:0 0 10px 3px rgba(190,210,255,.55)}
 .cor3d.night .mend .exit{box-shadow:0 0 30px rgba(40,220,120,.55)}
+/* the guide can be a cat: smaller, so its speech bubble sits lower */
+.walker.cat .bub{bottom:calc(100% - 84px)}
+.gin .t4{font-size:10px;letter-spacing:.25em;color:rgba(var(--gold),.85);margin-top:14px}
+@media (max-width:640px){.walker.cat .bub{bottom:calc(100% - 74px)}}
