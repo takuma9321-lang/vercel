@@ -106,11 +106,14 @@ cor.innerHTML=
   '<div class="track"><div class="wall"></div><div class="floor"></div><div class="cf cend msign"><p>FRAGMENTS</p><span>PHOTO EXHIBITION</span></div></div>'+
   '<div class="motes" aria-hidden="true">'+'<i></i>'.repeat(14)+'</div>'+
   '<div class="walker" title="♡"><canvas width="22" height="32"></canvas><i></i><b class="bub"></b></div>'+
-  '<p class="cor-hint">Auto walk · Scroll or drag to take over · Tap a photo or the visitor</p>'+
+  '<div class="cor-hint"><i class="swipe" aria-hidden="true"><b></b></i><p>← Scroll / Drag →</p><span>Tap a photo or the visitor</span></div>'+
+  '<button class="nav-arr l" aria-label="Previous photo">‹</button><button class="nav-arr r" aria-label="Next photo">›</button>'+
+  '<div class="mprog" aria-hidden="true"><i><b></b></i><span>01 / 01</span></div>'+
   '<div class="mhud"><p class="mlab"><b>●</b> Exhibition mode</p><div class="mbtns"><button data-m="auto" class="on">Auto</button><button data-m="snd">Sound</button><button data-m="exit">Exit ✕</button></div></div>'+
   '<div class="gate"><i class="door l"></i><i class="door r"></i><div class="gin"><p class="t1">FRAGMENTS</p><p class="t2">PHOTO EXHIBITION</p><p class="t3">美術館モード — 写真の回廊を歩きます</p><div class="gb"><button data-g="1">♪ Enter with sound</button><button data-g="0">Enter without sound</button></div></div></div>';
 document.body.append(cor);
 const track=cor.querySelector('.track'),hint=cor.querySelector('.cor-hint'),bub=cor.querySelector('.bub'),frames=[];
+const arrL=cor.querySelector('.nav-arr.l'),arrR=cor.querySelector('.nav-arr.r'),progDot=cor.querySelector('.mprog b'),progTxt=cor.querySelector('.mprog span');let progLast='';
 const gate=cor.querySelector('.gate'),hud=cor.querySelector('.mhud'),bAuto=hud.querySelector('[data-m=auto]'),bSnd=hud.querySelector('[data-m=snd]');
 const cv=cor.querySelector('canvas'),cx=cv.getContext('2d');
 
@@ -265,7 +268,6 @@ const autoStep=(t,dt)=>{
   if(t>nextEvt){nextEvt=t+16000+Math.random()*18000;startAct(null,t,false,['stumble','wave','sneeze'][Math.random()*3|0]);return false}
   const d=autoTo-tgt;tgt+=Math.sign(d)*Math.min(.075*dt,Math.abs(d)); // ~75px per second, steady pace
   if(Math.abs(autoTo-tgt)<.5){autoTo=null;if(toBench){toBench=null;startAct(null,t,false,'rest')}}
-  hint.classList.add('gone');
   return true;
 };
 
@@ -286,6 +288,11 @@ const upd=t=>{
   nearF=nd<.18?near:null;
   for(const f of frames)if(f.vis===1)f.classList.toggle('lit',f===nearF);
   cor.classList.toggle('motes-on',!!nearF&&!nearF.classList.contains('cend')); // dust drifting in the spotlight
+  // where am I: progress line + "03 / 39", and the edge arrows (hidden at either end)
+  {const span=maxP-minP||1,fr=Math.max(0,Math.min(1,(pos-minP)/span)),ph=live().filter(f=>!f.classList.contains('cend')),
+    idx=Math.max(1,ph.filter(f=>f.c<=mid+iw*.09).length),key=(fr*400|0)+'|'+idx;
+    if(key!==progLast){progLast=key;progDot.style.transform=`translateX(${(fr*100).toFixed(2)}cqw)`;progTxt.textContent=`${pad(Math.min(idx,ph.length))} / ${pad(ph.length)}`;
+      arrL.classList.toggle('off',fr<.003);arrR.classList.toggle('off',fr>.997)}}
   const moving=Math.abs(d0)>.35;
   if(moving){dir=d0>0?1:-1;walked+=Math.abs(d0);still=t}
   else if(pending){startAct(pending,t,true);pending=null}
@@ -331,7 +338,8 @@ const enter=withSound=>{
   setSnd(withSound);if(withSound)AU.start();AU.se('open');
   gate.classList.add('open');
   setTimeout(()=>{gate.classList.add('gone');gateUp=false;holdUntil=performance.now()+3600;byeDone=false;nextEvt=0;
-    if(!rm)setTimeout(()=>{if(corOn&&!act)startAct(null,performance.now(),false,'hello')},500)},1250);
+    if(!rm)setTimeout(()=>{if(corOn&&!act)startAct(null,performance.now(),false,'hello')},500);
+    setTimeout(()=>hint.classList.add('gone'),9000)},1250); // the swipe hint stays ~9s unless the user moves first
 };
 gate.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)enter(b.dataset.g==='1')});
 hud.addEventListener('click',e=>{
@@ -345,7 +353,8 @@ addEventListener('pagehide',()=>AU.stop());
 
 // input
 let dn=0,dx=0,mv=0,vel=0,vt=0;
-const ui=e=>gateUp||e.target.closest('.mhud,.gate');
+const ui=e=>gateUp||e.target.closest('.mhud,.gate,.nav-arr');
+arrL.addEventListener('click',()=>step(-1));arrR.addEventListener('click',()=>step(1));
 cor.addEventListener('wheel',e=>{
   e.preventDefault();if(gateUp)return;
   const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
