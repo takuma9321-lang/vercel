@@ -26,6 +26,8 @@ body.in-cor #main-nav,body.in-cor .gx-bar{opacity:0;pointer-events:none}
 .cor3d{--floor:22vh;--gold:184,149,90;position:fixed;inset:0;z-index:46;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;background:#0c0907}
 .cor3d:active{cursor:grabbing}
 .cor3d.on{opacity:1;pointer-events:auto}
+/* while museum mode is closed nothing inside it may catch clicks (its invisible HUD buttons sat on top of the header's About link) */
+.cor3d:not(.on),.cor3d:not(.on) *{pointer-events:none!important}
 .cor3d::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:linear-gradient(90deg,rgba(6,4,3,.95),transparent 13%,transparent 87%,rgba(6,4,3,.95)),linear-gradient(rgba(6,4,3,.6),transparent 18%)}
 .cor3d .track{position:absolute;left:0;top:0;bottom:var(--floor);display:flex;align-items:center;gap:clamp(70px,9vw,170px);padding:0 50vw;will-change:transform}
 /* wall: crown moulding, framed wall panels, wainscot with rail, skirting */
