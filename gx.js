@@ -332,6 +332,7 @@ const ACT={
   muse:{d:2200,b:()=>['きれい…','いい光','ふむ','すてき','♪','ほぉ…','好き'][Math.random()*7|0],f:t=>({h:'u',hy:(t*2|0)%2&&t>.5?0:0})},
   rest:{d:6200,b:'z z…',se:[[.05,'thud'],[.45,'dots']],f:t=>t<.08||t>.94?{h:'f'}:{h:t>.25?'b':'f',legs:'sit',lift:-7,hy:t>.3?((t*5|0)%2):0}},
   hello:{d:2400,b:()=>helloLine(),se:[[.1,'chime']],f:t=>({front:true,h:t<.15?'f':'b',arm:(t*6|0)%2?'wave1':'wave2'})},
+  talk:{d:3600,bsf:()=>talkLines(),se:[[0,'tick']],f:t=>({front:true,h:t>.08&&t<.16||t>.62&&t<.68?'b':'f',arm:t<.22?((t*14|0)%2?'wave1':'wave2'):'down',hy:t>.4&&(t*5|0)%2?1:0})},
   complete:{d:3200,bs:[[0,'ぜんぶ見てくれた！'],[.5,'ありがとう♡']],se:[[0,'jump'],[.15,'sparkle'],[.55,'sparkle']],f:t=>({front:true,h:'b',lift:-Math.round(Math.abs(Math.sin(t*3*Math.PI))*4),arm:(t*8|0)%2?'wave1':'wave2'})},
   // at the exit: turns round, raises a camera at you, flash, "how about your photo on these walls?" -> the request page
   invite:{d:6200,bs:[[.34,'あなたの写真も\n飾ってみない？'],[.84,'またね']],se:[[.1,'tick'],[.27,'shutter']],
@@ -339,6 +340,30 @@ const ACT={
     end:()=>{if(endF)endF.classList.add('invited')}},
   bye:{d:2800,b:'またね',se:[[.1,'chime']],f:t=>({front:true,h:t>.6?'b':'f',arm:(t*6|0)%2?'wave1':'wave2'})}
 };
+// things the visitor says to you in front of a photo. Nothing about what is in the photo (it can't know):
+// only the room (cosplay / scenes), day or night, and how far you have come
+const pick=a=>a[Math.random()*a.length|0];
+const TALK={
+  any:[['ねえ、これ好き？'],['ここ、お気に入りなんだ'],['じっくり見ていってね'],['ゆっくりでいいよ'],['ねえ見て見て！'],['どの写真が好き？'],
+       ['…','ずっと見てられるね'],['ねえ','この一枚、いいよね'],['タップすると','大きく見られるよ'],['ここの光','すき'],['いっしょに見よ'],['ふふ','いい場所でしょ']],
+  cosplay:[['いい表情…'],['衣装すごいね'],['ねえ','目が合った気がする'],['かっこいい…'],['このポーズ、まねしたい']],
+  scenes:[['ここ行ってみたいな'],['ねえ','この景色、知ってる？'],['静かな写真だね'],['空気までうつってる']],
+  night:[['夜の美術館も','いいでしょ'],['静かだね'],['しーっ…'],['夜は写真が','ちがって見えるね']],
+  half:[['もう半分見たね！']],
+  few:[['まだまだあるよ'],['こっちもおすすめ']]
+};
+const talkLines=()=>{
+  const all=photoNames(),n=all.filter(x=>REC.seen.has(x)).length;
+  const room=nearF&&nearF.dataset.i!=null?items[+nearF.dataset.i].dataset.cat:'';
+  let pool=[...TALK.any];
+  if(TALK[room])pool.push(...TALK[room],...TALK[room]); // the room's lines come up more often
+  if(night)pool.push(...TALK.night,...TALK.night);
+  if(all.length&&n>=all.length/2&&n<all.length&&!talkHalf){talkHalf=true;pool=TALK.half}
+  else if(n<5)pool.push(...TALK.few);
+  const l=pick(pool);
+  return l.length>1?[[.05,l[0]],[.42,l[1]]]:[[.05,l[0]]];
+};
+let talkHalf=false;
 const helloLine=()=>{const v=REC.visits;
   if(night)return v>1?'こんばんは、また来たね':'こんばんは…';
   return v<=1?'ようこそ':v<5?'また来てくれた！':['おかえり！','いつもありがとう♡','また会えたね'][Math.random()*3|0]};
@@ -349,7 +374,7 @@ const actDeck=[];
 const startAct=(f,now,open,name)=>{
   if(!name&&!actDeck.length){actDeck.push(...PHOTO_ACTS);for(let i=actDeck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[actDeck[i],actDeck[j]]=[actDeck[j],actDeck[i]]}}
   const n=name||actDeck.pop(),a=ACT[n];
-  act={n,a,f,t0:now,open,fired:0,bi:-1};if(f)dir=1;
+  act={n,a,f,t0:now,open,fired:0,bi:-1,bs:a.bsf?a.bsf():a.bs};if(f)dir=1;
   if(a.b){bub.textContent=typeof a.b==='function'?a.b():a.b;bub.classList.add('on')}else bub.classList.remove('on')
   if(a.fx&&f)anims.push(FX[a.fx](f.querySelector('.pic')));
 };
@@ -370,7 +395,7 @@ const autoStep=(t,dt)=>{
     if(!reacted&&t-dwell0>1600){
       reacted=true;
       if(last&&!byeDone){byeDone=true;startAct(null,t,false,'invite');return false} // at the exit: the camera and the invitation
-      if(!isEnd){const r=Math.random();if(r<.35){startAct(here,t,false);return false}if(r<.65){startAct(null,t,false,'muse');return false}}
+      if(!isEnd){const r=Math.random();if(r<.3){startAct(here,t,false);return false}if(r<.55){startAct(null,t,false,'muse');return false}if(r<.8){startAct(null,t,false,'talk');return false}}
     }
     if(t-dwell0>(isEnd?3200:4800)){
       const i=l.indexOf(here);let n=i+autoDir;
@@ -440,7 +465,7 @@ const upd=t=>{
   }
   if(rm){drawW({},dir);return}
   if(act){ // reaction in progress; a clicked photo opens when it ends
-    const p=(t-act.t0)/act.a.d,se=act.a.se||[],bs=act.a.bs;
+    const p=(t-act.t0)/act.a.d,se=act.a.se||[],bs=act.bs;
     while(act.fired<se.length&&p>=se[act.fired][0])fire(se[act.fired++][1]);
     if(bs){let k=-1;bs.forEach(([q],j)=>{if(p>=q)k=j});if(k!==act.bi){act.bi=k;if(k>=0){bub.textContent=bs[k][1];bub.classList.add('on')}}}
     if(p>=1){const a=act.a,f=act.f,open=act.open;bub.classList.remove('on');anims=[];act=null;if(a.end)a.end();if(open&&f)items[+f.dataset.i].click();else if(dwell0)dwell0=t-2600}
