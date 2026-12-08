@@ -34,17 +34,24 @@ gx.css / gx.js    ギャラリー専用（扉アイコン / 美術館モード�
 .gitignore        コミットしないファイル（convert_to_webp.py, update_gallery.py, node_modules）
 .vercelignore     公開しないファイル（CLAUDE.md など）
 CLAUDE.md         このファイル（公開しない）
+tw.css            Tailwind（事前ビルド、約15KB）
+lenis.min.js      Lenis 1.0.34（自前配信）
+vercel.json       キャッシュ設定（images/ は1日キャッシュ＋7日間は古いものを出しつつ裏で更新、lenis.min.js は1年）
 images/
-  hero.jpg, profile.jpg, og-card.webp.png
+  profile.webp    About の写真（900px。profile.jpg は未使用）
+  og-card.jpg     SNS 共有用（1200px、67KB。og-card.webp.png は未使用）
+  hero.jpg, profile.jpg, og-card.webp.png   未使用（リポジトリに残っているだけ）
   hero.webp, hero-blur.webp   トップのヒーロー（hero.jpg は未使用）
   index_pics/     `index_pics (N).webp`（N=1..10）トップの厳選
   strip/          `strip (N).webp`（N=1..10）トップのギャラリー入口の帯
+  thumbs/         一覧用サムネイル（幅800px、quality 78）。`images/` 以下と同じ構成・同じ名前（例 `thumbs/works/cosplay/cosplay (1).webp`、`thumbs/index_pics/...`）。`update_gallery.py` が自動で作る・消す
   works/
     cosplay/      `cosplay (N).webp`（N=1..41、全部 WebP）
     scenes/       `scenes (N).webp`（N=1..18、人物以外：街・建物・花・猫・雲海など。2026-12-08 追加、長辺 2048px）
 ```
 画像名は「スペースと括弧入り」。コマンドでは必ずパスを `"..."` で囲む。
-Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）。
+Tailwind は **事前ビルド済みの `tw.css`**（2026-12-08 に CDN 版から切り替え）。Lenis 1.0.34 は **`lenis.min.js` を自前で配信**（unpkg は使わない）。外部から読むのは Google Fonts だけ。
+- **注意: Tailwind のクラスを HTML/JS に新しく書いても効かない**（`tw.css` に無いクラスは何も起きない）。新しい見た目は `fx.css` / `gx.css` に普通の CSS で書くのが基本。どうしても Tailwind のクラスを足したい場合は `tw.css` を作り直す。作り方: CDN 版（`<script src="https://cdn.tailwindcss.com">`）を一時的に入れたページをブラウザで開き、使う全クラスを並べた非表示の div を足して、CDN が `<style>` に書き出した CSS（`--tw-` を含むもの）をそのまま `tw.css` に保存する（2026-12-08 版は Tailwind v3.4.17、CDN の出力と長さ・ハッシュ一致を確認済み）。
 
 ## 実装済みの仕組み
 **fx.js**
@@ -54,6 +61,8 @@ Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）
   - **表示順は色順**（ユーザー希望。区切りは出さず並べ替えだけ）: `update_gallery.py` が各写真の色を解析し（64px に縮小、HSV の色相を「彩度²×明るさ」で重み付けした平均）、色味のある写真は赤→黄→緑→青→紫、色の薄い写真（強さ 0.035 以下）は後ろに明るい順で、`data-o-<key>` に番号を並べる。fx.js はこの順で一覧を作る（ライトボックス・美術館モードも同じ順）。番号・表記（`COSPLAY 07`）は写真ごとにそのまま。番号順に戻すなら `python update_gallery.py --no-color`。
   - **背景のにじみ（アンビエント）**（ユーザー希望。配色ルールの例外として、写真の色を背景にほんのり出す）: `update_gallery.py` が写真ごとの代表色（鮮やかな部分を重く平均し、明るさ 0.55〜0.9 に整えた #rrggbb）を `data-c-<key>` に番号順で書く。fx.js が画面中央に近い写真の色を、body 直下の固定レイヤー `.amb`（`<i>` 2枚をクロスフェード、不透明度 .24、楕円の放射グラデーション、z-index:-1）で黒の余白ににじませる。グリッドが画面に無いとき（About など）は消える。拡大表示でも写真の後ろにその色の光（`.lbx.toned::before`）。`prefers-reduced-motion` では無し。
   - **撮影データ**（ユーザー希望）: `update_gallery.py` が `_originals/images/works/<key>/<key> (N).jpg|tif` の EXIF から「カメラ|レンズ|焦点距離|F値|シャッター速度|ISO|日付」を読み、`data-x-<key>="N~...;N~..."` に書く（元写真が無い番号は前回の値を残す）。拡大表示の下に1行目 `500mm · f/6.7 · 1/125s · ISO 500`、2行目 カメラ・レンズ・日付を表示（`.lb-ex`、写真の読み込み後にフェードイン）。データが無い写真は何も出ない。**コスプレの元写真には EXIF が残っていない**（書き出し時に消えた）ため、今は SCENES だけ表示される。コスプレにも出したい場合は、EXIF 付きの書き出しを `_originals/images/works/cosplay/cosplay (N).jpg` に置いて `update_gallery.py` を実行する。
+  - **サムネイル**: 一覧の `<img>` は `srcset`（サムネイル 800w と原寸）＋`sizes`（レイアウト後に実際の幅を JS で設定）で、ブラウザが画面の大きさ・解像度に合わせて選ぶ。ファイル名にスペースがあるので srcset 内は `encodeURI` 必須（しないと srcset が丸ごと無視される）。拡大表示は常に原寸（`img.src`）。美術館モードの額縁もサムネイル（`dataset.thumb`、無ければ原寸）。サムネイルが無いときは原寸 → JPG の順に自動で切り替える。
+  - 比率が書かれている写真（＝`update_gallery.py` 済み）は存在確認の HEAD リクエストを省略（以前は全写真に HEAD を送っていた）。
   - 実行し忘れた場合: 枚数（`data-n-<key>`）を超える番号の写真は表示されない。比率が無い写真は縦長として配置され、読み込み後に大きさだけ実際の比率に直る。
 - **ジャンル（カテゴリ）分け**（ユーザー希望）: gallery.html の `#grid` に `data-cats="cosplay:Cosplay:works/cosplay/cosplay,scenes:Scenes:works/scenes/scenes"`（キー:表示名:パスの接頭辞 → `images/<接頭辞> (N).webp`）。各ジャンルの枚数・比率は `data-n-<key>` / `data-r-<key>`。写真があるジャンルが2つ以上になると、グリッド上に `ALL · COSPLAY · SCENES` のタブ（`.cat-tabs`、枚数つき）を表示し、`gallery.html#scenes` で直接開ける（ハッシュ連動）。1つだけのあいだはタブを出さない。写真の下の表記はジャンル名（`COSPLAY 07`）。ライトボックスは開いているタブの写真だけを送る。美術館モードはタブに関係なく全ジャンルを順に展示し、ジャンルが2つ以上なら各ジャンルの先頭に「ROOM 1 / COSPLAY」のような看板（`.cend.room`）。`window.galleryItems` に全写真を公開。
   - フォルダ構成: `images/works/<key>/<key> (N).webp`。cosplay は 2026-12-08 に旧 `images/gallery_pics` から移動済み（23・35 番は最初のコミット 523c181 から復元）。
@@ -84,15 +93,15 @@ Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）
 ## 既知の問題・未対応
 1. （解決済み）23・35 番の欠番は復元済み。
 2. （解決済み）コスプレ写真は全部 WebP 化済み。元の JPG は `_originals/` に退避。
-3. ヒーローは WebP 化済み（`hero.webp`）。`hero.jpg` はもう参照していないが、リポジトリには残っている（不要なら退避・削除可）。`profile.jpg` は未変換（233KB で小さいので優先度低）。`og-card.webp.png` はそのまま。
-4. 遅さの最大要因はおそらく Tailwind CDN。Tailwind CLI で事前ビルドしたCSSに置き換えたい。
-5. 一覧用のサムネイルが無い（一覧もライトボックスも同じ原寸画像）。サムネイル生成 + `width`/`height` 付与で改善できる。
+3. （解決済み）hero / profile / og-card は軽量版に置き換え済み。`hero.jpg`・`profile.jpg`・`og-card.webp.png` は未使用だがリポジトリに残っている（不要なら退避・削除可）。
+4. （解決済み 2026-12-08）Tailwind CDN → 事前ビルドの `tw.css`。Lenis も自前配信。
+5. （解決済み 2026-12-08）一覧・美術館はサムネイル、拡大表示だけ原寸。ギャラリーの写真データ量は原寸 18.6MB に対しサムネイル 2.7MB、トップの厳選は 5.1MB（縮小前）に対し 0.44MB。トップの厳選写真も長辺 2048px に縮小（最大 1.6MB → 611KB）。
 6. 美術館モードは実機で未確認。歩く速さ（自動 75px/秒）、止まる時間、キャラの大きさ、背景の明るさ、BGM と効果音の音量（`mus`/`sfx` の gain）を見て調整する。キャラに愛着がわくことを重視。
 7. 動作確認は、ブラウザ上ではまだ十分にできていない部分がある。変更後は「動作確認」の手順で確認すること。
 
 ## 方針メモ
-- **Tailwind 事前ビルド**: ビルド済みCSS（例 `tw.css`）をリポジトリにコミットする方式にする。Vercel 側のビルド設定は変えない（静的サイトのまま）。`node_modules/` は `.gitignore` と `.vercelignore` に登録済み。
-- **サムネイル**: 原寸とは別フォルダ（例 `images/gallery_thumbs/`）に同じ命名で生成し、一覧はサムネイル、ライトボックスは原寸を使う。
+- **Tailwind 事前ビルド**: 済み（`tw.css` をコミットする方式。Vercel 側のビルド設定は変えず静的サイトのまま）。
+- **サムネイル**: 済み（`images/thumbs/`）。
 - 大きな変更（Tailwind置換・サムネイル導入）は、1項目ずつコミットを分ける。
 
 ## デザイン方針（崩さない）
@@ -110,8 +119,8 @@ Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）
 ## 次の候補（優先順）
 0. `.gitignore` / `.vercelignore` / `CLAUDE.md` をコミット → push 後、本番URLの `/CLAUDE.md` が 404 になることを確認
 1. （済）欠番画像の復元 → WebP一括変換 → JPG退避
-2. hero / profile のWebP化（参照の修正含む）
-3. Tailwind の事前ビルド化
-4. サムネイル生成 + 画像の寸法指定
+2. （済）hero / profile のWebP化
+3. （済）Tailwind の事前ビルド化
+4. （済）サムネイル生成
 5. 美術館回廊の実機調整
 6. 余力: COOL ↔ WARM スライダー、写真ごとのキャプション
