@@ -175,16 +175,16 @@ const SP={side:{head:["......KKKKKK........", "....KKHHHHHHKK......", "...KHHhhH
 SP.side.headBoy=["......KKKKK.........", "....KKHHHHHKKK......", "...KHHhhHHHHHHK.....", "..KHHhhHHHHHHHHK....", "..KHHHHHHHHHHHHHK...", ".KHHHHHHHHHHHHHHK...", ".KHHHHHHHHHFHFHHK...", ".KHHHHHHFFFFFFFFK...", ".KHHHHFFFFFFFWEFFK..", ".KHHHFFFFFFFFEEFFK..", ".KHHHFFFFFFFBBFFFK..", "..KHHFFFFFFFFFFK....", "...KKFFFFFFFFFK.....", "....KKKKKKKKKK......"];
 SP.front.headBoy=["......KKKKKKKK......", "....KKHHHHHHHHKK....", "...KHHhhHHHHHHHHK...", "..KHHhhHHHHHHHHHHK..", "..KHHHHHHHHHHHHHHK..", ".KHHHHHHHHHHHHHHHHK.", ".KHHHFHFFFFFFHFHHHK.", "..KHFFFFFFFFFFFFHK..", "..KFFFWEFFFFWEFFFK..", "..KFFFEEFFFFEEFFFK..", "..KFFBBFFFFFFBBFFK..", "...KFFFFFFFFFFFFK...", "....KKFFFFFFFFKK....", "......KKKKKKKK......"];
 // cats: side view (top rows + legs, 13 rows tall, standing on the floor) and a sitting front view (16 rows)
-const CAT={side:["............K...K...", "...........KcK.KcK..", "..KK.......KCCKCCCK.", ".KCK......KCCCCCCCCK", ".KCK......KCCCCCWECK", "..KCK.....KCCCCCEECK", "..KCKKKKKKKCCCCBCCNK", "...KCCCCCCCKCCCCCCK.", "...KCCCCCCCCKKKKKK..", "...KCCCCCCCCCCCCK...", "...KccCCCCCCCCccK..."],legs:{"stand": ["....KCK.KCK.KCK.KCK.", "....KKK.KKK.KKK.KKK."], "A": ["...KCK..KCK..KCK.KCK", "...KK...KKK..KK..KKK"], "B": [".....KCKKCK.KCKKCK..", ".....KKKKK..KKKKK..."], "sit": ["....KCCCCCCCCCCCK...", "...KKKKKKKKKKKKKK..."]},front:["....K........K......", "...KcK......KcK.....", "...KCCKKKKKKCCK.....", "..KCCCCCCCCCCCCK....", "..KCCCCCCCCCCCCK....", ".KCCWECCCCCCWECCK...", ".KCCEECCCCCCEECCK...", ".KCBCCCCNNCCCCBCK...", "..KCCCCCKKCCCCCK....", "...KKCCCCCCCCKK.....", "....KCCCCCCCCK......", "...KCCCCCCCCCCK.KK..", "...KCCCCCCCCCCKKCK..", "...KCCCCCCCCCCK.KK..", "...KCFFCCCCFFCK.....", "....KKKKKKKKKK......"],
-  calicoSide:[[12, 2, "R"], [12, 3, "R"], [11, 4, "R"], [12, 4, "R"], [13, 3, "R"], [16, 2, "D"], [17, 2, "D"], [17, 3, "D"], [18, 3, "D"], [5, 7, "R"], [6, 7, "R"], [7, 7, "R"], [5, 8, "R"], [6, 8, "R"], [7, 8, "R"], [6, 9, "R"], [9, 8, "D"], [10, 8, "D"], [9, 9, "D"], [10, 9, "D"], [1, 3, "D"], [2, 3, "D"], [1, 4, "D"], [2, 4, "D"]],calicoFront:[[3, 2, "R"], [4, 2, "R"], [3, 3, "R"], [4, 3, "R"], [5, 3, "R"], [3, 4, "R"], [4, 4, "R"], [12, 2, "D"], [13, 2, "D"], [11, 3, "D"], [12, 3, "D"], [13, 3, "D"], [14, 3, "D"], [13, 4, "D"], [14, 4, "D"], [5, 10, "R"], [6, 10, "R"], [5, 11, "R"], [6, 11, "R"], [7, 11, "R"], [10, 12, "D"], [11, 12, "D"], [12, 12, "D"], [11, 13, "D"], [12, 13, "D"]]};
+// chibi cats (2026-12-09 redraw): big round head, big eyes with a highlight, pink ears and blush, small smile, slim body and curly tail
+const CAT={"side":["...........K....K...","..KK......KNK..KNK..",".KCK......KNNKKNNK..",".KCK.....KCCCCCCCCK.","..KCK....KCCCCCWECK.","..KCK....KCCCCCEECK.","...KCK...KCCCCBBCNK.","...KCKKKKKCCCCCCCCK.","...KCCCCCCKKCCCCKK..","...KCCCCCCCCCCCCK...","...KCCCCCCCCCCCK...."],"legs":{"stand":["....KCKKCK.KCKKCK...","....KKKKKK.KKKKKK..."],"A":["...KCK.KCK..KCK.KCK.","...KK..KKK..KK..KKK."],"B":["....KCKKCK..KCKKCK..","....KKKKK...KKKKK..."],"sit":["...KCCCCCCCCCCCK....","...KKKKKKKKKKFFK...."]},"front":["..K..........K......",".KNK........KNK.....",".KNNKKKKKKKKNNK.....","KCCCCCCCCCCCCCCK....","KCCCCCCCCCCCCCCK....","KCCWECCCCCCWECCK....","KCCEECCCCCCEECCK....","KCBBCCCNNCCCBBCK....","KCCCCCMCCMCCCCCK....",".KCCCCCMMCCCCCK.....","..KKCCCCCCCCKK......","...KCCCCCCCCK..KK...","...KCCCCCCCCK.KCK...","...KCCCCCCCCKKCK....","...KCFFCCFFCKCK.....","....KKKKKKKKK......."],"calicoSide":[[10,3,"R"],[11,3,"R"],[12,3,"R"],[10,4,"R"],[11,4,"R"],[16,3,"D"],[17,3,"D"],[17,4,"D"],[5,8,"R"],[6,8,"R"],[7,8,"R"],[5,9,"R"],[6,9,"R"],[6,10,"R"],[2,2,"D"],[2,3,"D"],[3,4,"D"]],"calicoFront":[[2,2,"R"],[3,2,"R"],[1,3,"R"],[2,3,"R"],[3,3,"R"],[4,3,"R"],[1,4,"R"],[2,4,"R"],[3,4,"R"],[11,3,"D"],[12,3,"D"],[13,3,"D"],[14,3,"D"],[12,4,"D"],[13,4,"D"],[14,4,"D"],[9,11,"D"],[10,11,"D"],[11,11,"D"],[10,12,"D"],[11,12,"D"],[4,12,"R"],[4,13,"R"],[16,12,"D"],[15,13,"R"]]};
 const PAL={"K": "#342434", "k": "#46543e", "H": "#4c3a50", "h": "#705a76", "F": "#faeae0", "B": "#f0acb0", "E": "#281c2c", "W": "#ffffff", "J": "#809674", "j": "#687c5e", "a": "#708666", "P": "#4e4052", "S": "#6e4c3e", "s": "#4e362c",
   "L": "#3c3c46", "Y": "#fff2b0", "G": "#26262c", "O": "#5c6370"};
 // other visitors: the same original sprite in other colours (hair / outline / coat / trousers)
 const pal=o=>Object.assign({},PAL,o);
 const BOYPAL=pal({K:'#2c2220',H:'#3a2c26',h:'#5a463c',J:'#7f9cb0',j:'#6a8596',k:'#4a5e6c',a:'#7894a6',P:'#3c3a44'});
 const CATPAL={
-  black:{K:'#141118',C:'#2b2733',c:'#1f1c25',W:'#e9d86a',E:'#1a1a10',B:'#b86a78',N:'#e7a0a8',F:'#3a3540',R:'#c98a4a',D:'#2a2420',G:'#55555e',O:'#8a909c',L:'#3c3c46'},
-  calico:{K:'#4a3a30',C:'#f4efe6',c:'#ddd5c8',W:'#ffffff',E:'#2a2420',B:'#f0acb0',N:'#e7a0a8',F:'#ffffff',R:'#e0a050',D:'#3a3030',G:'#26262c',O:'#5c6370',L:'#3c3c46'}};
+  black:{K:'#141118',C:'#2b2733',c:'#1f1c25',W:'#fffbe0',E:'#e9c95a',B:'#7a4a58',N:'#d98c98',F:'#615a6c',M:'#6e5e72',R:'#c98a4a',D:'#2a2420',G:'#55555e',O:'#8a909c',L:'#3c3c46'},
+  calico:{K:'#6a5446',C:'#f7f2ea',c:'#ddd5c8',W:'#ffffff',E:'#3a2c28',B:'#f3b3b6',N:'#ef9aa4',F:'#ffffff',M:'#8a6c5e',R:'#e3a256',D:'#4a3a36',G:'#26262c',O:'#5c6370',L:'#3c3c46'}};
 const NPAL={
   coat:pal({K:'#3a2a22',H:'#6b4a32',h:'#8a6446',J:'#b8a07a',j:'#9c8662',k:'#6e5e44',a:'#a89070',P:'#3e3a46'}),
   elder:pal({K:'#4a4a52',H:'#9a9aa2',h:'#c0c0c6',J:'#6a5040',j:'#58422f',k:'#44342a',a:'#604838',P:'#3a3a40',B:'#e8b0a8'}),
@@ -217,21 +217,21 @@ const makeCatDraw=(cx,P,calico)=>{let last='';return(s,dir)=>{
   const put=(x,y,c)=>{if(c&&c!=='.'&&P[c]){cx.fillStyle=P[c];cx.fillRect(x+1+hx,y+lift+hy,1,1)}};
   if(front){
     const R=CAT.front.map(r=>[...r]),oy=16;
-    for(const[a,b]of[[4,5],[12,13]]){
+    for(const[a,b]of[[3,4],[11,12]]){
       if(h==='b'){R[5][a]=R[5][b]='C';R[6][a]=R[6][b]='K'}
-      if(h==='u'){R[5][a]=R[5][b]='E';R[6][a]=R[6][b]='C'}
+      if(h==='u'){R[5][a]='W';R[5][b]='E';R[6][a]=R[6][b]='C'}
     }
     R.forEach((r,y)=>r.forEach((c,x)=>put(x,y+oy,c)));
     if(calico)CAT.calicoFront.forEach(([x,y,c])=>{if(R[y][x]==='C')put(x,y+oy,c)});
     const paw=(x,y)=>{put(x,y-1,'K');put(x-1,y,'K');put(x+1,y,'K');put(x,y,'F')};
-    if(s.arm==='wave1')paw(16,oy+8);
-    if(s.arm==='wave2')paw(17,oy+7);
+    if(s.arm==='wave1')paw(17,oy+9);
+    if(s.arm==='wave2')paw(18,oy+8);
     if(s.arm==='cam'){for(let x=6;x<=11;x++)for(let y=oy+9;y<=oy+11;y++)put(x,y,'G');put(7,oy+8,'L');put(8,oy+10,'O');put(9,oy+10,'O');put(8,oy+9,'O');put(9,oy+11,'O');put(8,oy+10,'W');put(5,oy+10,'F');put(12,oy+10,'F')}
   }else{
     const legs=CAT.legs[s.legs]?s.legs:s.legs==='t'?'stand':'stand',sit=s.legs==='sit',up=s.legs==='t'?-1:0;
     const T=CAT.side.map(r=>[...r]),oy=19+(sit?1:0)+up;
-    if(h==='b'){T[4][16]=T[4][17]='C';T[5][16]=T[5][17]='K'}
-    if(h==='u'){T[4][16]=T[4][17]='E';T[5][16]=T[5][17]='C'}
+    if(h==='b'){T[4][15]=T[4][16]='C';T[5][15]=T[5][16]='K'}
+    if(h==='u'){T[5][15]=T[5][16]='C'}
     T.forEach((r,y)=>r.forEach((c,x)=>put(x,y+oy,c)));
     if(calico)CAT.calicoSide.forEach(([x,y,c])=>{if(T[y][x]==='C')put(x,y+oy,c)});
     CAT.legs[sit?'sit':legs].forEach((r,y)=>[...r].forEach((c,x)=>put(x,y+oy+11-(sit?1:0),c)));
