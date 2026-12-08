@@ -40,28 +40,62 @@ const AU=(()=>{
     gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(g,t+(o.a||.003));gn.gain.exponentialRampToValueAtTime(.0001,t+d);
     s.connect(fl);fl.connect(gn);gn.connect(dest);s.start(t,Math.random()*.5);s.stop(t+d+.05);
   };
-  // 8-bar loop: Fmaj7 Em7 Dm7 G7 Cmaj7 Am7 Dm7 G7  [bass root, voicing]
-  const PROG=[[41,[53,57,60,64]],[40,[52,55,59,62]],[38,[50,53,57,60]],[43,[53,55,59,62]],[36,[52,55,59,62]],[45,[55,57,60,64]],[38,[50,53,57,60]],[43,[53,55,59,62]]];
-  const BEAT=60/76;
+  // instruments
   const ep=(m,t,d,g)=>{const f=mtof(m);tone('sine',f,t,d,g,mus,{f:2400,a:.012});tone('triangle',f*2,t,d*.45,g*.18,mus,{f:3000})};
-  const sched=()=>{
-    while(next<ac.currentTime+.3){
-      const t=next,i=s8,[r,ch]=PROG[bar%8],[nr]=PROG[(bar+1)%8],beat=i>>1,off=i%2;
-      // electric piano comping
-      if(i===0)ch.forEach((m,k)=>ep(m,t+k*.012,BEAT*2.2,.05));
-      if(i===5&&Math.random()<.6)ch.forEach(m=>ep(m,t,BEAT*.7,.032));
-      // walking bass (quarter notes)
-      if(!off){
+  const pluck=(m,t,d,g)=>{const f=mtof(m);tone('triangle',f,t,d,g,mus,{f:2600,a:.004});tone('sine',f*2,t,d*.3,g*.25,mus)};
+  const pno=(m,t,d,g)=>{const f=mtof(m);tone('triangle',f,t,d,g,mus,{f:1600,a:.004});tone('sine',f*2,t,d*.5,g*.25,mus)};
+  const box=(m,t,g)=>{const f=mtof(m);tone('sine',f,t,1.4,g,mus,{a:.002});tone('sine',f*4.2,t,.3,g*.12,mus,{a:.002})};
+  // tracks: 8-bar loops [bass root, voicing], 8 eighth notes per bar; swing = share of the beat taken by the on-beat eighth
+  const TR=[
+    {name:'Cafe Jazz',bpm:76,swing:.62, // Fmaj7 Em7 Dm7 G7 Cmaj7 Am7 Dm7 G7
+     prog:[[41,[53,57,60,64]],[40,[52,55,59,62]],[38,[50,53,57,60]],[43,[53,55,59,62]],[36,[52,55,59,62]],[45,[55,57,60,64]],[38,[50,53,57,60]],[43,[53,55,59,62]]],
+     play:(t,i,bar,ch,r,nr,B)=>{
+      const beat=i>>1,off=i%2;
+      if(i===0)ch.forEach((m,k)=>ep(m,t+k*.012,B*2.2,.05)); // electric piano comping
+      if(i===5&&Math.random()<.6)ch.forEach(m=>ep(m,t,B*.7,.032));
+      if(!off){ // walking bass
         const third=ch.some(m=>(m-r-3)%12===0)?3:4;let a=nr-1;while(a<r-5)a+=12;while(a>r+7)a-=12;
-        tone('triangle',mtof([r,r+third,r+7,a][beat]),t,BEAT*.9,.15,mus,{f:520,a:.01});
+        tone('triangle',mtof([r,r+third,r+7,a][beat]),t,B*.9,.15,mus,{f:520,a:.01});
       }
-      // brushes / ride / soft kick
-      if([0,2,3,4,6,7].includes(i))noise(t,.07,.03,mus,'highpass',7000,.7);
+      if([0,2,3,4,6,7].includes(i))noise(t,.07,.03,mus,'highpass',7000,.7); // brushes / ride / soft kick
       if(i===2||i===6)noise(t,.22,.028,mus,'bandpass',3200,.6,{a:.04});
       if(i===0||i===4)tone('sine',72,t,.2,.1,mus,{to:44});
-      // sparse vibraphone melody
-      if(Math.random()<(bar%4===3?.08:.2)){const m=ch[Math.random()*4|0]+12+(Math.random()<.3?12:0),f=mtof(m);tone('sine',f,t,1.3,.04,mus);tone('sine',f*4,t,.25,.006,mus)}
-      next+=off?BEAT*.38:BEAT*.62;s8=(s8+1)%8;if(!s8)bar++;
+      if(Math.random()<(bar%4===3?.08:.2)){const m=ch[Math.random()*4|0]+12+(Math.random()<.3?12:0),f=mtof(m);tone('sine',f,t,1.3,.04,mus);tone('sine',f*4,t,.25,.006,mus)} // vibraphone
+     }},
+    {name:'Bossa',bpm:128,swing:.5, // Am7 D7 Gmaj7 Cmaj7 F#m7b5 B7 Em7 Em7
+     prog:[[45,[55,57,60,64]],[38,[54,57,60,62]],[43,[54,55,59,62]],[36,[55,59,60,64]],[42,[52,54,57,60]],[35,[51,54,57,59]],[40,[50,52,55,59]],[40,[50,52,55,59]]],
+     play:(t,i,bar,ch,r,nr,B)=>{
+      const A=bar%2===0;
+      if(i===0)tone('triangle',mtof(r),t,B*1.4,.16,mus,{f:480,a:.01}); // bossa bass: root, fifth
+      if(i===3)tone('triangle',mtof(r+7),t,B*.5,.11,mus,{f:480,a:.01});
+      if(i===4)tone('triangle',mtof(r+7),t,B*1.4,.14,mus,{f:480,a:.01});
+      if(i===7)tone('triangle',mtof(r),t,B*.5,.1,mus,{f:480,a:.01});
+      if((A?[0,3,6]:[2,4,7]).includes(i))ch.forEach((m,k)=>pluck(m,t+k*.009,B*.6,.042)); // nylon guitar, syncopated
+      if((A?[0,3,6]:[2,4]).includes(i))noise(t,.03,.05,mus,'bandpass',1800,4); // rim click
+      noise(t,.05,i%2?.011:.02,mus,'highpass',8000,.7); // shaker
+      if(Math.random()<.1){const m=ch[Math.random()*4|0]+12;tone('sine',mtof(m),t,B*1.8,.033,mus,{a:.07})} // soft flute
+     }},
+    {name:'Piano',bpm:66,swing:.5, // Cmaj7 Am7 Fmaj7 G6 Em7 Am7 Dm7 G7
+     prog:[[36,[52,55,59,64]],[45,[52,55,57,60]],[41,[53,57,60,64]],[43,[55,59,62,64]],[40,[52,55,59,62]],[45,[55,57,60,64]],[38,[53,57,60,62]],[43,[53,55,59,62]]],
+     play:(t,i,bar,ch,r,nr,B)=>{
+      if(i===0){tone('sine',mtof(r),t,B*3.6,.12,mus,{a:.02});ch.forEach(m=>tone('triangle',mtof(m),t,B*3.8,.011,mus,{f:900,a:.4}))} // bass + soft pad
+      const m=ch[[0,1,2,3,2,1,2,3][i]]+(i>=4&&i%2===0?12:0);pno(m,t,B*1.8,.05); // arpeggio
+      if(i===6&&Math.random()<.35)pno(ch[3]+12,t+B*.25,B*2,.035);
+     }},
+    {name:'Night Box',bpm:60,swing:.58,night:true, // Dm9 G9 Cmaj9 Am7 Dm9 G9 Em7 A7
+     prog:[[38,[53,57,60,64]],[43,[53,57,59,62]],[36,[52,55,59,62]],[45,[52,55,57,60]],[38,[53,57,60,64]],[43,[53,57,59,62]],[40,[50,55,59,62]],[45,[49,52,55,57]]],
+     play:(t,i,bar,ch,r,nr,B)=>{
+      if(i===0){tone('sine',mtof(r),t,B*3.5,.09,mus,{a:.03});ch.forEach(m=>tone('sine',mtof(m),t,B*3.8,.009,mus,{a:.6}))}
+      if([0,2,3,5,6].includes(i)||Math.random()<.15)box(ch[(i*3+bar)%4]+24,t,.05); // music box
+      if(Math.random()<.25)noise(t+Math.random()*.2,.012,.02,mus,'highpass',2500,.5); // vinyl crackle
+     }}
+  ];
+  let tr=0;
+  const sched=()=>{
+    while(next<ac.currentTime+.3){
+      const T=TR[tr],B=60/T.bpm,t=next,i=s8,P=T.prog,[r,ch]=P[bar%P.length],[nr]=P[(bar+1)%P.length];
+      T.play(t,i,bar,ch,r,nr,B);
+      next+=(i%2?1-T.swing:T.swing)*B;s8=(s8+1)%8;if(!s8)bar++;
     }
   };
   const SE={
@@ -79,7 +113,9 @@ const AU=(()=>{
     click:t=>noise(t,.03,.2,sfx,'bandpass',2600,2),
     chime:t=>{tone('sine',1568,t,1,.05,sfx);tone('sine',1175,t+.13,1.1,.045,sfx)},
     sneeze:t=>{noise(t,.2,.13,sfx,'bandpass',2400,1.2);tone('triangle',700,t,.2,.06,sfx,{to:320})},
-    open:t=>{noise(t,1.4,.05,sfx,'lowpass',300,1,{a:.5,to:1100});tone('sine',784,t+.5,1.4,.04,sfx);tone('sine',1175,t+.62,1.6,.035,sfx)}
+    open:t=>{noise(t,1.4,.05,sfx,'lowpass',300,1,{a:.5,to:1100});tone('sine',784,t+.5,1.4,.04,sfx);tone('sine',1175,t+.62,1.6,.035,sfx)},
+    shutter:t=>{noise(t,.025,.25,sfx,'bandpass',3500,1.5);noise(t+.07,.05,.18,sfx,'bandpass',2200,1.2);tone('sine',1800,t,.03,.04,sfx)},
+    torch:t=>{noise(t,.02,.15,sfx,'bandpass',2000,3);tone('triangle',1200,t,.03,.03,sfx)}
   };
   return{
     get on(){return on},
@@ -95,6 +131,9 @@ const AU=(()=>{
       setTimeout(()=>{if(!on){clearInterval(timer);timer=null;ac.suspend()}},700);
     },
     se(n){if(on&&ac&&SE[n])try{SE[n](ac.currentTime+.01)}catch(e){}},
+    tracks:TR.map(T=>({name:T.name,night:!!T.night})),
+    get track(){return tr},
+    setTrack(k){tr=(k+TR.length)%TR.length;if(ac){next=ac.currentTime+.12;s8=0;bar=0}},
     vis(h){if(ac&&on)h?ac.suspend():ac.resume()}
   };
 })();
@@ -105,28 +144,41 @@ const cor=document.createElement('div');cor.className='cor3d';cor.setAttribute('
 cor.innerHTML=
   '<div class="track"><div class="wall"></div><div class="floor"></div><div class="cf cend msign"><p>FRAGMENTS</p><span>PHOTO EXHIBITION</span></div></div>'+
   '<div class="motes" aria-hidden="true">'+'<i></i>'.repeat(14)+'</div>'+
+  '<i class="torch" aria-hidden="true"></i><i class="mflash" aria-hidden="true"></i><b class="gbub" aria-live="polite"></b>'+
   '<div class="walker" title="♡"><canvas width="22" height="32"></canvas><i></i><b class="bub"></b></div>'+
   '<div class="cor-hint"><i class="swipe" aria-hidden="true"><b></b></i><p>← Scroll / Drag →</p><span>Tap a photo or the visitor</span></div>'+
   '<button class="nav-arr l" aria-label="Previous photo">‹</button><button class="nav-arr r" aria-label="Next photo">›</button>'+
-  '<div class="mprog" aria-hidden="true"><i><b></b></i><span>01 / 01</span></div>'+
-  '<div class="mhud"><p class="mlab"><b>●</b> Exhibition mode</p><div class="mbtns"><button data-m="auto" class="on">Auto</button><button data-m="snd">Sound</button><button data-m="exit">Exit ✕</button></div></div>'+
+  '<div class="mprog" aria-hidden="true"><i><b></b></i><span>01 / 01</span></div><p class="mseen" aria-live="polite"></p>'+
+  '<div class="mhud"><p class="mlab"><b>●</b> Exhibition mode</p><div class="mbtns"><button data-m="auto" class="on">Auto</button><button data-m="snd">Sound</button><button data-m="trk">♪</button><button data-m="night">☾</button><button data-m="exit">Exit ✕</button></div></div>'+
   '<div class="gate"><i class="door l"></i><i class="door r"></i><div class="gin"><p class="t1">FRAGMENTS</p><p class="t2">PHOTO EXHIBITION</p><p class="t3">美術館モード — 写真の回廊を歩きます</p><div class="gb"><button data-g="1">♪ Enter with sound</button><button data-g="0">Enter without sound</button></div></div></div>';
 document.body.append(cor);
 const track=cor.querySelector('.track'),hint=cor.querySelector('.cor-hint'),bub=cor.querySelector('.bub'),frames=[];
 const arrL=cor.querySelector('.nav-arr.l'),arrR=cor.querySelector('.nav-arr.r'),progDot=cor.querySelector('.mprog b'),progTxt=cor.querySelector('.mprog span');let progLast='';
 const gate=cor.querySelector('.gate'),hud=cor.querySelector('.mhud'),bAuto=hud.querySelector('[data-m=auto]'),bSnd=hud.querySelector('[data-m=snd]');
+const bTrk=hud.querySelector('[data-m=trk]'),bNight=hud.querySelector('[data-m=night]'),torch=cor.querySelector('.torch'),flashEl=cor.querySelector('.mflash'),seenEl=cor.querySelector('.mseen');
+const narrow=matchMedia('(max-width:640px)');
+const gbub=cor.querySelector('.gbub'); // the guard's words sit above the darkness of the night
 const cv=cor.querySelector('canvas'),cx=cv.getContext('2d');
 
 // sprite: original big-headed (~2 heads tall) chibi in soft flat pixels (same-hue outlines, big eye with a highlight, blush,
 // mitten hands), 22x32 canvas. Side view (facing the walking direction) and a front view for waving / looking at the viewer.
 // head rows (eye variants f / u = looking up / b = eyes closed made in code), body rows, legs (stand / A,B stride / t tiptoe / sit),
 // arm overlays = pixels relative to the body top. Spec: {h, arm, legs, lift, hx, hy, front}
-const SP={side:{head:["......KKKKKK........", "....KKHHHHHHKK......", "...KHHhhHHHHHHK.....", "..KHHhhHHHHHHHHK....", "..KHHHHHHHHHHHHHK...", ".KHHHHHHHHHHHHHHK...", ".KHHHHHHHHHHFFFHHK..", ".KHHHHHHHFFFFFFFFK..", ".KHHHHHHFFFFFWEFFK..", ".KHHHHHHFFFFFEEFFK..", ".KHHHHHHFFFFBBFFFK..", "..KHHHHHFFFFFFFFK...", "...KHHHKKFFFFFFK....", "....KKK..KKKKKK....."],body:[".......kJJJJk.......", "......kJJJJJJk......", ".....kJJJJJJJJk.....", ".....kjJJJJJJjk.....", "......kkkkkkkk......"],legs:{"stand": [".......KPPKPPK......", ".......sSSKSSs......", "........ss.ss......."], "A": [".......KPPPPK.......", "......sSK..KSs......", ".....ss.....ss......"], "B": [".......KPPPPK.......", "......KPs..sPK......", ".....ss.....ss......"], "t": [".......KPPKPPK......", ".......KPPKPPK......", "........sS.Ss.......", "........s..s........"], "sit": [".......KPPPPPSSs....", "........KKKKsss....."]},arm:{"down": [[10, 1, "a"], [10, 2, "a"], [10, 3, "F"], [11, 3, "F"]], "back": [[9, 1, "a"], [8, 2, "a"], [7, 3, "F"], [6, 3, "F"]], "fwd": [[11, 1, "a"], [12, 2, "a"], [13, 2, "F"], [14, 2, "F"]], "point": [[11, 1, "a"], [12, 0, "a"], [13, -1, "a"], [14, -2, "F"], [15, -2, "F"]], "hold": [[11, 1, "a"], [12, 0, "a"], [12, -1, "F"], [13, -1, "F"], [7, 1, "a"], [6, 0, "a"], [5, -1, "F"], [6, -1, "F"]], "clap1": [[11, 1, "a"], [12, 1, "a"], [13, 1, "F"], [14, 1, "F"]], "clap2": [[11, 1, "a"], [12, 0, "F"], [13, 0, "F"], [14, 2, "F"]]},eyes:[[13,14]]},
- front:{head:["......KKKKKKKK......", "....KKHHHHHHHHKK....", "...KHHhhHHHHHHHHK...", "..KHHhhHHHHHHHHHHK..", "..KHHHHHHHHHHHHHHK..", ".KHHHHHHHHHHHHHHHHK.", ".KHHHFFFFFFFFFFHHHK.", ".KHHFFFFFFFFFFFFHHK.", ".KHHFFWEFFFFWEFFHHK.", ".KHHFFEEFFFFEEFFHHK.", ".KHHFBBFFFFFFBBFHHK.", "..KHHFFFFFFFFFFHHK..", "..KHHKFFFFFFFFKHHK..", "...KK.KKKKKKKK.KK..."],body:["........kJJJJk......", ".......kJJJJJJk.....", "......kJJJJJJJJk....", "......kjJJJJJJjk....", ".......kkkkkkkk....."],legs:{"stand": ["........KPPKPPK.....", "........sSSKSSs.....", ".........ss.ss......"]},arm:{"down": [[6, 2, "a"], [6, 3, "F"], [15, 2, "a"], [15, 3, "F"]], "wave1": [[6, 2, "a"], [6, 3, "F"], [15, 1, "a"], [16, 0, "a"], [16, -1, "F"], [17, -1, "F"]], "wave2": [[6, 2, "a"], [6, 3, "F"], [15, 1, "a"], [16, 1, "a"], [17, 0, "F"], [18, 0, "F"]]},eyes:[[6,7],[12,13]]}};
-const PAL={"K": "#342434", "k": "#46543e", "H": "#4c3a50", "h": "#705a76", "F": "#faeae0", "B": "#f0acb0", "E": "#281c2c", "W": "#ffffff", "J": "#809674", "j": "#687c5e", "a": "#708666", "P": "#4e4052", "S": "#6e4c3e", "s": "#4e362c"};
+const SP={side:{head:["......KKKKKK........", "....KKHHHHHHKK......", "...KHHhhHHHHHHK.....", "..KHHhhHHHHHHHHK....", "..KHHHHHHHHHHHHHK...", ".KHHHHHHHHHHHHHHK...", ".KHHHHHHHHHHFFFHHK..", ".KHHHHHHHFFFFFFFFK..", ".KHHHHHHFFFFFWEFFK..", ".KHHHHHHFFFFFEEFFK..", ".KHHHHHHFFFFBBFFFK..", "..KHHHHHFFFFFFFFK...", "...KHHHKKFFFFFFK....", "....KKK..KKKKKK....."],body:[".......kJJJJk.......", "......kJJJJJJk......", ".....kJJJJJJJJk.....", ".....kjJJJJJJjk.....", "......kkkkkkkk......"],legs:{"stand": [".......KPPKPPK......", ".......sSSKSSs......", "........ss.ss......."], "A": [".......KPPPPK.......", "......sSK..KSs......", ".....ss.....ss......"], "B": [".......KPPPPK.......", "......KPs..sPK......", ".....ss.....ss......"], "t": [".......KPPKPPK......", ".......KPPKPPK......", "........sS.Ss.......", "........s..s........"], "sit": [".......KPPPPPSSs....", "........KKKKsss....."]},arm:{"down": [[10, 1, "a"], [10, 2, "a"], [10, 3, "F"], [11, 3, "F"]], "back": [[9, 1, "a"], [8, 2, "a"], [7, 3, "F"], [6, 3, "F"]], "fwd": [[11, 1, "a"], [12, 2, "a"], [13, 2, "F"], [14, 2, "F"]], "point": [[11, 1, "a"], [12, 0, "a"], [13, -1, "a"], [14, -2, "F"], [15, -2, "F"]], "hold": [[11, 1, "a"], [12, 0, "a"], [12, -1, "F"], [13, -1, "F"], [7, 1, "a"], [6, 0, "a"], [5, -1, "F"], [6, -1, "F"]], "clap1": [[11, 1, "a"], [12, 1, "a"], [13, 1, "F"], [14, 1, "F"]], "clap2": [[11, 1, "a"], [12, 0, "F"], [13, 0, "F"], [14, 2, "F"]], "torch": [[11, 1, "a"], [12, 1, "a"], [13, 1, "F"], [14, 1, "L"], [15, 1, "L"], [16, 1, "Y"]]},eyes:[[13,14]]},
+ front:{head:["......KKKKKKKK......", "....KKHHHHHHHHKK....", "...KHHhhHHHHHHHHK...", "..KHHhhHHHHHHHHHHK..", "..KHHHHHHHHHHHHHHK..", ".KHHHHHHHHHHHHHHHHK.", ".KHHHFFFFFFFFFFHHHK.", ".KHHFFFFFFFFFFFFHHK.", ".KHHFFWEFFFFWEFFHHK.", ".KHHFFEEFFFFEEFFHHK.", ".KHHFBBFFFFFFBBFHHK.", "..KHHFFFFFFFFFFHHK..", "..KHHKFFFFFFFFKHHK..", "...KK.KKKKKKKK.KK..."],body:["........kJJJJk......", ".......kJJJJJJk.....", "......kJJJJJJJJk....", "......kjJJJJJJjk....", ".......kkkkkkkk....."],legs:{"stand": ["........KPPKPPK.....", "........sSSKSSs.....", ".........ss.ss......"]},arm:{"down": [[6, 2, "a"], [6, 3, "F"], [15, 2, "a"], [15, 3, "F"]], "wave1": [[6, 2, "a"], [6, 3, "F"], [15, 1, "a"], [16, 0, "a"], [16, -1, "F"], [17, -1, "F"]], "wave2": [[6, 2, "a"], [6, 3, "F"], [15, 1, "a"], [16, 1, "a"], [17, 0, "F"], [18, 0, "F"]],
+  "cam": [[6, 1, "a"], [5, 0, "a"], [4, -1, "a"], [3, -2, "a"], [15, 1, "a"], [16, 0, "a"], [16, -1, "a"], [16, -2, "a"], [6, -7, "G"], [7, -7, "G"], [12, -7, "L"], [13, -7, "L"], [4, -6, "L"], [5, -6, "L"], [6, -6, "L"], [7, -6, "L"], [8, -6, "L"], [9, -6, "L"], [10, -6, "L"], [11, -6, "L"], [12, -6, "L"], [13, -6, "L"], [14, -6, "L"], [15, -6, "L"], [4, -5, "G"], [5, -5, "G"], [6, -5, "G"], [7, -5, "G"], [8, -5, "O"], [9, -5, "O"], [10, -5, "O"], [11, -5, "O"], [12, -5, "G"], [13, -5, "G"], [14, -5, "G"], [15, -5, "G"], [4, -4, "G"], [5, -4, "G"], [6, -4, "G"], [7, -4, "O"], [8, -4, "E"], [9, -4, "W"], [10, -4, "E"], [11, -4, "E"], [12, -4, "O"], [13, -4, "G"], [14, -4, "G"], [15, -4, "G"], [4, -3, "G"], [5, -3, "G"], [6, -3, "G"], [7, -3, "O"], [8, -3, "E"], [9, -3, "E"], [10, -3, "E"], [11, -3, "E"], [12, -3, "O"], [13, -3, "G"], [14, -3, "G"], [15, -3, "G"], [4, -2, "G"], [5, -2, "G"], [6, -2, "G"], [7, -2, "G"], [8, -2, "O"], [9, -2, "O"], [10, -2, "O"], [11, -2, "O"], [12, -2, "G"], [13, -2, "G"], [14, -2, "G"], [15, -2, "G"], [3, -3, "F"], [3, -4, "F"], [16, -3, "F"], [16, -4, "F"]]},eyes:[[6,7],[12,13]]}};
+const PAL={"K": "#342434", "k": "#46543e", "H": "#4c3a50", "h": "#705a76", "F": "#faeae0", "B": "#f0acb0", "E": "#281c2c", "W": "#ffffff", "J": "#809674", "j": "#687c5e", "a": "#708666", "P": "#4e4052", "S": "#6e4c3e", "s": "#4e362c",
+  "L": "#3c3c46", "Y": "#fff2b0", "G": "#26262c", "O": "#5c6370"};
+// other visitors: the same original sprite in other colours (hair / outline / coat / trousers)
+const pal=o=>Object.assign({},PAL,o);
+const NPAL={
+  coat:pal({K:'#3a2a22',H:'#6b4a32',h:'#8a6446',J:'#b8a07a',j:'#9c8662',k:'#6e5e44',a:'#a89070',P:'#3e3a46'}),
+  elder:pal({K:'#4a4a52',H:'#9a9aa2',h:'#c0c0c6',J:'#6a5040',j:'#58422f',k:'#44342a',a:'#604838',P:'#3a3a40',B:'#e8b0a8'}),
+  kid:pal({K:'#6a5030',H:'#c9a55a',h:'#e2c27e',J:'#5b6e9a',j:'#4d5e86',k:'#3a4766',a:'#566890',P:'#2e3348'}),
+  guard:pal({K:'#171a26',H:'#23283a',h:'#2f3650',J:'#2c3550',j:'#252c44',k:'#1b2134',a:'#29314a',P:'#1f2433',S:'#1a1a1e',s:'#111114'})
+};
 const WALK=[{legs:'A',arm:'back'},{},{legs:'B',arm:'fwd'},{}]; // stride, stand, other stride, stand
-let last='';
-const draw=(s,dir)=>{
+const makeDraw=(cx,PAL)=>{let last='';return(s,dir)=>{
   const k=JSON.stringify(s)+dir;if(k===last)return;last=k;
   const V=s.front?SP.front:SP.side,{h='f',lift=0,hx=0,hy=0}=s,arm=V.arm[s.arm]?s.arm:'down',legs=V.legs[s.legs]?s.legs:'stand';
   cx.clearRect(0,0,22,32);cx.save();if(dir<0&&!s.front){cx.translate(22,0);cx.scale(-1,1)}
@@ -142,23 +194,38 @@ const draw=(s,dir)=>{
   hd.forEach((r,y)=>{for(let x=0;x<20;x++)put(x+hx,y+bob+hy,r[x])});
   V.arm[arm].forEach(([x,y,c])=>put(x,14+y+bob,c));
   cx.restore();
-};
+}};
+const draw=makeDraw(cx,PAL);
+let night=false;
+// at night the visitor carries a torch in the walking hand
+const drawW=(s,d)=>draw(night&&!s.front&&(!s.arm||s.arm==='down'||s.arm==='back'||s.arm==='fwd')?{...s,arm:'torch'}:s,d);
 
 let built=false,pos=0,tgt=0,minP=0,maxP=0,dir=1,walked=0,still=0,wk=0,wkT=0,lastT=0;
 let act=null,pending=null,anims=[],nearF=null;
 // auto walk state
 let auto=true,gateUp=false,holdUntil=0,dwell0=0,reacted=false,autoTo=null,autoDir=1;
 let sndOn=false;try{sndOn=localStorage.getItem('nsGallerySound')==='1'}catch(e){}
+// what this browser has seen: photo names, number of visits, and how many photos there were when everything had been seen
+const REC=(()=>{let d={seen:[],visits:0,done:0};try{Object.assign(d,JSON.parse(localStorage.getItem('nsMuseum')||'{}'))}catch(e){}
+  const seen=new Set(d.seen);const save=()=>{try{localStorage.setItem('nsMuseum',JSON.stringify({seen:[...seen],visits:d.visits,done:d.done}))}catch(e){}};
+  return{seen,save,get visits(){return d.visits},visit(){d.visits++;save()},get done(){return d.done},set done(v){d.done=v;save()}}})();
+let trkPick=null;try{const v=localStorage.getItem('nsGalleryTrack');if(v!==null)trkPick=+v}catch(e){}
+let nightPick=null; // the user switched day / night by hand (this visit only)
 const clamp=v=>Math.max(minP,Math.min(maxP,v));
 const live=()=>frames.filter(f=>!f.classList.contains('bad'));
 let benches=[],nextEvt=0,toBench=null,byeDone=false;
 const measure=()=>{
   for(const f of frames)f.c=f.offsetLeft+f.offsetWidth/2;
   benches=[...track.querySelectorAll('.bench')];for(const b of benches)b.c=b.offsetLeft+b.offsetWidth/2;
+  for(const f of frames)if(f._dk){f._dk.style.transform=`translateX(${f.c.toFixed(1)}px)`;f._dk.style.setProperty('--rw',(f.offsetWidth+64)+'px');f._dk.style.display=f.classList.contains('bad')?'none':''}
+  for(const g of signs)g.el.style.transform=`translateX(${((g.a.c+g.b.c)/2).toFixed(1)}px)`;
+  const tr=track.getBoundingClientRect();floorY=tr.bottom;
+  for(const f of frames){const p=f.querySelector('.pic');if(p){const r=p.getBoundingClientRect();f._py=r.top+r.height/2}}
   const l=live();if(!l.length)return;
   minP=l[0].c-innerWidth/2;maxP=l[l.length-1].c-innerWidth/2;
   tgt=clamp(tgt);pos=clamp(pos);if(autoTo!==null)autoTo=clamp(autoTo);
 };
+let floorY=0,torchX=0,torchY=0,nearSince=0,lastNear=null,compPending=false;
 const stopAct=()=>{anims.forEach(a=>a.cancel());anims=[];act=null;pending=null;bub.classList.remove('on')};
 const hold=()=>{holdUntil=performance.now()+7000;autoTo=null;toBench=null;dwell0=0;reacted=false}; // hand control to the user for a while
 const go=d=>{stopAct();hold();tgt=clamp(tgt+d);hint.classList.add('gone')};
@@ -177,28 +244,71 @@ const load=f=>{
     if(im.dataset.f){f.classList.add('bad');measure()}else{im.dataset.f=1;im.src=im.src.replace('.webp','.jpg')}};
   im.src=f._src;f.querySelector('.pic').append(im);
 };
+const deco=document.createElement('div');deco.className='deco';track.append(deco);
+const NOFLASH='<i class="noflash" title="No flash"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="2"/><path d="M9 8l1.5-2.5h3L15 8"/><circle cx="12" cy="13.5" r="3"/><path class="x" d="M3 3l18 18"/></svg><b>NO FLASH</b></i>';
+let signs=[],npcs=[],endF=null;
 const build=()=>{
-  built=true;frames.push(track.querySelector('.msign'));
+  built=true;const ms=track.querySelector('.msign');ms.insertAdjacentHTML('beforeend',NOFLASH);frames.push(ms);
   let n=0,prev=null,room=0;
   const rooms=new Set(items.filter(it=>!it.classList.contains('gone')).map(it=>it.dataset.cat)).size>1;
   items.forEach((it,i)=>{
     if(it.classList.contains('gone'))return;
     if(rooms&&it.dataset.cat!==prev){ // a sign at the start of each category's room
       prev=it.dataset.cat;const s=document.createElement('div');s.className='cf cend msign room';
-      s.innerHTML=`<p>ROOM ${++room}</p><span>${(it.querySelector('img').alt||'').replace(/\s*\d+$/,'')}</span>`;frames.push(s);track.append(s);
+      s.innerHTML=`<p>ROOM ${++room}</p><span>${(it.querySelector('img').alt||'').replace(/\s*\d+$/,'')}</span>`+NOFLASH;frames.push(s);track.append(s);
     }
     const f=document.createElement('div');
     f.className='cf';f.dataset.i=i;f._full=it.querySelector('img').src;f._src=it.dataset.thumb||f._full; // the frames are small: show the thumbnail
     const r=parseFloat(it.style.aspectRatio);if(r>0)f.style.setProperty('--r',r);
-    f.innerHTML=`<div class="pic"></div><p class="plate">${(it.querySelector('img').alt||'').replace(/\s+/,' ')}</p>`;
+    f.innerHTML=`<i class="fix" aria-hidden="true"></i><i class="beam" aria-hidden="true"></i><i class="glow" aria-hidden="true"></i><div class="pic"></div><p class="plate">${(it.querySelector('img').alt||'').replace(/\s+/,' ')}</p>`;
+    f._name=it.querySelector('img').alt||'';if(REC.seen.has(f._name))f.classList.add('seen');
+    const tc=it.dataset.tone||'#ffd696';f.style.setProperty('--tc',tc);
+    // on the floor in front of it: a pool of light and a velvet rope between two brass posts
+    const dk=document.createElement('div');dk.className='dk';dk.style.setProperty('--tc',tc);
+    dk.innerHTML='<i class="pool"></i><div class="rope"><i></i><i></i><svg viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M3 4Q50 30 97 4"/><path class="hl" d="M3 3Q50 27 97 3"/></svg></div>';
+    deco.append(dk);f._dk=dk;
     frames.push(f);track.append(f);
     if(++n%6===0){const b=document.createElement('i');b.className='bench';track.append(b)} // a bench every 6 photos
   });
-  const end=document.createElement('div');end.className='cf cend';
-  end.innerHTML='<p>FRAGMENTS</p><span>END</span>';
-  frames.push(end);track.append(end);
+  const end=document.createElement('div');end.className='cf cend mend';
+  end.innerHTML='<i class="exit" title="Exit"><svg viewBox="0 0 30 16" aria-hidden="true"><rect width="30" height="16" rx="1.5"/><circle cx="8" cy="4" r="1.6"/><path d="M8 6.2l-2 4 2 1-1.5 3.3M8 6.2l2.6 2.2 2.4-.6M7.4 9.6l3 1.2-.6 3.4"/><path class="dr" d="M17 3h9v11h-9z"/></svg></i><p>FRAGMENTS</p><span>END</span>'+
+    '<a class="mcta" href="request.html">撮影のご依頼 <em>Request</em> →</a>';
+  frames.push(end);track.append(end);endF=end;if(rm)end.classList.add('invited');
+  // "please do not touch" stands, between some photos (not where a bench is)
+  const ph=frames.filter(f=>!f.classList.contains('cend'));
+  for(let k=2;k<ph.length-1;k+=7){const g=document.createElement('div');g.className='dnt';g.innerHTML='<b>お手を触れないでください<em>PLEASE DO NOT TOUCH</em></b><i></i>';deco.append(g);signs.push({el:g,a:ph[k],b:ph[k+1]})}
+  // other visitors (daytime) and a night guard
+  if(!rm){
+    for(const k of ['coat','elder','kid'])npcs.push(mkNpc(NPAL[k],k));
+    npcs.push(mkNpc(NPAL.guard,'guard'));
+  }
   measure();pos=tgt=minP;
+  npcs.forEach((n,j)=>{const l=ph.filter(f=>!f.classList.contains('bad'));if(l.length){const f=l[Math.min(l.length-1,Math.floor(l.length*(j+.6)/(npcs.length+.4)))];n.x=f.c+(j%2?40:-40)}});
 };
+// other visitors: stroll between nearby photos and look at them for a while
+const mkNpc=(p,kind)=>{
+  const el=document.createElement('div');el.className='npc '+kind;el.innerHTML='<canvas width="22" height="32"></canvas><b class="bub"></b>';deco.append(el);
+  return{el,kind,dr:makeDraw(el.firstChild.getContext('2d'),p),bub:el.lastChild,x:0,to:null,until:0,dir:1,walked:0,pose:{},bubT:0,met:0};
+};
+const npcStep=(n,t,dt)=>{
+  const l=live().filter(f=>!f.classList.contains('cend'));if(!l.length)return;
+  const guard=n.kind==='guard';
+  if(n.to===null){
+    if(t<n.until){const c=t+n.x*7,look=!guard&&c%7000>1500&&c%7000<5200;n.pose={h:c%4100<150?'b':look?'u':'f',hy:c%2000<1000?0:1};return}
+    let i=0,b=1e9;l.forEach((f,j)=>{const a=Math.abs(f.c-n.x);if(a<b){b=a;i=j}});
+    let j=i+(Math.random()<(n.dir>0?.7:.3)?1:-1)*(1+(Math.random()*2|0));
+    if(j<0||j>=l.length)j=i+(j<0?1:-1);j=Math.max(0,Math.min(l.length-1,j));
+    n.to=l[j].c+(Math.random()*70-35);
+  }
+  const d=n.to-n.x,sp=(guard?.05:.04)*dt;
+  if(Math.abs(d)<=sp){
+    n.x=n.to;n.to=null;n.until=t+(guard?2500+Math.random()*3000:5000+Math.random()*7000);n.pose={};
+    if(!guard&&Math.random()<.18)npcSay(n,['♪','…','ほぉ','きれい'][Math.random()*4|0],t);
+    return;
+  }
+  n.dir=Math.sign(d);n.x+=n.dir*sp;n.walked+=sp;n.pose=WALK[(n.walked/20|0)%4];
+};
+const npcSay=(n,txt,t)=>{const b=n.kind==='guard'?gbub:n.bub;b.textContent=txt;b.classList.add('on');n.bubT=t+1600};
 
 // ---- reactions (t = 0..1 over d ms). b = speech bubble, fx = effect on the photo, se = [[t, sound]]
 const walkerTop=()=>cor.querySelector('.walker').getBoundingClientRect();
@@ -227,16 +337,26 @@ const ACT={
   sneeze:{d:1400,b:'くしゅん',se:[[.4,'sneeze']],f:t=>t<.38?{front:true,h:'u'}:{front:true,h:'b',hy:t<.6?1:0}},
   muse:{d:2200,b:()=>['きれい…','いい光','ふむ','すてき','♪','ほぉ…','好き'][Math.random()*7|0],f:t=>({h:'u',hy:(t*2|0)%2&&t>.5?0:0})},
   rest:{d:6200,b:'z z…',se:[[.05,'thud'],[.45,'dots']],f:t=>t<.08||t>.94?{h:'f'}:{h:t>.25?'b':'f',legs:'sit',lift:-7,hy:t>.3?((t*5|0)%2):0}},
-  hello:{d:2400,b:'ようこそ',se:[[.1,'chime']],f:t=>({front:true,h:t<.15?'f':'b',arm:(t*6|0)%2?'wave1':'wave2'})},
+  hello:{d:2400,b:()=>helloLine(),se:[[.1,'chime']],f:t=>({front:true,h:t<.15?'f':'b',arm:(t*6|0)%2?'wave1':'wave2'})},
+  complete:{d:3200,bs:[[0,'ぜんぶ見てくれた！'],[.5,'ありがとう♡']],se:[[0,'jump'],[.15,'sparkle'],[.55,'sparkle']],f:t=>({front:true,h:'b',lift:-Math.round(Math.abs(Math.sin(t*3*Math.PI))*4),arm:(t*8|0)%2?'wave1':'wave2'})},
+  // at the exit: turns round, raises a camera at you, flash, "how about your photo on these walls?" -> the request page
+  invite:{d:6200,bs:[[.34,'あなたの写真も\n飾ってみない？'],[.84,'またね']],se:[[.1,'tick'],[.27,'shutter']],
+    f:t=>t<.1?{front:true,h:'f'}:t<.78?{front:true,h:t<.3?'f':'b',arm:'cam'}:{front:true,h:'b',arm:(t*10|0)%2?'wave1':'wave2'},
+    end:()=>{if(endF)endF.classList.add('invited')}},
   bye:{d:2800,b:'またね',se:[[.1,'chime']],f:t=>({front:true,h:t>.6?'b':'f',arm:(t*6|0)%2?'wave1':'wave2'})}
 };
+const helloLine=()=>{const v=REC.visits;
+  if(night)return v>1?'こんばんは、また来たね':'こんばんは…';
+  return v<=1?'ようこそ':v<5?'また来てくれた！':['おかえり！','いつもありがとう♡','また会えたね'][Math.random()*3|0]};
+const flash=()=>{if(!rm)flashEl.animate([{opacity:0},{opacity:.92,offset:.12},{opacity:0}],{duration:480,easing:'ease-out'})};
+const fire=n=>{AU.se(n);if(n==='shutter')flash()};
 const PHOTO_ACTS=['point','nod','jump','present','clap','spin','tiptoe','tilt','sit','fix','bow'];
 const actDeck=[];
 const startAct=(f,now,open,name)=>{
   if(!name&&!actDeck.length){actDeck.push(...PHOTO_ACTS);for(let i=actDeck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[actDeck[i],actDeck[j]]=[actDeck[j],actDeck[i]]}}
   const n=name||actDeck.pop(),a=ACT[n];
-  act={n,a,f,t0:now,open,fired:0};if(f)dir=1;
-  if(a.b){bub.textContent=typeof a.b==='function'?a.b():a.b;bub.classList.add('on')}
+  act={n,a,f,t0:now,open,fired:0,bi:-1};if(f)dir=1;
+  if(a.b){bub.textContent=typeof a.b==='function'?a.b():a.b;bub.classList.add('on')}else bub.classList.remove('on')
   if(a.fx&&f)anims.push(FX[a.fx](f.querySelector('.pic')));
 };
 
@@ -255,7 +375,7 @@ const autoStep=(t,dt)=>{
     const isEnd=here.classList.contains('cend'),last=here===l[l.length-1];
     if(!reacted&&t-dwell0>1600){
       reacted=true;
-      if(last&&!byeDone){byeDone=true;startAct(null,t,false,'bye');return false} // turn round and wave goodbye at the exit
+      if(last&&!byeDone){byeDone=true;startAct(null,t,false,'invite');return false} // at the exit: the camera and the invitation
       if(!isEnd){const r=Math.random();if(r<.35){startAct(here,t,false);return false}if(r<.65){startAct(null,t,false,'muse');return false}}
     }
     if(t-dwell0>(isEnd?3200:4800)){
@@ -293,8 +413,15 @@ const upd=t=>{
     if(a<nd){nd=a;near=f}
   }
   nearF=nd<.18?near:null;
-  for(const f of frames)if(f.vis===1)f.classList.toggle('lit',f===nearF);
-  cor.classList.toggle('motes-on',!!nearF&&!nearF.classList.contains('cend')); // dust drifting in the spotlight
+  for(const f of frames)if(f.vis===1){const on=f===nearF;f.classList.toggle('lit',on);if(f._dk)f._dk.classList.toggle('lit',on)}
+  cor.classList.toggle('motes-on',!night&&!!nearF&&!nearF.classList.contains('cend')); // dust drifting in the spotlight
+  // visit record: a photo counts as seen after standing in front of it for a moment
+  if(nearF!==lastNear){lastNear=nearF;nearSince=t}
+  if(nearF&&nearF._name&&!REC.seen.has(nearF._name)&&t-nearSince>1200){
+    REC.seen.add(nearF._name);REC.save();nearF.classList.add('seen');updSeen();
+    if(photoNames().every(n=>REC.seen.has(n))&&REC.done!==photoNames().length){REC.done=photoNames().length;compPending=true}
+  }
+  if(compPending&&!act&&!pending&&!window.lbOpen&&!gateUp){compPending=false;if(!rm)startAct(null,t,false,'complete');updSeen()}
   // where am I: progress line + "03 / 39", and the edge arrows (hidden at either end)
   {const span=maxP-minP||1,fr=Math.max(0,Math.min(1,(pos-minP)/span)),ph=live().filter(f=>!f.classList.contains('cend')),
     idx=Math.max(1,ph.filter(f=>f.c<=mid+iw*.09).length),key=(fr*400|0)+'|'+idx;
@@ -303,31 +430,76 @@ const upd=t=>{
   const moving=Math.abs(d0)>.35;
   if(moving){dir=d0>0?1:-1;walked+=Math.abs(d0);still=t}
   else if(pending){startAct(pending,t,true);pending=null}
-  if(rm){draw({},dir);return}
+  // reached the exit by hand: the invitation plays too
+  if(!byeDone&&endF&&nearF===endF&&!act&&!pending&&!moving&&!gateUp&&t-still>1600){byeDone=true;if(rm)endF.classList.add('invited');else startAct(null,t,false,'invite')}
+  // night: the torch lights the way ahead while walking, and the photo while standing in front of it
+  if(night){
+    let x=iw/2+dir*150,y=floorY-50;
+    if(!moving&&nearF&&nearF._py&&!nearF.classList.contains('cend')){x=nearF.c-pos;y=nearF._py}
+    else if(!moving&&nearF){x=nearF.c-pos;y=floorY*.45}
+    torchX+=(x-torchX)*(rm?1:.07);torchY+=(y-torchY)*(rm?1:.07);
+    torch.style.transform=`translate3d(${(torchX).toFixed(1)}px,${(torchY).toFixed(1)}px,0)`;
+  }
+  // other visitors
+  for(const n of npcs){
+    const show=n.kind==='guard'?night:!night;
+    if(n.el.hidden!==!show)n.el.hidden=!show;if(!show)continue;
+    npcStep(n,t,dt);
+    const sx=n.x-pos;
+    if(sx<-200||sx>iw+200)continue;
+    n.el.style.transform=`translate3d(${n.x.toFixed(1)}px,0,0)`;n.dr(n.pose,n.dir);
+    if(n.bubT&&t>n.bubT){n.bubT=0;n.bub.classList.remove('on');if(n.kind==='guard')gbub.classList.remove('on')}
+    if(n.kind==='guard'&&n.bubT)gbub.style.left=`${sx.toFixed(0)}px`;
+    // the guard is startled when the torch finds him
+    if(n.kind==='guard'&&Math.abs(sx-torchX)<70&&t-n.met>20000){n.met=t;npcSay(n,'!',t);setTimeout(()=>{if(night)npcSay(n,'ごゆっくり',performance.now())},1300)}
+  }
+  if(rm){drawW({},dir);return}
   if(act){ // reaction in progress; a clicked photo opens when it ends
-    const p=(t-act.t0)/act.a.d,se=act.a.se||[];
-    while(act.fired<se.length&&p>=se[act.fired][0])AU.se(se[act.fired++][1]);
-    if(p>=1){const f=act.f,open=act.open;bub.classList.remove('on');anims=[];act=null;if(open&&f)items[+f.dataset.i].click();else if(dwell0)dwell0=t-2600}
-    else{const s=act.a.f(p);draw(s,s.flip?-1:1);return}
+    const p=(t-act.t0)/act.a.d,se=act.a.se||[],bs=act.a.bs;
+    while(act.fired<se.length&&p>=se[act.fired][0])fire(se[act.fired++][1]);
+    if(bs){let k=-1;bs.forEach(([q],j)=>{if(p>=q)k=j});if(k!==act.bi){act.bi=k;if(k>=0){bub.textContent=bs[k][1];bub.classList.add('on')}}}
+    if(p>=1){const a=act.a,f=act.f,open=act.open;bub.classList.remove('on');anims=[];act=null;if(a.end)a.end();if(open&&f)items[+f.dataset.i].click();else if(dwell0)dwell0=t-2600}
+    else{const s=act.a.f(p);drawW(s,s.flip?-1:1);return}
   }
   if(moving){
     // pixel walk cycle: stride, stand, other stride, stand. ~22px walked per frame, at most ~7fps; footstep on each stride
     const k=(walked/22|0)%4;if(k!==wk&&t-wkT>140){wk=k;wkT=t;if(k===0||k===2)AU.se('step')}
-    draw(WALK[wk],dir);
+    drawW(WALK[wk],dir);
   }else{
     // idle: blink now and then; in front of a photo, look up at it for a while
     const idle=t-still,blink=t%3700<150,look=nearF&&!nearF.classList.contains('cend')&&idle%9000>1600&&idle%9000<5200;
-    draw({h:blink?'b':look?'u':'f',hy:t%1800<900?0:1},dir); // slow breathing: the head dips 1px
+    drawW({h:blink?'b':look?'u':'f',hy:t%1800<900?0:1},dir); // slow breathing: the head dips 1px
   }
 };
 
 // ---- entering / leaving, sound and auto toggles
+const labels=()=>{
+  const sh=narrow.matches;
+  bAuto.textContent=sh?'Auto':auto?'Auto On':'Auto Off';
+  bSnd.textContent=sh?(sndOn?'♪ On':'♪ Off'):sndOn?'Sound On':'Sound Off';
+  bTrk.textContent=sh?'♫ '+(AU.track+1):'♫ '+AU.tracks[AU.track].name;bTrk.title='BGM: '+AU.tracks[AU.track].name;
+  bNight.textContent=night?(sh?'☀':'☀ Day'):(sh?'☾':'☾ Night');bNight.title=night?'照明をつける':'夜の美術館';
+};
+narrow.addEventListener?narrow.addEventListener('change',labels):narrow.addListener(labels);
 const setSnd=v=>{
   sndOn=v;try{localStorage.setItem('nsGallerySound',v?'1':'0')}catch(e){}
-  bSnd.classList.toggle('on',v);bSnd.textContent=v?'Sound On':'Sound Off';
+  bSnd.classList.toggle('on',v);labels();
   if(!v)AU.stop();else if(corOn&&!gateUp)AU.start();
 };
-const setAuto=v=>{auto=v;bAuto.classList.toggle('on',v);bAuto.textContent=v?'Auto On':'Auto Off';if(v){holdUntil=0;autoTo=null;dwell0=0}};
+const setAuto=v=>{auto=v;bAuto.classList.toggle('on',v);labels();if(v){holdUntil=0;autoTo=null;dwell0=0}};
+const setTrack=(k,save)=>{AU.setTrack(k);if(save){trkPick=AU.track;try{localStorage.setItem('nsGalleryTrack',trkPick)}catch(e){}}labels()};
+const isNightNow=()=>{const h=new Date().getHours();return h>=19||h<5};
+const setNight=v=>{
+  night=v;cor.classList.toggle('night',v);last0();
+  gate.querySelector('.t3').textContent=v?'夜間開館中 — 懐中電灯で回廊を歩きます':'美術館モード — 写真の回廊を歩きます';
+  torchX=innerWidth/2;torchY=floorY?floorY*.5:innerHeight*.4;
+  if(trkPick===null)AU.setTrack(v?3:(Math.random()*3|0)); // the night has its own music unless a track was chosen
+  labels();
+};
+const last0=()=>draw({lift:1},1); // forces the next drawing (the torch arm appears / disappears at once)
+const photoNames=()=>live().filter(f=>f._name).map(f=>f._name);
+const updSeen=()=>{const all=photoNames(),n=all.filter(x=>REC.seen.has(x)).length;
+  seenEl.textContent=all.length&&n?(n>=all.length?`★ All ${all.length} seen`:`Seen ${n} / ${all.length}`):''};
 setSnd(sndOn);setAuto(true);
 const setCor=on=>{
   corOn=on;if(on&&!built)build();
@@ -336,13 +508,14 @@ const setCor=on=>{
   document.documentElement.style.overflow=on?'hidden':'';
   if(on){
     gateUp=true;gate.classList.remove('open','gone');hint.classList.remove('gone');
-    pos=tgt=minP;autoTo=null;dwell0=0;autoDir=1;requestAnimationFrame(measure);
+    pos=tgt=minP;autoTo=null;dwell0=0;autoDir=1;requestAnimationFrame(()=>{measure();updSeen()});
+    setNight(nightPick!==null?nightPick:isNightNow());
     gate.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('pref',b.dataset.g===(sndOn?'1':'0')));
   }
 };
 const enter=withSound=>{
   if(!gateUp||gate.classList.contains('open'))return;
-  setSnd(withSound);if(withSound)AU.start();AU.se('open');
+  REC.visit();setSnd(withSound);if(withSound)AU.start();AU.se('open');
   gate.classList.add('open');
   setTimeout(()=>{gate.classList.add('gone');gateUp=false;holdUntil=performance.now()+3600;byeDone=false;nextEvt=0;
     if(!rm)setTimeout(()=>{if(corOn&&!act)startAct(null,performance.now(),false,'hello')},500);
@@ -353,6 +526,8 @@ hud.addEventListener('click',e=>{
   const b=e.target.closest('[data-m]');if(!b)return;
   if(b.dataset.m==='auto')setAuto(!auto);
   if(b.dataset.m==='snd')setSnd(!sndOn);
+  if(b.dataset.m==='trk'){setTrack(AU.track+1,true);if(!sndOn)setSnd(true)}
+  if(b.dataset.m==='night'){nightPick=!night;setNight(nightPick);AU.se('torch')}
   if(b.dataset.m==='exit')setCor(false);
 });
 addEventListener('resize',()=>{if(built)measure()});
@@ -360,7 +535,7 @@ addEventListener('pagehide',()=>AU.stop());
 
 // input
 let dn=0,dx=0,mv=0,vel=0,vt=0;
-const ui=e=>gateUp||e.target.closest('.mhud,.gate,.nav-arr');
+const ui=e=>gateUp||e.target.closest('.mhud,.gate,.nav-arr,.mcta');
 arrL.addEventListener('click',()=>step(-1));arrR.addEventListener('click',()=>step(1));
 cor.addEventListener('wheel',e=>{
   e.preventDefault();if(gateUp)return;

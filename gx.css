@@ -15,8 +15,9 @@ body.in-cor .gx-door{opacity:0;pointer-events:none}
 
 /* corridor = museum walk (side view). Inside this mode only, muted gold and wood tones are allowed for a luxurious gallery */
 body.in-cor #main-nav{opacity:0;pointer-events:none}
-.cor3d{--floor:22vh;--gold:184,149,90;position:fixed;inset:0;z-index:46;overflow:hidden;opacity:0;pointer-events:none;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;background:#0c0907}
+.cor3d{--H:100vh;--floor:22vh;--gold:184,149,90;position:fixed;inset:0;z-index:46;overflow:hidden;overflow:clip;opacity:0;pointer-events:none;transition:opacity .6s;touch-action:none;user-select:none;cursor:grab;background:#0c0907}
 .cor3d:active{cursor:grabbing}
+@supports (height:100dvh){.cor3d{--H:100dvh}}
 .cor3d.on{opacity:1;pointer-events:auto}
 /* while museum mode is closed nothing inside it may catch clicks (its invisible HUD buttons sat on top of the header's About link) */
 .cor3d:not(.on),.cor3d:not(.on) *{pointer-events:none!important}
@@ -24,6 +25,7 @@ body.in-cor #main-nav{opacity:0;pointer-events:none}
 .cor3d .track{position:absolute;left:0;top:0;bottom:var(--floor);display:flex;align-items:center;gap:clamp(70px,9vw,170px);padding:0 50vw;will-change:transform}
 /* wall: crown moulding, framed wall panels, wainscot with rail, skirting */
 .cor3d .wall{position:absolute;inset:0;z-index:-2;pointer-events:none;background:
+  linear-gradient(transparent 29px,#2a2015 29px,#8a6a38 31px,#3c2d1c 33px,transparent 34px) top/100% 34px no-repeat,
   linear-gradient(#2b2015,#3a2b1b 5px,#15100b 6px,#15100b 15px,rgba(var(--gold),.55) 16px,#1a130d 17px,#1a130d 22px,rgba(var(--gold),.25) 23px,transparent 24px) top/100% 24px no-repeat,
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='100' viewBox='0 0 320 100' preserveAspectRatio='none'%3E%3Crect x='22' y='3' width='276' height='94' fill='rgba(255,236,200,.018)' stroke='%23b8955a' stroke-opacity='.28' stroke-width='1.2' vector-effect='non-scaling-stroke'/%3E%3Crect x='30' y='6' width='260' height='88' fill='none' stroke='%23b8955a' stroke-opacity='.12' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 44px/320px calc(100% - 15vh - 76px) repeat-x,
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='100' viewBox='0 0 160 100' preserveAspectRatio='none'%3E%3Crect x='14' y='18' width='132' height='64' fill='rgba(0,0,0,.18)' stroke='%23b8955a' stroke-opacity='.22' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 100%/160px calc(15vh - 4px) repeat-x,
@@ -63,8 +65,8 @@ body.in-cor #main-nav{opacity:0;pointer-events:none}
 .walker canvas{pointer-events:auto;cursor:pointer}
 .walker canvas{display:block;width:88px;height:128px;image-rendering:pixelated;image-rendering:crisp-edges}
 .walker i{position:absolute;left:50%;bottom:2px;width:50px;height:9px;transform:translateX(-50%);border-radius:50%;background:rgba(0,0,0,.45)}
-.walker .bub{position:absolute;left:70%;bottom:calc(100% - 38px);white-space:nowrap;min-width:26px;padding:3px 8px;text-align:center;font:300 13px/1.4 Montserrat,sans-serif;letter-spacing:0;color:#fff;background:#120d09;border:1px solid rgba(var(--gold),.6);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
-.walker .bub.on{opacity:1;transform:none}
+.walker .bub,.npc .bub,.gbub{position:absolute;left:70%;bottom:calc(100% - 38px);white-space:pre;min-width:26px;padding:3px 8px;text-align:center;font:300 13px/1.4 Montserrat,sans-serif;letter-spacing:0;color:#fff;background:#120d09;border:1px solid rgba(var(--gold),.6);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
+.walker .bub.on,.npc .bub.on,.gbub.on{opacity:1;transform:none}
 /* dust drifting in the lit spotlight (one layer at screen centre, where the lit photo always is) */
 .motes{position:absolute;left:50%;top:6vh;width:min(440px,60vw);height:calc(100% - var(--floor) - 6vh);transform:translateX(-50%);pointer-events:none;z-index:1;opacity:0;transition:opacity 1.2s}
 .cor3d.motes-on .motes{opacity:1}
@@ -140,3 +142,83 @@ body.in-cor #main-nav{opacity:0;pointer-events:none}
 .mprog i{position:relative;display:block;width:min(46vw,360px);height:1px;background:rgba(var(--gold),.35);container-type:inline-size}
 .mprog b{position:absolute;left:-3px;top:-3px;width:7px;height:7px;border-radius:50%;background:rgba(255,240,210,.9);box-shadow:0 0 8px rgba(255,214,150,.6)}
 .mprog span{font-size:9px;letter-spacing:.3em;color:rgba(255,255,255,.55);font-variant-numeric:tabular-nums;min-width:62px}
+
+/* ---- museum details: ceiling spotlights, light on the wall and floor, ropes, signs (2026-12-09) ---- */
+/* --bt: from the top of a frame up to the ceiling light rail */
+.cf{--bt:calc(34px - (var(--H) - var(--floor)) / 2 + 1.5vh + var(--h) / 2)}
+.cf .fix{position:absolute;left:50%;top:calc(var(--bt) - 12px);width:18px;height:13px;margin-left:-9px;border-radius:3px 3px 7px 7px;background:linear-gradient(#4a3a26,#17110b);box-shadow:0 0 0 1px rgba(var(--gold),.3);pointer-events:none}
+.cf .fix::after{content:"";position:absolute;left:3px;right:3px;bottom:-2px;height:3px;border-radius:50%;background:#3a2b1b;transition:background-color .6s,box-shadow .6s}
+.cf.lit .fix::after{background:#fff4d6;box-shadow:0 0 10px 3px rgba(255,228,170,.7)}
+.cf .beam{position:absolute;left:50%;top:var(--bt);width:calc(100% + 90px);height:calc(var(--h) * .62 - var(--bt));transform:translateX(-50%);z-index:-1;pointer-events:none;
+  clip-path:polygon(47% 0,53% 0,100% 100%,0 100%);background:linear-gradient(rgba(255,238,205,.2),rgba(255,226,175,.07) 65%,transparent);opacity:.28;transition:opacity 1s}
+.cf.lit .beam{opacity:1}
+/* the photo's own colour, softly on the wall around it */
+.cf .glow{position:absolute;left:50%;top:50%;width:calc(100% + 40vh);height:calc(100% + 26vh);transform:translate(-50%,-50%);z-index:-1;pointer-events:none;background:radial-gradient(closest-side,var(--tc),transparent);opacity:0;transition:opacity 1.1s}
+.cf.lit .glow{opacity:.2}
+.cf.seen .plate::before{content:"";display:inline-block;width:4px;height:4px;border-radius:50%;background:rgba(var(--gold),.9);margin:0 .9em 1px 0;vertical-align:middle}
+/* floor layer inside the track: light pools, ropes, "do not touch" stands, other visitors */
+.deco{position:absolute;left:0;top:0;bottom:0;width:1px;z-index:1;pointer-events:none}
+.dk{position:absolute;left:0;bottom:0;width:0;height:0}
+.dk .pool{position:absolute;left:0;top:0;width:calc(var(--rw) * 1.15);height:15vh;transform:translateX(-50%);background:radial-gradient(ellipse 50% 70% at 50% 0,var(--tc),transparent 72%);opacity:0;transition:opacity 1.1s}
+.dk.lit .pool{opacity:.3}
+.dk .rope{position:absolute;left:0;bottom:-8px;width:var(--rw);height:clamp(56px,9vh,92px);transform:translateX(-50%);opacity:.8;transition:opacity .8s}
+.dk.lit .rope{opacity:1}
+.rope>i{position:absolute;bottom:0;width:5px;height:100%;border-radius:2px;background:linear-gradient(90deg,#4a3514,#f0d590 45%,#7a5a28)}
+.rope>i:first-child{left:0}.rope>i:nth-child(2){right:0}
+.rope>i::before{content:"";position:absolute;left:-3px;top:-7px;width:11px;height:11px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fbe7b0,#a8843f 60%,#4a3514)}
+.rope>i::after{content:"";position:absolute;left:-9px;bottom:-3px;width:23px;height:7px;border-radius:50%;background:linear-gradient(#e3c57a,#4a3514)}
+.rope svg{position:absolute;left:3px;top:1px;width:calc(100% - 6px);height:42%;overflow:visible}
+.rope path{fill:none;stroke:#5e161c;stroke-width:4;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.rope path.hl{stroke:rgba(255,150,150,.22);stroke-width:1.2}
+.dnt{position:absolute;left:0;bottom:-26px;width:0;height:0}
+.dnt i{position:absolute;left:-1px;bottom:0;width:3px;height:clamp(44px,6vh,60px);background:linear-gradient(90deg,#4a3514,#f0d590,#7a5a28)}
+.dnt i::after{content:"";position:absolute;left:-8px;bottom:-3px;width:19px;height:6px;border-radius:50%;background:linear-gradient(#e3c57a,#4a3514)}
+.dnt b{position:absolute;left:0;bottom:clamp(44px,6vh,60px);transform:translateX(-50%);white-space:nowrap;padding:6px 12px 5px;text-align:center;background:linear-gradient(#22190f,#120d08);border:1px solid rgba(var(--gold),.5);
+  font:300 9px/1.5 'Noto Sans JP',sans-serif;letter-spacing:.18em;color:rgba(240,222,186,.88)}
+.dnt em{display:block;font:400 6px/1.6 Montserrat,sans-serif;font-style:normal;letter-spacing:.38em;color:rgba(var(--gold),.7)}
+/* "no flash" plaque under the entrance / room signs */
+.noflash{display:flex;width:max-content;align-items:center;gap:8px;margin:28px auto 0;padding:6px 10px;border:1px solid rgba(var(--gold),.3);background:rgba(12,8,5,.5)}
+.noflash svg{width:18px;height:18px;fill:none;stroke:rgba(var(--gold),.85);stroke-width:1.5}
+.noflash svg .x{stroke:#b3484c;stroke-width:2}
+.noflash b{font:400 7px Montserrat,sans-serif;letter-spacing:.35em;color:rgba(255,255,255,.5)}
+/* emergency exit sign above END, and the invitation link */
+.mend .exit{position:absolute;left:50%;top:-16vh;width:54px;height:29px;transform:translateX(-50%);box-shadow:0 0 22px rgba(40,200,110,.3)}
+.mend .exit svg{display:block;width:100%;height:100%}
+.mend .exit rect:first-child{fill:#157a45}
+.mend .exit circle{fill:#eafff2}
+.mend .exit path{fill:none;stroke:#eafff2;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mend .exit .dr{stroke-width:1.2}
+.mcta{display:table;margin:34px auto 0;padding:13px 22px;border:1px solid rgba(var(--gold),.6);background:rgba(10,7,5,.65);color:rgba(255,240,210,.92);
+  font:300 11px 'Noto Sans JP',sans-serif;letter-spacing:.22em;text-decoration:none;opacity:0;transform:translateY(8px);pointer-events:none;cursor:pointer;transition:opacity .8s,transform .8s,background-color .3s}
+.mcta em{font:400 8px Montserrat,sans-serif;font-style:normal;letter-spacing:.4em;text-transform:uppercase;color:rgba(var(--gold),.85);margin:0 .6em}
+.invited .mcta{opacity:1;transform:none;pointer-events:auto}
+.mcta:hover{background:rgba(var(--gold),.2)}
+/* other visitors */
+.npc{position:absolute;left:-36px;bottom:-16px;width:72px;pointer-events:none}
+.npc[hidden]{display:none}
+.npc canvas{position:relative;display:block;width:72px;height:105px;image-rendering:pixelated;image-rendering:crisp-edges;opacity:.93}
+.npc::before{content:"";position:absolute;left:50%;bottom:2px;width:40px;height:7px;margin-left:-20px;border-radius:50%;background:rgba(0,0,0,.4)}
+.npc .bub{font-size:12px;left:64%;bottom:calc(100% - 32px)}
+/* camera flash at the exit */
+.mflash{position:absolute;inset:0;z-index:7;background:#fff;opacity:0;pointer-events:none}
+/* photos seen so far (this browser) */
+.mseen{position:absolute;left:50%;bottom:calc(36px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:4;margin:0;font:400 8px Montserrat,sans-serif;letter-spacing:.35em;text-transform:uppercase;color:rgba(var(--gold),.75);pointer-events:none;white-space:nowrap}
+/* night: lights out, a torch shows the way (a big dark layer with a hole, moved with transform only) */
+.torch{position:absolute;left:0;top:0;width:0;height:0;z-index:1;pointer-events:none;display:none}
+.cor3d.night .torch{display:block}
+.torch::before{content:"";position:absolute;left:-150vmax;top:-150vmax;width:300vmax;height:300vmax;background:radial-gradient(ellipse 250px 300px at 50% 50%,rgba(255,236,190,.07) 0,rgba(0,0,0,0) 46%,rgba(4,4,10,.94) 100%)}
+.cor3d.night .cf .beam,.cor3d.night .cf .glow,.cor3d.night .cf::before,.cor3d.night .dk .pool{opacity:0!important}
+.cor3d.night .cf .fix::after{background:#2a2015!important;box-shadow:none!important}
+.cor3d.night .cf.lit::after{box-shadow:none}
+.cor3d.night .cf .pic::after{background:rgba(8,5,3,.3)}
+.cor3d.night .walker canvas{filter:brightness(.85)}
+.cor3d.night .mend .exit{box-shadow:0 0 30px rgba(40,220,120,.6)}
+@media (max-width:640px){
+  .torch::before{background:radial-gradient(ellipse 220px 260px at 50% 50%,rgba(255,236,190,.07) 0,rgba(0,0,0,0) 48%,rgba(4,4,10,.94) 100%)}
+  .npc{left:-31px;width:62px}.npc canvas{width:62px;height:90px}
+  .dnt b{font-size:8px;padding:5px 9px 4px}
+  .mbtns button{padding:8px 9px;font-size:8px;letter-spacing:.15em}
+  .mcta{font-size:10px;padding:12px 16px}
+}
+@media (prefers-reduced-motion:reduce){.mflash{display:none}}
+.cor3d .gbub{left:0;bottom:calc(var(--floor) + 62px);z-index:2;margin-left:8px;font-size:12px;pointer-events:none}
