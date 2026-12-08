@@ -52,7 +52,10 @@ Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）
 - 存在しない写真は自動で非表示（`.gone`）。ページ表示時に HEAD リクエストで .webp → .jpg の有無を先に確認し、無ければ一覧・ライトボックス・Shutter・回廊のすべてから外す（http(s) のときのみ。file:// では読み込み失敗時に外す）。
 - 画像は読み込み前に `.ld`（aspect-ratio 2/3）の枠を確保し、読み込み後にピントが合うように表示（`.fx-img` → `.ok`）。
 - ライトボックスは JS で生成（REC カウンタ、矢印キー、スワイプ、スライド切替）。`window.lbOpen` で開閉状態を公開。
-- ページ遷移はシャッター演出（`.shutter`）。AF枠カーソル（マウスのみ）。Lenis。トップのヒーローは写真＋ゆっくりズーム（`.kb`）（回廊の線・スポットライト・REC/ISO 表示はユーザー希望で削除済み）。スクロールで視差効果：写真レイヤー `.hero-px` が約0.4倍速で動き、事前にぼかした同じ写真 `.hero-blur`（blur 14px・brightness .75、静的）の透明度だけを上げて、写真エリアへなめらかにぼかしてつなぐ。タイトル `.hero-txt` は少し速く上がりながら消え、`.hero-cue`（SCROLL↓）は先に消える。下端は `.hero-fade` のグラデーションで黒へ。ヒーローが画面内のときだけ動く。
+- ページ遷移はシャッター演出（`.shutter`）。AF枠カーソル（マウスのみ）。Lenis。トップのヒーローは写真＋ゆっくりズーム（`.kb`）（回廊の線・スポットライト・REC/ISO 表示はユーザー希望で削除済み）。ヒーロー写真は `images/hero.webp`（2400px、元の hero.jpg 6000px・8MB から変換）。スクロールで視差効果：写真レイヤー `.hero-px` が約0.4倍速で動き、事前にぼかした小さな画像 `images/hero-blur.webp`（640px、ぼかし・暗さ込み）の透明度（CSS 変数 `--hb`）だけを上げて、写真エリアへなめらかにぼかしてつなぐ。タイトル `.hero-txt` は少し速く上がりながら消え、`.hero-cue`（SCROLL↓）は先に消える。下端は `.hero-fade` のグラデーションで黒へ。ヒーローが画面内のときだけ動く。
+- ヒーローのスライドショー: `#hero` の `data-slides` にカンマ区切りで写真を並べると、7秒ごとにゆっくりクロスフェード（1枚なら切り替えなし。画面外・タブ非表示中は止まる）。各写真の隣に `名前-blur.webp` があればそれをぼかし用に使い、無ければ CSS でぼかす（`.raw`）。**ユーザーが追加の写真を後で用意する予定**。追加時はヒーロー写真も 2400px 程度の WebP にし、ぼかし版（640px・GaussianBlur 6・明るさ0.75）も作るとよい。
+- 開いた瞬間の演出: シャッターが開くのと同時に写真がフェードイン、タイトル FRAGMENTS を1文字ずつ（`.ch`、0.08秒間隔）浮かび上がらせ、最後に Visual Portfolio。
+- ギャラリー入口: トップ下部の「Enter the Gallery」の背景に、ギャラリー写真の小さなサムネイル `images/strip/strip (1..10).webp`（高さ480px）が70秒で1周する帯（`.gal-gate` `.gal-track`、JS で2周分並べて途切れなくループ。ホバーで少し明るく）。
 - `prefers-reduced-motion` では演出を止める。
 
 **gx.js**（ギャラリーのみ。`fx.js` の後に読み込む）
@@ -73,7 +76,7 @@ Tailwind は `https://cdn.tailwindcss.com`（CDN版）。Lenis 1.0.34（unpkg）
    - 復元例（WebPの場合）:
      `git checkout a114262 -- "images/gallery_pics/gallery_pics (23).webp" "images/gallery_pics/gallery_pics (35).webp"`
 2. JPG→WebP変換が途中。`convert_to_webp.py`（Pillow、quality 92、元JPGは残す）で一括変換する。変換後、JPGは上記の退避先へ移動し、git 上は削除として扱う。変換後、スクリプトの出力で欠番が無いことを確認する。
-3. `hero.jpg` / `profile.jpg` は未変換（HTML/CSS/JS 内の参照も要修正。`og:image` など meta タグも確認）。`og-card.webp.png` はそのまま。
+3. ヒーローは WebP 化済み（`hero.webp`）。`hero.jpg` はもう参照していないが、リポジトリには残っている（不要なら退避・削除可）。`profile.jpg` は未変換（233KB で小さいので優先度低）。`og-card.webp.png` はそのまま。
 4. 遅さの最大要因はおそらく Tailwind CDN。Tailwind CLI で事前ビルドしたCSSに置き換えたい。
 5. 一覧用のサムネイルが無い（一覧もライトボックスも同じ原寸画像）。サムネイル生成 + `width`/`height` 付与で改善できる。
 6. 美術館モードは実機で未確認。歩く速さ（自動 75px/秒）、止まる時間、キャラの大きさ、背景の明るさ、BGM と効果音の音量（`mus`/`sfx` の gain）を見て調整する。キャラに愛着がわくことを重視。

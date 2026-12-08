@@ -161,13 +161,13 @@ document.addEventListener('click',e=>{
 // the title rises a little faster and fades out. Runs only while the hero is on screen.
 const hero=$('#hero');
 if(hero&&!rm){
-  const px=hero.querySelector('.hero-px'),bl=hero.querySelector('.hero-blur'),tx=hero.querySelector('.hero-txt'),cue=hero.querySelector('.hero-cue');
+  const px=hero.querySelector('.hero-px'),tx=hero.querySelector('.hero-txt'),cue=hero.querySelector('.hero-cue');
   let vis=true,req=0;
   const paint=()=>{
     req=0;
     const y=Math.max(0,scrollY),h=hero.offsetHeight||1,p=Math.min(1,y/h);
     px.style.transform=`translate3d(0,${(y*.4).toFixed(1)}px,0)`;
-    bl.style.opacity=Math.min(1,p*1.6).toFixed(3);
+    hero.style.setProperty('--hb',Math.min(1,p*1.6).toFixed(3)); // blur copies of every slide
     tx.style.transform=`translate3d(0,${(-y*.15).toFixed(1)}px,0)`;
     tx.style.opacity=Math.max(0,1-p*1.8).toFixed(3);
     if(cue)cue.style.opacity=Math.max(0,1-p*3).toFixed(3); // the "Scroll" cue goes first
@@ -175,6 +175,36 @@ if(hero&&!rm){
   const ask=()=>{if(vis&&!req)req=requestAnimationFrame(paint)};
   new IntersectionObserver(e=>{vis=e[0].isIntersecting;ask()}).observe(hero);
   addEventListener('scroll',ask,{passive:true});addEventListener('resize',ask);ask();
+}
+
+// hero opening: split the title into letters that rise one by one after the shutter opens
+const ttl=$('.hero-title');
+if(ttl&&!rm){
+  ttl.innerHTML=[...ttl.textContent].map((c,i)=>`<span class="ch" aria-hidden="true" style="animation-delay:${(.55+i*.08).toFixed(2)}s">${c}</span>`).join('');
+}
+
+// hero slideshow: photos listed in #hero[data-slides] cross-fade every 7s (one photo = no slideshow)
+if(hero){
+  const box=hero.querySelector('.hero-slides'),list=(hero.dataset.slides||'').split(',').map(s=>s.trim()).filter(Boolean);
+  for(const src of list.slice(1)){
+    const d=document.createElement('div');d.className='hs';
+    const b=src.replace(/\.(webp|jpe?g|png)$/i,'-blur.webp');
+    d.innerHTML=`<img src="${src}" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover opacity-80" alt=""><img src="${b}" loading="lazy" decoding="async" class="hero-blur absolute inset-0 w-full h-full object-cover" alt="" aria-hidden="true">`;
+    const bi=d.lastElementChild;bi.onerror=()=>{bi.onerror=null;bi.classList.add('raw');bi.src=src}; // no blur file: let CSS blur the photo
+    box.append(d);
+  }
+  const sl=[...box.querySelectorAll('.hs')];
+  if(sl.length>1&&!rm){
+    let i=0,seen=true;new IntersectionObserver(e=>{seen=e[0].isIntersecting}).observe(hero);
+    setInterval(()=>{if(!seen||document.hidden)return;sl[i].classList.remove('on');i=(i+1)%sl.length;sl[i].classList.add('on')},7000);
+  }
+}
+
+// gallery entrance strip: fill with the strip photos twice so the loop is seamless
+const gt=$('.gal-track');
+if(gt){
+  const imgs=Array.from({length:10},(_,i)=>`<img src="images/strip/strip (${i+1}).webp" loading="lazy" decoding="async" alt="">`).join('');
+  gt.innerHTML=imgs+imgs;
 }
 
 // AF-frame cursor (mouse only)

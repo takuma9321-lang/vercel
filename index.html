@@ -7,7 +7,7 @@
     <meta name="description" content="NSが撮影したポートレート・コスプレ写真のギャラリーサイトです。">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preload" as="image" href="images/hero.jpg" fetchpriority="high">
+    <link rel="preload" as="image" href="images/hero.webp" fetchpriority="high">
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100;200;300;400&family=Noto+Sans+JP:wght@100;300&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="fx.css">
@@ -34,19 +34,23 @@
         </div>
     </nav>
 
-    <section id="hero" class="relative w-full h-[75vh] overflow-hidden bg-black">
-        <!-- parallax layer: the photo plus a pre-blurred copy whose opacity follows the scroll (see fx.js "hero parallax") -->
+    <!-- data-slides: hero photos, comma separated. More than one = slow cross-fade slideshow (fx.js "hero slideshow").
+         For each photo, an optional pre-blurred "<name>-blur.webp" next to it is used for the scroll blur (otherwise CSS blurs it). -->
+    <section id="hero" class="relative w-full h-[75vh] overflow-hidden bg-black" data-slides="images/hero.webp">
+        <!-- parallax layer: each slide = the photo plus a pre-blurred copy whose opacity follows the scroll (see fx.js "hero parallax") -->
         <div class="hero-px absolute inset-0">
-            <div class="kb absolute inset-0">
-                <img src="images/hero.jpg" fetchpriority="high" decoding="async" class="absolute inset-0 w-full h-full object-cover opacity-80" alt="Hero">
-                <img src="images/hero.jpg" decoding="async" class="hero-blur absolute inset-0 w-full h-full object-cover" alt="" aria-hidden="true">
+            <div class="kb hero-slides absolute inset-0">
+                <div class="hs on">
+                    <img src="images/hero.webp" fetchpriority="high" decoding="async" class="absolute inset-0 w-full h-full object-cover opacity-80" alt="Hero">
+                    <img src="images/hero-blur.webp" decoding="async" class="hero-blur absolute inset-0 w-full h-full object-cover" alt="" aria-hidden="true">
+                </div>
             </div>
         </div>
         <div class="hero-fade" aria-hidden="true"></div>
 
         <div class="hero-txt absolute inset-0 flex flex-col justify-center items-center text-center pointer-events-none">
-            <h2 class="hero-title text-3xl sm:text-5xl md:text-8xl font-thin tracking-[0.3em] sm:tracking-[0.4em] mb-6 reveal fp">FRAGMENTS</h2>
-            <p class="text-[9px] font-light tracking-[1.2em] text-gray-300 uppercase reveal">Visual Portfolio</p>
+            <h2 class="hero-title text-3xl sm:text-5xl md:text-8xl font-thin tracking-[0.3em] sm:tracking-[0.4em] mb-6 fp" aria-label="FRAGMENTS">FRAGMENTS</h2>
+            <p class="hero-sub text-[9px] font-light tracking-[1.2em] text-gray-300 uppercase">Visual Portfolio</p>
         </div>
 
         <div class="hero-cue absolute bottom-0 left-1/2 -translate-x-1/2 flex flex-col items-center pointer-events-none">
@@ -61,10 +65,12 @@
     <main class="max-w-[1900px] mx-auto px-4 py-32">
         <div id="grid" data-dir="index_pics" data-count="10" data-tag="INDEX" class="columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4"></div>
 
-        <div class="text-center mt-32 reveal">
-            <a href="gallery.html" class="group relative inline-block px-16 py-6 overflow-hidden border border-white/10">
+        <!-- gallery entrance: a slow, endless strip of gallery photos behind the button (images/strip, small thumbnails) -->
+        <div class="gal-gate mt-32 reveal">
+            <div class="gal-strip" aria-hidden="true"><div class="gal-track"></div></div>
+            <a href="gallery.html" class="group relative inline-block px-16 py-6 overflow-hidden border border-white/15 bg-black/60">
                 <span class="relative z-10 text-[9px] tracking-[0.6em] text-gray-300 group-hover:text-white transition-colors duration-700 uppercase font-normal">Enter the Gallery</span>
-                <div class="absolute inset-0 bg-white/[0.04] -translate-x-full group-hover:translate-x-0 transition-transform duration-1000 ease-in-out"></div>
+                <div class="absolute inset-0 bg-white/[0.06] -translate-x-full group-hover:translate-x-0 transition-transform duration-1000 ease-in-out"></div>
             </a>
         </div>
     </main>
