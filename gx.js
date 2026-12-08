@@ -78,6 +78,7 @@ const AU=(()=>{
     dots:t=>[0,.22,.44].forEach(k=>tone('sine',620,t+k,.08,.04,sfx)),
     click:t=>noise(t,.03,.2,sfx,'bandpass',2600,2),
     chime:t=>{tone('sine',1568,t,1,.05,sfx);tone('sine',1175,t+.13,1.1,.045,sfx)},
+    sneeze:t=>{noise(t,.2,.13,sfx,'bandpass',2400,1.2);tone('triangle',700,t,.2,.06,sfx,{to:320})},
     open:t=>{noise(t,1.4,.05,sfx,'lowpass',300,1,{a:.5,to:1100});tone('sine',784,t+.5,1.4,.04,sfx);tone('sine',1175,t+.62,1.6,.035,sfx)}
   };
   return{
@@ -103,8 +104,9 @@ document.addEventListener('visibilitychange',()=>AU.vis(document.hidden));
 const cor=document.createElement('div');cor.className='cor3d';cor.setAttribute('data-lenis-prevent','');
 cor.innerHTML=
   '<div class="track"><div class="wall"></div><div class="floor"></div><div class="cf cend msign"><p>FRAGMENTS</p><span>PHOTO EXHIBITION</span></div></div>'+
-  '<div class="walker"><canvas width="22" height="32"></canvas><i></i><b class="bub"></b></div>'+
-  '<p class="cor-hint">Auto walk · Scroll or drag to take over · Tap a photo</p>'+
+  '<div class="motes" aria-hidden="true">'+'<i></i>'.repeat(14)+'</div>'+
+  '<div class="walker" title="♡"><canvas width="22" height="32"></canvas><i></i><b class="bub"></b></div>'+
+  '<p class="cor-hint">Auto walk · Scroll or drag to take over · Tap a photo or the visitor</p>'+
   '<div class="mhud"><p class="mlab"><b>●</b> Exhibition mode</p><div class="mbtns"><button data-m="auto" class="on">Auto</button><button data-m="snd">Sound</button><button data-m="exit">Exit ✕</button></div></div>'+
   '<div class="gate"><i class="door l"></i><i class="door r"></i><div class="gin"><p class="t1">FRAGMENTS</p><p class="t2">PHOTO EXHIBITION</p><p class="t3">美術館モード — 写真の回廊を歩きます</p><div class="gb"><button data-g="1">♪ Enter with sound</button><button data-g="0">Enter without sound</button></div></div></div>';
 document.body.append(cor);
@@ -112,25 +114,30 @@ const track=cor.querySelector('.track'),hint=cor.querySelector('.cor-hint'),bub=
 const gate=cor.querySelector('.gate'),hud=cor.querySelector('.mhud'),bAuto=hud.querySelector('[data-m=auto]'),bSnd=hud.querySelector('[data-m=snd]');
 const cv=cor.querySelector('canvas'),cx=cv.getContext('2d');
 
-// sprite: original big-headed (~2 heads tall) dreamy chibi in flat RPG-style pixels, side view, 22x32 canvas.
-// head rows (eye variants f/u/b made in code), body rows, legs (stand / A,B = stride / t tiptoe / sit), arm overlays (pixels relative to body top)
-const SP={head:["......KKKKK.........", "....KKHHHHHKK.......", "...KHHhhHHHHHK......", "..KHHhhHHHHHHHK.....", "..KHHHHHHHHHHHHK....", ".KHHHHHHHHHHHHHK....", ".KHHHHHHHHHHHHHHK...", ".KHHHHHHHHFFFFFFK...", ".KHHHHHHHFFFFFFFK...", ".KHHHHHHHFFFFEFFK...", ".KHHHHHHHFFFFEFFK...", ".KHHHHHHHfFFFFFFK...", "..KHHHHHHfFFFFFK....", "..KHHHHHHKfFFFK.....", "...KKKKKK.KKKK......"],body:[".......KJJJJK.......", "......KJJJJJJK......", ".....KJJJJJJJJK.....", ".....KJJJJJJJJK.....", ".....KjJJJJJJjK.....", "......KKKKKKKK......"],legs:{"stand": ["......KPPKPPK.......", "......KPPKPPK.......", "......KWWKWWK.......", "......KSSKSSSK......", ".......KK.KKK......."], "A": ["......KpPKPPK.......", ".....KpWK.KWPK......", "....KSSK...KSSSK....", ".....KK.....KKK....."], "B": ["......KPPKpPK.......", ".....KPWK.KWpK......", "....KSSK...KSSSK....", ".....KK.....KKK....."], "t": ["......KPPKPPK.......", "......KPPKPPK.......", "......KWWKWWK.......", "......KWWKWWK.......", ".......KSKKSK.......", "........K..K........"], "sit": ["......KPPPPPPWWSSK..", ".......KKKKKKKKKK..."]},arm:{"down": [[10, 1, "a"], [10, 2, "a"], [10, 3, "a"], [10, 4, "F"]], "back": [[9, 1, "a"], [8, 2, "a"], [7, 3, "a"], [6, 4, "F"]], "fwd": [[11, 1, "a"], [12, 2, "a"], [13, 3, "a"], [14, 4, "F"]], "point": [[11, 1, "a"], [12, 0, "a"], [13, -1, "a"], [14, -2, "a"], [15, -3, "F"]], "hold": [[11, 1, "a"], [12, 0, "a"], [12, -1, "a"], [12, -2, "F"], [7, 1, "a"], [6, 0, "a"], [6, -1, "a"], [6, -2, "F"]], "clap1": [[11, 1, "a"], [12, 2, "a"], [13, 2, "F"], [14, 2, "F"]], "clap2": [[11, 1, "a"], [12, 1, "a"], [13, 0, "F"], [15, 3, "F"]]}};
-const PAL={"K": "#120d10", "H": "#423342", "h": "#5e4a5c", "F": "#f4e2d6", "f": "#dcc4b6", "E": "#1e161c", "J": "#708068", "j": "#566450", "a": "#606e58", "P": "#463a44", "p": "#342a32", "W": "#e2ded2", "S": "#422c28"};
+// sprite: original big-headed (~2 heads tall) chibi in soft flat pixels (same-hue outlines, big eye with a highlight, blush,
+// mitten hands), 22x32 canvas. Side view (facing the walking direction) and a front view for waving / looking at the viewer.
+// head rows (eye variants f / u = looking up / b = eyes closed made in code), body rows, legs (stand / A,B stride / t tiptoe / sit),
+// arm overlays = pixels relative to the body top. Spec: {h, arm, legs, lift, hx, hy, front}
+const SP={side:{head:["......KKKKKK........", "....KKHHHHHHKK......", "...KHHhhHHHHHHK.....", "..KHHhhHHHHHHHHK....", "..KHHHHHHHHHHHHHK...", ".KHHHHHHHHHHHHHHK...", ".KHHHHHHHHHHFFFHHK..", ".KHHHHHHHFFFFFFFFK..", ".KHHHHHHFFFFFWEFFK..", ".KHHHHHHFFFFFEEFFK..", ".KHHHHHHFFFFBBFFFK..", "..KHHHHHFFFFFFFFK...", "...KHHHKKFFFFFFK....", "....KKK..KKKKKK....."],body:[".......kJJJJk.......", "......kJJJJJJk......", ".....kJJJJJJJJk.....", ".....kjJJJJJJjk.....", "......kkkkkkkk......"],legs:{"stand": [".......KPPKPPK......", ".......sSSKSSs......", "........ss.ss......."], "A": [".......KPPPPK.......", "......sSK..KSs......", ".....ss.....ss......"], "B": [".......KPPPPK.......", "......KPs..sPK......", ".....ss.....ss......"], "t": [".......KPPKPPK......", ".......KPPKPPK......", "........sS.Ss.......", "........s..s........"], "sit": [".......KPPPPPSSs....", "........KKKKsss....."]},arm:{"down": [[10, 1, "a"], [10, 2, "a"], [10, 3, "F"], [11, 3, "F"]], "back": [[9, 1, "a"], [8, 2, "a"], [7, 3, "F"], [6, 3, "F"]], "fwd": [[11, 1, "a"], [12, 2, "a"], [13, 2, "F"], [14, 2, "F"]], "point": [[11, 1, "a"], [12, 0, "a"], [13, -1, "a"], [14, -2, "F"], [15, -2, "F"]], "hold": [[11, 1, "a"], [12, 0, "a"], [12, -1, "F"], [13, -1, "F"], [7, 1, "a"], [6, 0, "a"], [5, -1, "F"], [6, -1, "F"]], "clap1": [[11, 1, "a"], [12, 1, "a"], [13, 1, "F"], [14, 1, "F"]], "clap2": [[11, 1, "a"], [12, 0, "F"], [13, 0, "F"], [14, 2, "F"]]},eyes:[[13,14]]},
+ front:{head:["......KKKKKKKK......", "....KKHHHHHHHHKK....", "...KHHhhHHHHHHHHK...", "..KHHhhHHHHHHHHHHK..", "..KHHHHHHHHHHHHHHK..", ".KHHHHHHHHHHHHHHHHK.", ".KHHHFFFFFFFFFFHHHK.", ".KHHFFFFFFFFFFFFHHK.", ".KHHFFWEFFFFWEFFHHK.", ".KHHFFEEFFFFEEFFHHK.", ".KHHFBBFFFFFFBBFHHK.", "..KHHFFFFFFFFFFHHK..", "..KHHKFFFFFFFFKHHK..", "...KK.KKKKKKKK.KK..."],body:["........kJJJJk......", ".......kJJJJJJk.....", "......kJJJJJJJJk....", "......kjJJJJJJjk....", ".......kkkkkkkk....."],legs:{"stand": ["........KPPKPPK.....", "........sSSKSSs.....", ".........ss.ss......"]},arm:{"down": [[6, 2, "a"], [6, 3, "F"], [15, 2, "a"], [15, 3, "F"]], "wave1": [[6, 2, "a"], [6, 3, "F"], [15, 1, "a"], [16, 0, "a"], [16, -1, "F"], [17, -1, "F"]], "wave2": [[6, 2, "a"], [6, 3, "F"], [15, 1, "a"], [16, 1, "a"], [17, 0, "F"], [18, 0, "F"]]},eyes:[[6,7],[12,13]]}};
+const PAL={"K": "#342434", "k": "#46543e", "H": "#4c3a50", "h": "#705a76", "F": "#faeae0", "B": "#f0acb0", "E": "#281c2c", "W": "#ffffff", "J": "#809674", "j": "#687c5e", "a": "#708666", "P": "#4e4052", "S": "#6e4c3e", "s": "#4e362c"};
 const WALK=[{legs:'A',arm:'back'},{},{legs:'B',arm:'fwd'},{}]; // stride, stand, other stride, stand
 let last='';
 const draw=(s,dir)=>{
   const k=JSON.stringify(s)+dir;if(k===last)return;last=k;
-  const{h='f',arm='down',legs='stand',lift=0,hx=0,hy=0}=s;
-  cx.clearRect(0,0,22,32);cx.save();if(dir<0){cx.translate(22,0);cx.scale(-1,1)}
-  const put=(x,y,c)=>{if(c&&c!=='.'){cx.fillStyle=PAL[c];cx.fillRect(x+1,y+4+lift,1,1)}};
-  const L=SP.legs[legs],ly=26-L.length,bob=5-L.length; // shorter legs (stride/sit) lower the body, longer (tiptoe) raise it
+  const V=s.front?SP.front:SP.side,{h='f',lift=0,hx=0,hy=0}=s,arm=V.arm[s.arm]?s.arm:'down',legs=V.legs[s.legs]?s.legs:'stand';
+  cx.clearRect(0,0,22,32);cx.save();if(dir<0&&!s.front){cx.translate(22,0);cx.scale(-1,1)}
+  const put=(x,y,c)=>{if(c&&c!=='.'){cx.fillStyle=PAL[c];cx.fillRect(x+1,y+8+lift,1,1)}};
+  const L=V.legs[legs],ly=22-L.length,bob=3-L.length; // shorter legs (sit) lower the body, longer (tiptoe) raise it
   L.forEach((r,y)=>{for(let x=0;x<20;x++)put(x,ly+y,r[x])});
-  SP.body.forEach((r,y)=>{for(let x=0;x<20;x++)put(x,15+y+bob,r[x])});
-  SP.head.forEach((r,y)=>{for(let x=0;x<20;x++){let c=r[x];
-    if(h==='u'){if(y===10&&x===13)c='F';if(y===8&&x===13)c='E'}
-    if(h==='b'){if(y===9&&x===13)c='F';if(y===10&&(x===12||x===13))c='K'}
-    put(x+hx,y+bob+hy,c)}});
-  SP.arm[arm].forEach(([x,y,c])=>put(x,15+y+bob,c));
+  V.body.forEach((r,y)=>{for(let x=0;x<20;x++)put(x,14+y+bob,r[x])});
+  const hd=V.head.map(r=>[...r]);
+  for(const[a,b]of V.eyes){
+    if(h==='u'){hd[9][a]=hd[9][b]='F';hd[8][a]='E';hd[8][b]='E';hd[7][a]='W';hd[7][b]='E'}
+    if(h==='b'){hd[8][a]=hd[8][b]='F';hd[9][a]=hd[9][b]='E'}
+  }
+  hd.forEach((r,y)=>{for(let x=0;x<20;x++)put(x+hx,y+bob+hy,r[x])});
+  V.arm[arm].forEach(([x,y,c])=>put(x,14+y+bob,c));
   cx.restore();
 };
 
@@ -141,14 +148,16 @@ let auto=true,gateUp=false,holdUntil=0,dwell0=0,reacted=false,autoTo=null,autoDi
 let sndOn=false;try{sndOn=localStorage.getItem('nsGallerySound')==='1'}catch(e){}
 const clamp=v=>Math.max(minP,Math.min(maxP,v));
 const live=()=>frames.filter(f=>!f.classList.contains('bad'));
+let benches=[],nextEvt=0,toBench=null,byeDone=false;
 const measure=()=>{
   for(const f of frames)f.c=f.offsetLeft+f.offsetWidth/2;
+  benches=[...track.querySelectorAll('.bench')];for(const b of benches)b.c=b.offsetLeft+b.offsetWidth/2;
   const l=live();if(!l.length)return;
   minP=l[0].c-innerWidth/2;maxP=l[l.length-1].c-innerWidth/2;
   tgt=clamp(tgt);pos=clamp(pos);if(autoTo!==null)autoTo=clamp(autoTo);
 };
 const stopAct=()=>{anims.forEach(a=>a.cancel());anims=[];act=null;pending=null;bub.classList.remove('on')};
-const hold=()=>{holdUntil=performance.now()+7000;autoTo=null;dwell0=0;reacted=false}; // hand control to the user for a while
+const hold=()=>{holdUntil=performance.now()+7000;autoTo=null;toBench=null;dwell0=0;reacted=false}; // hand control to the user for a while
 const go=d=>{stopAct();hold();tgt=clamp(tgt+d);hint.classList.add('gone')};
 const step=s=>{
   stopAct();hold();
@@ -200,15 +209,25 @@ const ACT={
   tilt:{d:1600,b:'?',se:[[.15,'q']],f:t=>({h:'u',hx:t>.15?1:0})},
   sit:{d:2400,b:'…',se:[[.1,'thud'],[.3,'dots']],f:t=>t<.1||t>.92?{h:'f'}:{h:'u',legs:'sit'}},
   fix:{d:2000,b:'!',fx:'fix',se:[[.1,'click'],[.6,'click'],[.72,'chime']],f:t=>t>.3&&t<.7?{h:'u',arm:'point'}:{h:'u'}},
-  bow:{d:1500,se:[[.3,'chime']],f:t=>{const k=(t*2)%1>.25&&(t*2)%1<.75;return{h:'b',hy:k?2:0,hx:k?1:0}}}
+  bow:{d:1500,se:[[.3,'chime']],f:t=>{const k=(t*2)%1>.25&&(t*2)%1<.75;return{h:'b',hy:k?2:0,hx:k?1:0}}},
+  // not used for photo clicks: tapping the visitor, little moments on the walk, benches, greetings
+  pet:{d:1300,b:()=>['♡','♪','えへへ','!'][Math.random()*4|0],se:[[0,'jump'],[.3,'sparkle']],f:t=>({front:true,h:'b',lift:-Math.round(Math.sin(Math.min(1,t*1.6)*Math.PI)*4),arm:t<.6?'wave1':'down'})},
+  wave:{d:1900,b:'♪',se:[[.1,'tick'],[.4,'tick']],f:t=>({front:true,h:t>.8?'b':'f',arm:(t*6|0)%2?'wave1':'wave2'})},
+  stumble:{d:1100,b:'!',se:[[.05,'thud']],f:t=>t<.45?{h:'b',hx:1,hy:1,legs:'A',arm:'fwd'}:{h:'f',hy:t<.6?1:0}},
+  sneeze:{d:1400,b:'くしゅん',se:[[.4,'sneeze']],f:t=>t<.38?{front:true,h:'u'}:{front:true,h:'b',hy:t<.6?1:0}},
+  muse:{d:2200,b:()=>['きれい…','いい光','ふむ','すてき','♪','ほぉ…','好き'][Math.random()*7|0],f:t=>({h:'u',hy:(t*2|0)%2&&t>.5?0:0})},
+  rest:{d:6200,b:'z z…',se:[[.05,'thud'],[.45,'dots']],f:t=>t<.08||t>.94?{h:'f'}:{h:t>.25?'b':'f',legs:'sit',lift:-7,hy:t>.3?((t*5|0)%2):0}},
+  hello:{d:2400,b:'ようこそ',se:[[.1,'chime']],f:t=>({front:true,h:t<.15?'f':'b',arm:(t*6|0)%2?'wave1':'wave2'})},
+  bye:{d:2800,b:'またね',se:[[.1,'chime']],f:t=>({front:true,h:t>.6?'b':'f',arm:(t*6|0)%2?'wave1':'wave2'})}
 };
+const PHOTO_ACTS=['point','nod','jump','present','clap','spin','tiptoe','tilt','sit','fix','bow'];
 const actDeck=[];
-const startAct=(f,now,open)=>{
-  if(!actDeck.length){actDeck.push(...Object.keys(ACT));for(let i=actDeck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[actDeck[i],actDeck[j]]=[actDeck[j],actDeck[i]]}}
-  const n=actDeck.pop(),a=ACT[n];
-  act={n,a,f,t0:now,open,fired:0};dir=1;
-  if(a.b){bub.textContent=a.b;bub.classList.add('on')}
-  if(a.fx)anims.push(FX[a.fx](f.querySelector('.pic')));
+const startAct=(f,now,open,name)=>{
+  if(!name&&!actDeck.length){actDeck.push(...PHOTO_ACTS);for(let i=actDeck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[actDeck[i],actDeck[j]]=[actDeck[j],actDeck[i]]}}
+  const n=name||actDeck.pop(),a=ACT[n];
+  act={n,a,f,t0:now,open,fired:0};if(f)dir=1;
+  if(a.b){bub.textContent=typeof a.b==='function'?a.b():a.b;bub.classList.add('on')}
+  if(a.fx&&f)anims.push(FX[a.fx](f.querySelector('.pic')));
 };
 
 // auto walk: stand in front of each photo for a while (sometimes reacting), then stroll to the next; turn around at the ends
@@ -223,18 +242,29 @@ const autoStep=(t,dt)=>{
       autoTo=clamp(nx.c-innerWidth/2);return false;
     }
     if(!dwell0)dwell0=t;
-    const isEnd=here.classList.contains('cend');
-    if(!reacted&&!isEnd&&t-dwell0>1600){reacted=true;if(Math.random()<.45){startAct(here,t,false);return false}}
+    const isEnd=here.classList.contains('cend'),last=here===l[l.length-1];
+    if(!reacted&&t-dwell0>1600){
+      reacted=true;
+      if(last&&!byeDone){byeDone=true;startAct(null,t,false,'bye');return false} // turn round and wave goodbye at the exit
+      if(!isEnd){const r=Math.random();if(r<.35){startAct(here,t,false);return false}if(r<.65){startAct(null,t,false,'muse');return false}}
+    }
     if(t-dwell0>(isEnd?3200:4800)){
       const i=l.indexOf(here);let n=i+autoDir;
       if(n<0||n>=l.length){autoDir*=-1;n=i+autoDir}
-      if(l[n])autoTo=clamp(l[n].c-innerWidth/2);
+      if(l[n]){
+        // a bench on the way? sometimes sit down for a rest first
+        const lo=Math.min(here.c,l[n].c),hi=Math.max(here.c,l[n].c),b=benches.find(b=>b.c>lo&&b.c<hi);
+        if(b&&Math.random()<.55){toBench=b;autoTo=clamp(b.c-innerWidth/2)}else autoTo=clamp(l[n].c-innerWidth/2);
+      }
       dwell0=0;reacted=false;
     }
     return false;
   }
+  // a little moment now and then while walking: stumble, wave at you, sneeze
+  if(!nextEvt)nextEvt=t+12000+Math.random()*14000;
+  if(t>nextEvt){nextEvt=t+16000+Math.random()*18000;startAct(null,t,false,['stumble','wave','sneeze'][Math.random()*3|0]);return false}
   const d=autoTo-tgt;tgt+=Math.sign(d)*Math.min(.075*dt,Math.abs(d)); // ~75px per second, steady pace
-  if(Math.abs(autoTo-tgt)<.5)autoTo=null;
+  if(Math.abs(autoTo-tgt)<.5){autoTo=null;if(toBench){toBench=null;startAct(null,t,false,'rest')}}
   hint.classList.add('gone');
   return true;
 };
@@ -255,6 +285,7 @@ const upd=t=>{
   }
   nearF=nd<.18?near:null;
   for(const f of frames)if(f.vis===1)f.classList.toggle('lit',f===nearF);
+  cor.classList.toggle('motes-on',!!nearF&&!nearF.classList.contains('cend')); // dust drifting in the spotlight
   const moving=Math.abs(d0)>.35;
   if(moving){dir=d0>0?1:-1;walked+=Math.abs(d0);still=t}
   else if(pending){startAct(pending,t,true);pending=null}
@@ -262,7 +293,7 @@ const upd=t=>{
   if(act){ // reaction in progress; a clicked photo opens when it ends
     const p=(t-act.t0)/act.a.d,se=act.a.se||[];
     while(act.fired<se.length&&p>=se[act.fired][0])AU.se(se[act.fired++][1]);
-    if(p>=1){const i=+act.f.dataset.i,open=act.open;bub.classList.remove('on');anims=[];act=null;if(open)items[i].click();else dwell0=t-2600}
+    if(p>=1){const f=act.f,open=act.open;bub.classList.remove('on');anims=[];act=null;if(open&&f)items[+f.dataset.i].click();else if(dwell0)dwell0=t-2600}
     else{const s=act.a.f(p);draw(s,s.flip?-1:1);return}
   }
   if(moving){
@@ -272,7 +303,7 @@ const upd=t=>{
   }else{
     // idle: blink now and then; in front of a photo, look up at it for a while
     const idle=t-still,blink=t%3700<150,look=nearF&&!nearF.classList.contains('cend')&&idle%9000>1600&&idle%9000<5200;
-    draw({h:blink?'b':look?'u':'f'},dir);
+    draw({h:blink?'b':look?'u':'f',hy:t%1800<900?0:1},dir); // slow breathing: the head dips 1px
   }
 };
 
@@ -299,7 +330,8 @@ const enter=withSound=>{
   if(!gateUp||gate.classList.contains('open'))return;
   setSnd(withSound);if(withSound)AU.start();AU.se('open');
   gate.classList.add('open');
-  setTimeout(()=>{gate.classList.add('gone');gateUp=false;holdUntil=performance.now()+1200},1250);
+  setTimeout(()=>{gate.classList.add('gone');gateUp=false;holdUntil=performance.now()+3600;byeDone=false;nextEvt=0;
+    if(!rm)setTimeout(()=>{if(corOn&&!act)startAct(null,performance.now(),false,'hello')},500)},1250);
 };
 gate.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)enter(b.dataset.g==='1')});
 hud.addEventListener('click',e=>{
@@ -327,6 +359,11 @@ addEventListener('pointermove',e=>{
   const d=e.clientX-dx,now=performance.now();dx=e.clientX;mv+=Math.abs(d);if(mv>=8)go(-d*1.3);
   vel=vel*.6+(d/Math.max(1,now-vt))*.4;vt=now;
 },{passive:true});
+// tap the visitor: a happy little reaction
+cor.querySelector('.walker').addEventListener('click',e=>{
+  e.stopPropagation();if(gateUp||rm)return;
+  stopAct();holdUntil=performance.now()+4000;startAct(null,performance.now(),false,'pet');
+});
 // click a photo: walk over to it, react, then open it. Clicking again during the reaction opens it right away
 cor.addEventListener('click',e=>{
   if(ui(e))return;
