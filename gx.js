@@ -150,7 +150,12 @@ cor.innerHTML=
   '<button class="nav-arr l" aria-label="Previous photo">‹</button><button class="nav-arr r" aria-label="Next photo">›</button>'+
   '<div class="mprog" aria-hidden="true"><i><b></b></i><span>01 / 01</span></div><p class="mseen" aria-live="polite"></p>'+
   '<div class="mhud"><p class="mlab"><b>●</b> Exhibition mode</p><div class="mbtns"><button data-m="auto" class="on">Auto</button><button data-m="snd">Sound</button><button data-m="trk">♪</button><button data-m="night">☾</button><button data-m="exit">Exit ✕</button></div></div>'+
-  '<div class="gate"><i class="door l"></i><i class="door r"></i><div class="gin"><p class="t1">FRAGMENTS</p><p class="t2">PHOTO EXHIBITION</p><p class="t3">美術館モード — 写真の回廊を歩きます</p><p class="t4"></p><div class="gb"><button data-g="1">♪ Enter with sound</button><button data-g="0">Enter without sound</button></div></div></div>';
+  '<div class="gate"><div class="gscene">'+
+    '<div class="gwall"><i class="sconce l"></i><i class="sconce r"></i></div>'+
+    '<div class="gtitle"><p class="t1">FRAGMENTS</p><p class="t2">PHOTO EXHIBITION</p></div>'+
+    '<div class="gframe"><div class="gtrans"></div><div class="gdoors"><i class="glight"></i><i class="door l"><b></b></i><i class="door r"><b></b></i></div></div>'+
+    '<div class="gfloor"></div></div>'+
+    '<div class="gin"><p class="t3">美術館モード — 写真の回廊を歩きます</p><div class="gb"><button data-g="1">♪ Enter with sound</button><button data-g="0">Enter without sound</button></div></div></div>';
 document.body.append(cor);
 const track=cor.querySelector('.track'),hint=cor.querySelector('.cor-hint'),bub=cor.querySelector('.bub'),frames=[];
 const arrL=cor.querySelector('.nav-arr.l'),arrR=cor.querySelector('.nav-arr.r'),progDot=cor.querySelector('.mprog b'),progTxt=cor.querySelector('.mprog span');let progLast='';
@@ -381,6 +386,9 @@ const ACT={
   talk:{d:3600,bsf:()=>talkLines(),se:[[0,'tick']],f:t=>({front:true,h:t>.08&&t<.16||t>.62&&t<.68?'b':'f',arm:t<.22?((t*14|0)%2?'wave1':'wave2'):'down',hy:t>.4&&(t*5|0)%2?1:0})},
   complete:{d:3200,bsf:()=>[[0,LN().complete[0]],[.5,LN().complete[1]]],se:[[0,'jump'],[.15,'sparkle'],[.55,'sparkle']],f:t=>({front:true,h:'b',lift:-Math.round(Math.abs(Math.sin(t*3*Math.PI))*4),arm:(t*8|0)%2?'wave1':'wave2'})},
   // at the exit: turns round, raises a camera at you, flash, "how about your photo on these walls?" -> the request page
+  inviteCat:{d:5200,bsf:()=>[[.12,LN().invite[0]],[.78,LN().invite[1]]],se:[[.1,'tick'],[.8,'chime']],
+    f:t=>t<.7?{front:true,h:t>.3&&t<.36?'b':'f',hy:t>.4&&(t*6|0)%2?1:0}:{front:true,h:'b',arm:(t*10|0)%2?'wave1':'wave2'},
+    end:()=>{if(endF)endF.classList.add('invited')}},
   invite:{d:6200,bsf:()=>[[.34,LN().invite[0]],[.84,LN().invite[1]]],se:[[.1,'tick'],[.27,'shutter']],
     f:t=>t<.1?{front:true,h:'f'}:t<.78?{front:true,h:t<.3?'f':'b',arm:'cam'}:{front:true,h:'b',arm:(t*10|0)%2?'wave1':'wave2'},
     end:()=>{if(endF)endF.classList.add('invited')}},
@@ -443,7 +451,8 @@ const CAT_ACTS=['nod','jump','spin','tiptoe','tilt','sit']; // no hands: no poin
 const actDeck=[];
 const startAct=(f,now,open,name)=>{
   if(!name&&!actDeck.length){actDeck.push(...(GUIDES[guide].cat?CAT_ACTS:PHOTO_ACTS));for(let i=actDeck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[actDeck[i],actDeck[j]]=[actDeck[j],actDeck[i]]}}
-  const n=name||actDeck.pop(),a=ACT[n];
+  let n=name||actDeck.pop();if(n==='invite'&&GUIDES[guide].cat)n='inviteCat'; // a cat just asks, no camera
+  const a=ACT[n];
   act={n,a,f,t0:now,open,fired:0,bi:-1,bs:a.bsf?a.bsf():a.bs};if(f)dir=1;
   if(a.b){bub.textContent=typeof a.b==='function'?a.b():a.b;bub.classList.add('on')}else bub.classList.remove('on')
   if(a.fx&&f)anims.push(FX[a.fx](f.querySelector('.pic')));
@@ -592,7 +601,6 @@ const setCor=on=>{
     gate.querySelectorAll('[data-g]').forEach(b=>b.classList.toggle('pref',b.dataset.g===(sndOn?'1':'0')));
     const ks=Object.keys(GUIDES);guide=ks[Math.random()*ks.length|0];draw=GUIDES[guide].make();actDeck.length=0;
     cor.querySelector('.walker').classList.toggle('cat',!!GUIDES[guide].cat);
-    gate.querySelector('.t4').textContent='本日の案内係 — '+GUIDES[guide].label+(REC.met(guide)?'':'（はじめまして）');
   }
 };
 const enter=withSound=>{
@@ -601,7 +609,7 @@ const enter=withSound=>{
   gate.classList.add('open');
   setTimeout(()=>{gate.classList.add('gone');gateUp=false;holdUntil=performance.now()+3600;byeDone=false;nextEvt=0;
     if(!rm)setTimeout(()=>{if(corOn&&!act)startAct(null,performance.now(),false,'hello')},500);
-    setTimeout(()=>hint.classList.add('gone'),9000)},1250); // the swipe hint stays ~9s unless the user moves first
+    setTimeout(()=>hint.classList.add('gone'),9000)},rm?300:1650); // the swipe hint stays ~9s unless the user moves first
 };
 gate.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)enter(b.dataset.g==='1')});
 hud.addEventListener('click',e=>{

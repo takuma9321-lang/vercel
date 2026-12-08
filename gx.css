@@ -96,23 +96,83 @@ body.in-cor #main-nav{opacity:0;pointer-events:none}
 .mbtns button{padding:9px 12px;border:1px solid rgba(255,255,255,.14);background:rgba(10,7,5,.6);color:rgba(255,255,255,.5);letter-spacing:.25em;text-transform:uppercase;font-size:9px;transition:color .3s,border-color .3s}
 .mbtns button:hover{color:#fff}
 .mbtns button.on{color:#fff;border-color:rgba(var(--gold),.7)}
-/* entrance: closed doors, choose sound, doors open */
-.gate{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;cursor:default}
+/* entrance: the museum's front doors (arched fanlight, carved wooden doors, brass pulls, wall lamps, light through the gap).
+   Choosing sound swings the doors inward; the light floods out and you walk through */
+.gate{position:absolute;inset:0;z-index:10;cursor:default;--fw:min(520px,78vw);--fh:min(64vh,680px);--fl:16vh;transition:opacity .55s 1.05s}
 .gate.gone{display:none}
-.gate .door{position:absolute;top:0;bottom:0;width:50.5%;background:linear-gradient(90deg,#120c08,#21170f 50%,#120c08);transition:transform 1.2s cubic-bezier(.7,0,.2,1)}
-.gate .door::before{content:"";position:absolute;inset:9% 14%;border:1px solid rgba(var(--gold),.28);box-shadow:inset 0 0 0 6px rgba(0,0,0,.2),inset 0 0 0 7px rgba(var(--gold),.12)}
-.gate .door.l{left:0;box-shadow:inset -2px 0 0 rgba(var(--gold),.5)}
-.gate .door.r{right:0;box-shadow:inset 2px 0 0 rgba(var(--gold),.5)}
-.gate.open .door.l{transform:translateX(-101%)}
-.gate.open .door.r{transform:translateX(101%)}
-.gin{position:relative;z-index:2;text-align:center;padding:0 20px;transition:opacity .45s}
+.gate.open{opacity:0}
+.gscene{position:absolute;inset:0;transform-origin:50% 58%;transition:transform 1.5s cubic-bezier(.6,0,.3,1)}
+.gate.open .gscene{transform:scale(1.55)}
+.gwall{position:absolute;inset:0;background:
+  linear-gradient(#2b2015,#3a2b1b 5px,#15100b 6px,#15100b 15px,rgba(var(--gold),.5) 16px,#1a130d 17px,#1a130d 22px,rgba(var(--gold),.22) 23px,transparent 24px) top/100% 24px no-repeat,
+  repeating-linear-gradient(90deg,transparent 0 calc(50vw - var(--fw) / 2 - 150px),rgba(0,0,0,.22) calc(50vw - var(--fw) / 2 - 150px) calc(50vw - var(--fw) / 2 - 110px),transparent calc(50vw - var(--fw) / 2 - 110px) 100vw),
+  linear-gradient(transparent calc(100% - var(--fl) - 15vh - 3px),#3a2b1b calc(100% - var(--fl) - 15vh - 3px),rgba(var(--gold),.55) calc(100% - var(--fl) - 15vh - 1px),#120d09 calc(100% - var(--fl) - 15vh),#100b07),
+  radial-gradient(ellipse 60% 70% at 50% 45%,#33251a,#17110c 72%)}
+/* wall lamps either side of the doors */
+.sconce{position:absolute;top:calc(100% - var(--fl) - var(--fh) * .62);width:16px;height:30px;margin-left:-8px;border-radius:3px 3px 8px 8px;
+  background:linear-gradient(90deg,#6b4f22,#f0d590 45%,#7a5a28);box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.sconce.l{left:calc(50% - var(--fw) / 2 - 70px)}.sconce.r{left:calc(50% + var(--fw) / 2 + 70px)}
+.sconce::before{content:"";position:absolute;left:50%;top:-16px;width:14px;height:18px;margin-left:-7px;border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 50% 60%,#fff6dc,#ffd98c 55%,rgba(255,200,120,.2));box-shadow:0 0 12px 4px rgba(255,210,140,.55)}
+.sconce::after{content:"";position:absolute;left:50%;top:50%;width:300px;height:360px;margin:-200px 0 0 -150px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,206,140,.2),transparent);pointer-events:none;animation:sconce 5s ease-in-out infinite}
+@keyframes sconce{0%,100%{opacity:1}47%{opacity:.86}52%{opacity:.95}}
+.gtitle{position:absolute;left:0;right:0;top:calc(100% - var(--fl) - var(--fh) - 26px);transform:translateY(-100%);text-align:center;padding:0 20px}
+.gtitle .t1{font-weight:100;font-size:clamp(26px,5.2vw,64px);letter-spacing:.4em;margin-right:-.4em;color:#fff}
+.gtitle .t2{font-size:9px;letter-spacing:.8em;margin-right:-.8em;color:rgba(var(--gold),.95);margin-top:12px}
+/* arched door frame: casing in wood and gold */
+.gframe{position:absolute;left:50%;bottom:var(--fl);width:var(--fw);height:var(--fh);transform:translateX(-50%);display:flex;flex-direction:column;
+  border-radius:999px 999px 0 0;background:#0d0906;
+  box-shadow:0 0 0 9px #2c1e13,0 0 0 11px rgba(var(--gold),.6),0 0 0 20px #1c140d,0 0 0 21px rgba(var(--gold),.28),0 40px 80px rgba(0,0,0,.85)}
+/* fanlight: lit glass behind a sunburst of glazing bars */
+.gtrans{flex:none;aspect-ratio:2/1;border-radius:999px 999px 0 0;position:relative;overflow:hidden;border-bottom:6px solid #2c1e13;
+  background:repeating-conic-gradient(from -90deg at 50% 100%,transparent 0 7deg,rgba(var(--gold),.55) 7deg 8deg,transparent 8deg 15deg),
+    radial-gradient(circle at 50% 100%,rgba(255,236,190,.75),rgba(230,180,110,.35) 45%,rgba(40,26,14,.95) 78%)}
+.gtrans::after{content:"";position:absolute;left:50%;bottom:-1px;width:26%;aspect-ratio:2/1;transform:translateX(-50%);border-radius:999px 999px 0 0;border:2px solid rgba(var(--gold),.6);border-bottom:0;background:rgba(255,232,180,.25)}
+.gdoors{flex:1;position:relative;perspective:1300px}
+/* the light inside: a thin line through the gap, then everything when the doors open */
+.glight{position:absolute;inset:0;background:linear-gradient(#fff3d6,#f6d496 45%,#c99a58);opacity:0;transition:opacity 1s .15s}
+.gdoors::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#ffe7b4;box-shadow:0 0 10px 3px rgba(255,214,150,.5),0 0 40px 8px rgba(255,200,130,.18);transition:opacity .4s}
+.gate.open .glight{opacity:1}
+.gate.open .gdoors::after{opacity:0}
+.gate .door{position:absolute;top:0;bottom:0;width:50%;transition:transform 1.35s cubic-bezier(.55,0,.25,1),filter 1.35s;
+  background:repeating-linear-gradient(90deg,rgba(255,240,210,.018) 0 2px,transparent 2px 7px),linear-gradient(90deg,#24170d,#3b2716 50%,#24170d);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 0 0 0 7px #2a1c11,inset 0 0 0 8px rgba(var(--gold),.25)}
+.gate .door.l{left:0;transform-origin:left center}
+.gate .door.r{right:0;transform-origin:right center}
+/* carved panels: a tall one above, a short one below */
+.gate .door::before,.gate .door::after{content:"";position:absolute;left:16%;right:16%;border:1px solid rgba(var(--gold),.32);
+  background:linear-gradient(135deg,rgba(255,220,160,.06),transparent 40%,rgba(0,0,0,.25)),linear-gradient(90deg,#2e1f12,#3f2a18 50%,#2e1f12);
+  box-shadow:inset 3px 3px 0 rgba(255,222,170,.07),inset -3px -3px 0 rgba(0,0,0,.4),inset 0 0 0 10px rgba(0,0,0,.08),inset 0 0 0 11px rgba(var(--gold),.16)}
+.gate .door::before{top:7%;height:52%}
+.gate .door::after{bottom:6%;height:26%}
+/* long brass pulls by the meeting edge */
+.gate .door b{position:absolute;top:38%;width:6px;height:24%;border-radius:3px;background:linear-gradient(90deg,#6b4f22,#fbe7b0 45%,#8a6a30);box-shadow:0 0 8px rgba(255,214,140,.35),1px 2px 3px rgba(0,0,0,.6)}
+.gate .door.l b{right:9%}.gate .door.r b{left:9%}
+.gate.open .door.l{transform:rotateY(84deg);filter:brightness(.55)}
+.gate.open .door.r{transform:rotateY(-84deg);filter:brightness(.55)}
+/* floor in front of the doors, with the light spilling out once they open */
+.gfloor{position:absolute;left:0;right:0;bottom:0;height:var(--fl);background:
+  radial-gradient(ellipse calc(var(--fw) * .75) 70% at 50% 0,rgba(255,214,150,.14),transparent 70%),
+  linear-gradient(rgba(255,226,170,.08),transparent 30%,rgba(0,0,0,.4)),
+  repeating-linear-gradient(90deg,#24170e 0 138px,#120b06 138px 140px,#1d130b 140px 278px,#120b06 278px 280px)}
+.gfloor::after{content:"";position:absolute;left:50%;top:0;width:calc(var(--fw) * 1.6);height:100%;transform:translateX(-50%);background:radial-gradient(ellipse 50% 100% at 50% 0,rgba(255,226,170,.55),transparent 75%);opacity:0;transition:opacity 1s .2s}
+.gate.open .gfloor::after{opacity:1}
+/* sound choice: a small plaque standing in front of the doors */
+.gin{position:absolute;left:50%;bottom:calc(var(--fl) + var(--fh) * .1);transform:translateX(-50%);z-index:2;width:max-content;max-width:92vw;text-align:center;padding:16px 18px 18px;
+  background:rgba(12,8,5,.78);border:1px solid rgba(var(--gold),.45);box-shadow:0 18px 40px rgba(0,0,0,.6),inset 0 0 0 4px rgba(0,0,0,.35),inset 0 0 0 5px rgba(var(--gold),.18);transition:opacity .45s}
 .gate.open .gin{opacity:0;pointer-events:none}
-.gin .t1{font-weight:100;font-size:clamp(30px,6vw,72px);letter-spacing:.4em;margin-right:-.4em;color:#fff}
-.gin .t2{font-size:9px;letter-spacing:.8em;color:rgba(var(--gold),.95);margin-top:14px}
-.gin .t3{font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.5);margin-top:30px}
-.gb{margin-top:38px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.gb button{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#fff;padding:14px 20px;border:1px solid rgba(var(--gold),.45);background:rgba(0,0,0,.35);transition:background-color .3s}
-.gb button:hover,.gb button.pref{background:rgba(var(--gold),.2)}
+.gin .t3{font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.62);margin:0}
+.gb{margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.gb button{font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:#fff;padding:13px 18px;border:1px solid rgba(var(--gold),.5);background:rgba(0,0,0,.35);transition:background-color .3s}
+.gb button:hover,.gb button.pref{background:rgba(var(--gold),.22)}
+.cor3d.night .glight{background:linear-gradient(#eef3ff,#cfdcf2 45%,#8fa3c4)}
+.cor3d.night .gtrans{background:repeating-conic-gradient(from -90deg at 50% 100%,transparent 0 7deg,rgba(var(--gold),.45) 7deg 8deg,transparent 8deg 15deg),radial-gradient(circle at 50% 100%,rgba(220,230,255,.55),rgba(120,140,190,.3) 45%,rgba(14,16,30,.95) 78%)}
+.cor3d.night .gwall{filter:brightness(.7)}
+@media (max-width:640px){
+  .gate{--fw:min(330px,80vw);--fh:min(58vh,560px);--fl:14vh}
+  .sconce{display:none}
+  .gin{padding:12px 12px 14px}.gb button{padding:12px 12px;letter-spacing:.2em}
+}
+@media (prefers-reduced-motion:reduce){.gscene,.gate .door{transition:none}.sconce::after{animation:none}}
 @media (max-width:640px){
   .cor3d{--floor:24vh}.cf{--h:min(34vh,70vw * 1.5)}
   .walker{width:77px}.walker canvas{width:77px;height:112px}
@@ -213,5 +273,4 @@ body.in-cor #main-nav{opacity:0;pointer-events:none}
 .cor3d.night .mend .exit{box-shadow:0 0 30px rgba(40,220,120,.55)}
 /* the guide can be a cat: smaller, so its speech bubble sits lower */
 .walker.cat .bub{bottom:calc(100% - 84px)}
-.gin .t4{font-size:10px;letter-spacing:.25em;color:rgba(var(--gold),.85);margin-top:14px}
 @media (max-width:640px){.walker.cat .bub{bottom:calc(100% - 74px)}}
