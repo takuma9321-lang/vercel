@@ -29,6 +29,7 @@
 ```
 index.html        トップ（ヒーロー + 厳選10枚 + About）
 gallery.html      作品アーカイブ（COSPLAY 46枚 + SCENES 18枚 + About）
+request.html      撮影依頼ページ（ご依頼の方法 + DM 文面コピー + 撮影規約。2026-12-09 追加。依頼は X の DM のみ）
 fx.css / fx.js    両ページ共通（演出・グリッド生成・ライトボックス）
 gx.css / gx.js    ギャラリー専用（扉アイコン / 美術館モード）
 .gitignore        コミットしないファイル（convert_to_webp.py, update_gallery.py, node_modules）
@@ -89,6 +90,11 @@ Tailwind は **事前ビルド済みの `tw.css`**（2026-12-08 に CDN 版か�
   - 写真クリック → その写真の前まで歩く → ランダムなリアクション（`ACT`、11種：指さし! / うなずき / ジャンプ♪ / 額から外して掲げる♡ / 拍手♡ / くるくる / 背伸び / 首かしげ? / 座って眺める… / 傾いた額を直す! / お辞儀）→ 拡大表示。リアクション中にもう一度クリックで即拡大。
   - サウンド（`AU`、WebAudio で全部合成、音声ファイル無し）: カフェ風ジャズのループ（76BPM、Fmaj7-Em7-Dm7-G7-Cmaj7-Am7-Dm7-G7、エレピ・ウォーキングベース・ブラシ・ときどきビブラフォン）、足音、リアクションごとの効果音（`ACT[].se`）、扉が開く音。タブを隠すと一時停止。
   - `data-lenis-prevent` で Lenis 無効化。画面の約1.4倍以内の写真だけ遅延読み込み。`prefers-reduced-motion` ではアクション無しで即拡大。
+
+**request.html**（撮影依頼ページ）
+- ヘッダー・フッターは他ページと同じ。メニューは全ページ Home / Gallery / Request / About（request から About は `index.html#about`）。スマホ幅（560px 以下）はメニューの間隔と字間を詰めて4項目を収めている（fx.css 末尾）。
+- 見た目は fx.css の `.rq-*`（Tailwind を使わず普通の CSS）。「X で DM を送る」は https://x.com/NS_Photograph、「DM の文面をコピー」は `#rq-copy` の `data-text` をクリップボードへ（使えないときは execCommand で代替）。
+- 撮影規約は、ユーザーが書いた規約を意味を変えずに言い回しだけ整えたもの（です・ます調）。規約の中身を変えるときは request.html を直接編集する。
 
 ## 既知の問題・未対応
 1. （解決済み）23・35 番の欠番は復元済み。

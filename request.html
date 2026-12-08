@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REQUEST | NS PORTFOLIO</title>
+    <meta name="description" content="NSへの撮影のご依頼方法と撮影規約です。ご依頼はXのDMにて受け付けています。">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@100;200;300;400&family=Noto+Sans+JP:wght@100;300&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="tw.css">
+    <link rel="stylesheet" href="fx.css">
+    <script defer src="lenis.min.js"></script>
+    <script defer src="fx.js"></script>
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:site" content="@NS_Photograph">
+    <meta property="og:url" content="https://ns-photograph-portfolio.vercel.app/request.html">
+    <meta property="og:title" content="REQUEST | NS PORTFOLIO">
+    <meta property="og:description" content="NSへの撮影のご依頼方法と撮影規約です。ご依頼はXのDMにて受け付けています。">
+    <meta property="og:image" content="https://ns-photograph-portfolio.vercel.app/images/og-card.jpg">
+</head>
+<body class="text-white tracking-[0.25em]">
+
+    <!-- aperture (iris) transition: covers the page until fx.js opens it; also closes before going to another page -->
+    <svg class="iris" aria-hidden="true" viewBox="0 0 1 1" preserveAspectRatio="none"><path class="ib" d="M0 0H1V1H0Z"/><path class="ie" d=""/></svg>
+
+    <nav id="main-nav" class="fixed top-0 left-0 w-full z-40 flex justify-between items-center px-8 py-6">
+        <h1 class="text-lg font-light tracking-[0.5em] text-white">NS</h1>
+        <div class="space-x-12 text-[9px] font-light uppercase text-white/80 tracking-[0.4em]">
+            <a href="index.html" class="hover:text-white transition-colors">Home</a>
+            <a href="gallery.html" class="hover:text-white transition-colors">Gallery</a>
+            <a href="request.html" class="text-white border-b border-white/30 pb-1">Request</a>
+            <a href="index.html#about" class="hover:text-white transition-colors">About</a>
+        </div>
+    </nav>
+
+    <header class="pt-48 pb-20 text-center relative select-none">
+        <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 text-[12vw] font-black text-white/[0.01] tracking-[0.2em] uppercase pointer-events-none">Request</div>
+        <h2 class="text-xs tracking-[0.8em] uppercase text-gray-400 font-normal reveal">Photo Session Request</h2>
+        <p class="rq-lead reveal">撮影のご依頼について</p>
+    </header>
+
+    <main class="rq">
+
+        <!-- how to request -->
+        <section class="rq-sec reveal" aria-labelledby="rq-how">
+            <p class="rq-kicker">01 — How to request</p>
+            <h3 id="rq-how" class="rq-h">ご依頼の方法</h3>
+            <p class="rq-p">撮影のご依頼は、X の DM にてお願いします。<br>
+                下の項目をわかる範囲でお書きください。未確定の項目や不明点があれば、それもあわせてお書きください。<br>
+                撮影についてのご相談だけでも大丈夫です。</p>
+
+            <dl class="rq-list">
+                <div><dt>日時</dt><dd>希望日・時間帯（候補が複数あれば併記）</dd></div>
+                <div><dt>場所</dt><dd>スタジオ名・ロケ地など</dd></div>
+                <div><dt>撮影内容</dt><dd>ポートレート or コスプレ、参加メンバー など</dd></div>
+                <div><dt>費用等</dt><dd>カメラマン負担 / 被写体負担 / 相互無償 など</dd></div>
+                <div><dt>その他</dt><dd>イメージ・参考写真・ご要望など</dd></div>
+            </dl>
+
+            <div class="rq-btns">
+                <a class="rq-btn rq-main" href="https://x.com/NS_Photograph" target="_blank" rel="noopener">X で DM を送る <span aria-hidden="true">↗</span></a>
+                <button type="button" class="rq-btn" id="rq-copy" data-text="【撮影のご依頼】&#10;日時：&#10;場所：&#10;撮影内容（ポートレート or コスプレ、参加メンバー など）：&#10;費用等（カメラマン負担 / 被写体負担 / 相互無償 など）：&#10;その他：">DM の文面をコピー</button>
+            </div>
+            <p class="rq-note">ご依頼の前に、下の撮影規約をご確認ください。</p>
+        </section>
+
+        <!-- terms -->
+        <section class="rq-sec rq-terms reveal" aria-labelledby="rq-terms">
+            <p class="rq-kicker">02 — Terms</p>
+            <h3 id="rq-terms" class="rq-h">撮影規約</h3>
+            <p class="rq-p">本規約は、撮影前または撮影時に個別の合意がない事項について適用します。個別の合意がある場合は、その内容を優先します。</p>
+
+            <ol class="rq-art">
+                <li>
+                    <h4>データの納品</h4>
+                    <dl>
+                        <dt>納品時期</dt><dd>撮影日から1ヶ月以内を目安とします。納品が遅れる場合は、カメラマンから速やかにモデルへ連絡し、納品の目途をお伝えします。</dd>
+                        <dt>納品方法</dt><dd>クラウドストレージ等を通じて納品します。</dd>
+                    </dl>
+                </li>
+                <li>
+                    <h4>写真の編集（レタッチ）</h4>
+                    <dl>
+                        <dt>カメラマンによる編集</dt><dd>色調補正や明るさの調整はカメラマンが行います。顔や体型などの造形の修正は、原則として行いません。</dd>
+                        <dt>モデルによる編集</dt><dd>カメラマンの世界観を尊重するため、モデル側での色調補正や明るさの調整は原則として禁止します。調整が必要な場合は、事前にカメラマンへ相談し、合意を得てください。顔や体型などの造形の修正は、モデルが自由に行えるものとします。</dd>
+                    </dl>
+                </li>
+                <li>
+                    <h4>公開・掲載（SNS等）</h4>
+                    <dl>
+                        <dt>掲載の許可</dt><dd>SNS（X、Instagram 等）への掲載は、モデルの判断で自由に行えるものとします。</dd>
+                        <dt>クレジット</dt><dd>投稿の際は、双方の SNS アカウント ID 等をクレジットとして表記することを推奨します。</dd>
+                    </dl>
+                </li>
+                <li>
+                    <h4>データの二次利用・禁止事項</h4>
+                    <dl>
+                        <dt>商用利用</dt><dd>写真集（デジタルを含む）の販売、ROM の制作、有料公開サービス（FANBOX、Patreon 等）での利用については、事前に別途協議し、合意を得るものとします。</dd>
+                        <dt>第三者への提供</dt><dd>納品したデータを、無断で第三者（他のカメラマンや業者等）へ譲渡・販売することを禁止します。</dd>
+                    </dl>
+                </li>
+                <li>
+                    <h4>データの保管</h4>
+                    <dl>
+                        <dt>保管義務</dt><dd>データの納品完了をもって、カメラマン側の保管義務は終了します。納品後のデータの消失について、カメラマンは一切の責任を負いません。</dd>
+                    </dl>
+                </li>
+                <li>
+                    <h4>トラブル時の対応</h4>
+                    <dl>
+                        <dt>規約違反</dt><dd>本規約に反する行為が判明した場合、投稿の削除をお願いすることがあります。悪質な場合は、法的措置を含む対応を検討します。</dd>
+                        <dt>協議</dt><dd>本規約に定めのない事項や予期しない事態が生じた場合は、双方が誠意をもって協議し、解決を図るものとします。</dd>
+                    </dl>
+                </li>
+            </ol>
+
+            <div class="rq-supp">
+                <p class="rq-kicker">附則</p>
+                <dl>
+                    <dt>制定日</dt><dd>2026年3月18日</dd>
+                    <dt>適用範囲</dt><dd>本規約は、制定日以降に依頼・実施されたすべての撮影に適用します。</dd>
+                </dl>
+            </div>
+        </section>
+
+        <section class="rq-end reveal">
+            <a class="rq-btn rq-main" href="https://x.com/NS_Photograph" target="_blank" rel="noopener">X で DM を送る <span aria-hidden="true">↗</span></a>
+        </section>
+    </main>
+
+    <footer class="bg-[#080808] pb-12 text-center">
+        <p class="text-[8px] text-neutral-500 tracking-[0.3em] uppercase font-normal">© 2026 NS PHOTOGRAPHY. ALL RIGHTS RESERVED.</p>
+    </footer>
+
+    <script>
+    // copy the DM template; falls back to selecting text when the clipboard API is unavailable
+    document.getElementById('rq-copy').addEventListener('click',async e=>{
+        const b=e.currentTarget,t=b.dataset.text,label=b.textContent;
+        let ok=false;
+        try{await navigator.clipboard.writeText(t);ok=true}catch(_){
+            const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.append(ta);ta.select();
+            try{ok=document.execCommand('copy')}catch(_){}ta.remove();
+        }
+        b.textContent=ok?'コピーしました':'コピーできませんでした';b.classList.toggle('done',ok);
+        setTimeout(()=>{b.textContent=label;b.classList.remove('done')},2200);
+    });
+    </script>
+</body>
+</html>
