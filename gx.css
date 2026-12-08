@@ -274,3 +274,100 @@ body.in-cor #main-nav{opacity:0;pointer-events:none}
 /* the guide can be a cat: smaller, so its speech bubble sits lower */
 .walker.cat .bub{bottom:calc(100% - 84px)}
 @media (max-width:640px){.walker.cat .bub{bottom:calc(100% - 74px)}}
+/* ---- 2026-12-09: a cosier, livelier museum (inspired by the feel of life-sim games; all original) ---- */
+/* dialog box: rounded cream box at the bottom, a tilted name tag, text typing out, a bobbing ▼ when finished */
+.mdlg{position:absolute;left:50%;bottom:calc(58px + env(safe-area-inset-bottom,0px));z-index:7;width:min(520px,88vw);min-height:66px;padding:20px 30px 16px;box-sizing:border-box;
+  background:#f6eedc;color:#4b3b2b;border-radius:30px/28px;box-shadow:0 12px 30px rgba(0,0,0,.55),inset 0 0 0 3px rgba(255,255,255,.55),inset 0 -4px 0 rgba(160,130,90,.12);
+  font:400 15px/1.65 'Noto Sans JP',sans-serif;letter-spacing:.06em;pointer-events:none;opacity:0;transform:translate(-50%,16px) scale(.94);transition:opacity .22s,transform .3s cubic-bezier(.3,1.5,.5,1)}
+.mdlg.on{opacity:1;transform:translate(-50%,0)}
+.mdlg .nm{position:absolute;left:22px;top:-15px;padding:4px 15px 5px;border-radius:15px;background:var(--nc,#7f9672);color:#fff;font:400 12px/1.3 'Noto Sans JP',sans-serif;letter-spacing:.14em;transform:rotate(-4deg);box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.mdlg p{margin:0;white-space:pre-line;min-height:1.65em}
+.mdlg .nx{position:absolute;right:22px;bottom:11px;border:6px solid transparent;border-top:8px solid #c99a5c;border-bottom:0;opacity:0}
+.mdlg.done .nx{opacity:1;animation:mnx .9s ease-in-out infinite}
+@keyframes mnx{50%{transform:translateY(3px)}}
+@media (max-width:640px){.mdlg{bottom:calc(54px + env(safe-area-inset-bottom,0px));width:90vw;padding:18px 22px 14px;font-size:14px}}
+/* emotion icons over the head: pop in, stay, fade */
+.walker .emo{position:absolute;left:66%;bottom:calc(100% - 30px);font:400 26px/1 Montserrat,sans-serif;opacity:0;pointer-events:none;white-space:nowrap;text-shadow:0 2px 0 rgba(0,0,0,.55),0 0 12px rgba(0,0,0,.4)}
+.walker .emo.ex{color:#ffd45e;font-weight:400}
+.walker .emo.ex::before,.walker .emo.ex::after{content:"";position:absolute;top:-2px;width:2px;height:8px;border-radius:1px;background:#ffd45e}
+.walker .emo.ex::before{left:-7px;transform:rotate(-35deg)}.walker .emo.ex::after{right:-7px;transform:rotate(35deg)}
+.walker .emo.he{color:#ff93a6}.walker .emo.no{color:#a7d8ff}.walker .emo.qu{color:#fff}
+.walker .emo.do{color:#fff;letter-spacing:.1em;font-size:20px}.walker .emo.zz{color:#d4dcff;font-size:17px;letter-spacing:.3em}
+.walker.cat .emo{bottom:calc(100% - 80px)}
+@media (max-width:640px){.walker .emo{font-size:22px}.walker.cat .emo{bottom:calc(100% - 70px)}}
+.walker canvas{transform-origin:50% 100%}
+/* dust puffs at the feet */
+.puff{position:absolute;bottom:calc(var(--floor) - 8px);z-index:1;width:16px;height:10px;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,rgba(226,206,176,.55),rgba(226,206,176,0))}
+.cor3d.night .puff{background:radial-gradient(closest-side,rgba(170,180,210,.35),transparent)}
+/* windows in the wall: the sky follows the hour, the season and the day's weather */
+.win{flex:none;position:relative;width:clamp(110px,11vw,170px);height:min(46vh,470px);margin-top:-3vh;border-radius:999px 999px 4px 4px;padding:9px;box-sizing:border-box;
+  background:linear-gradient(90deg,#2a1d12,#4a3420 50%,#2a1d12);box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),0 0 0 2px rgba(var(--gold),.35),0 0 70px 14px var(--wl,rgba(200,225,255,.1)),0 20px 40px rgba(0,0,0,.6)}
+.win::after{content:"";position:absolute;left:-12px;right:-12px;bottom:-12px;height:12px;border-radius:2px;background:linear-gradient(#5a4128,#2a1d12);box-shadow:0 6px 12px rgba(0,0,0,.5)} /* sill */
+.win .sky{position:relative;height:100%;border-radius:999px 999px 2px 2px;overflow:hidden;background:var(--sk,linear-gradient(#7fb2e5,#bcdaf2 70%,#e6f1f8))}
+.win .sky::after{content:"";position:absolute;inset:0;pointer-events:none; /* glazing bars + a soft reflection */
+  background:linear-gradient(90deg,transparent calc(50% - 2px),#3a2918 calc(50% - 2px) calc(50% + 2px),transparent calc(50% + 2px)),
+    linear-gradient(transparent 46%,#3a2918 46% calc(46% + 4px),transparent calc(46% + 4px)),
+    linear-gradient(115deg,transparent 30%,rgba(255,255,255,.12) 40%,transparent 52%)}
+.win .sun{position:absolute;left:62%;top:22%;width:22px;height:22px;margin:-11px;border-radius:50%;background:#fff6d6;box-shadow:0 0 24px 8px rgba(255,240,190,.55)}
+.cor3d[data-tod=morning]{--sk:linear-gradient(#a8c6e6,#e9d4d0 62%,#f8d2a8);--wl:rgba(255,214,180,.12)}
+.cor3d[data-tod=morning] .win .sun{top:70%;left:30%;background:#fff1cf}
+.cor3d[data-tod=day]{--sk:linear-gradient(#6fa6df,#acd0f0 66%,#e3eff8);--wl:rgba(200,225,255,.12)}
+.cor3d[data-tod=evening]{--sk:linear-gradient(#36406f,#a15e6a 50%,#f09a5c 82%,#f7c27a);--wl:rgba(255,160,100,.15)}
+.cor3d[data-tod=evening] .win .sun{top:82%;left:40%;width:30px;height:30px;margin:-15px;background:#ffcf8a;box-shadow:0 0 30px 12px rgba(255,150,80,.5)}
+.cor3d[data-tod=night]{--sk:linear-gradient(#060a1a,#122046 70%,#1f2e58);--wl:rgba(110,140,220,.08)}
+.cor3d[data-tod=night] .win .sun{left:66%;top:18%;width:16px;height:16px;margin:-8px;background:#f2f0e2;box-shadow:-4px 2px 0 1px #122046 inset,0 0 18px 4px rgba(230,235,255,.3)} /* crescent moon */
+.cor3d[data-tod=night] .win .sky::before{content:"";position:absolute;left:0;top:0;width:1px;height:1px;background:#fff;
+  box-shadow:22px 30px #fff,60px 18px rgba(255,255,255,.7),90px 52px #fff,40px 80px rgba(255,255,255,.6),110px 100px #fff,18px 120px rgba(255,255,255,.7),75px 140px #fff,120px 40px rgba(255,255,255,.5),50px 170px rgba(255,255,255,.6)}
+.cor3d[data-wx=cloud] .win .sky,.cor3d[data-wx=rain] .win .sky,.cor3d[data-wx=snow] .win .sky{filter:saturate(.55) brightness(.92)}
+.cor3d[data-wx=cloud] .win .sun,.cor3d[data-wx=rain] .win .sun,.cor3d[data-wx=snow] .win .sun{opacity:.35}
+.cor3d[data-wx=rain] .win .sky{filter:saturate(.4) brightness(.72)}
+/* falling things: snow / rain / spring petals / autumn leaves */
+.win .pt{display:none;position:absolute;top:-8%;width:3px;height:3px;border-radius:50%;background:#fff;animation:wfall 6s linear infinite}
+.win .pt:nth-child(2){left:12%;animation-delay:-1s}.win .pt:nth-child(3){left:28%;animation-delay:-3.4s;animation-duration:7s}.win .pt:nth-child(4){left:41%;animation-delay:-5s}
+.win .pt:nth-child(5){left:55%;animation-delay:-2.2s;animation-duration:8s}.win .pt:nth-child(6){left:66%;animation-delay:-4.1s}.win .pt:nth-child(7){left:78%;animation-delay:-.6s;animation-duration:7.5s}
+.win .pt:nth-child(8){left:88%;animation-delay:-2.9s}.win .pt:nth-child(9){left:20%;animation-delay:-5.6s;animation-duration:9s}.win .pt:nth-child(10){left:72%;animation-delay:-1.7s;animation-duration:6.5s}
+@keyframes wfall{0%{transform:translate(0,0)}25%{transform:translate(6px,28%)}50%{transform:translate(-4px,55%)}75%{transform:translate(5px,82%)}100%{transform:translate(0,112%)}}
+.win .pt{height:auto;aspect-ratio:1}.win .sky{container-type:size}
+@keyframes wfall2{0%{transform:translate(0,0) rotate(0)}100%{transform:translate(-18px,110cqh) rotate(300deg)}}
+@keyframes wrain{0%{transform:translate(0,0) rotate(12deg)}100%{transform:translate(-22px,112cqh) rotate(12deg)}}
+@keyframes wsnow{0%{transform:translate(0,0)}25%{transform:translate(6px,28cqh)}50%{transform:translate(-4px,56cqh)}75%{transform:translate(5px,84cqh)}100%{transform:translate(0,112cqh)}}
+.cor3d[data-wx=snow] .win .pt{display:block;animation-name:wsnow}
+.cor3d[data-wx=rain] .win .pt{display:block;width:1px;height:12px;aspect-ratio:auto;border-radius:0;background:rgba(220,232,255,.65);animation-name:wrain;animation-duration:.8s}
+.cor3d[data-ssn=spring]:not([data-wx=rain]) .win .pt{display:block;width:5px;border-radius:60% 0;background:#f7c4d2;animation-name:wfall2;animation-duration:8s}
+.cor3d[data-ssn=autumn]:not([data-wx=rain]) .win .pt{display:block;width:5px;border-radius:0 60%;background:#d9853f;animation-name:wfall2;animation-duration:9s}
+.cor3d[data-ssn=autumn]:not([data-wx=rain]) .win .pt:nth-child(even){background:#b8562e}
+@media (prefers-reduced-motion:reduce){.win .pt{animation:none!important;display:none!important}}
+@media (max-width:640px){.win{height:min(36vh,320px)}}
+/* plate: the shooting data appears when you stand in front of it */
+.cf .plate small{display:block;max-height:0;overflow:hidden;opacity:0;font-size:8px;letter-spacing:.18em;line-height:1.8;color:rgba(240,220,170,.75);transition:max-height .6s,opacity .6s,margin .6s}
+.cf.lit .plate small{max-height:40px;opacity:1;margin-top:4px}
+/* the museum card: visit stamps, the album of photos you've seen, postcards you were given */
+.mcard{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(5,3,2,.62);cursor:default}
+.mcard[hidden]{display:none}
+.mc-in{position:relative;display:flex;flex-direction:column;width:min(580px,92vw);max-height:84vh;box-sizing:border-box;padding:28px 24px 20px;background:#f6eedc;color:#4b3b2b;border-radius:24px;
+  box-shadow:0 20px 60px rgba(0,0,0,.6),inset 0 0 0 3px rgba(255,255,255,.55),inset 0 0 0 7px rgba(184,149,90,.25);font-family:'Noto Sans JP',sans-serif;animation:mcin .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes mcin{from{opacity:0;transform:translateY(16px) scale(.94)}}
+.mc-x{position:absolute;right:14px;top:12px;width:34px;height:34px;border-radius:50%;color:#8a6a38;font-size:14px}
+.mc-x:hover{background:rgba(184,149,90,.15)}
+.mc-t{margin:0;text-align:center;font:300 15px Montserrat,sans-serif;letter-spacing:.5em;color:#6b4f22}
+.mc-s{margin:6px 0 14px;text-align:center;font:400 9px Montserrat,sans-serif;letter-spacing:.25em;text-transform:uppercase;color:#a08458}
+.mc-st{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;margin-bottom:16px}
+.mc-st i{aspect-ratio:1;border-radius:50%;border:1.5px dashed #d6c39d;display:flex;align-items:center;justify-content:center}
+.mc-st i.on{border:2px solid rgba(178,74,62,.75);transform:rotate(var(--r));background:radial-gradient(circle,rgba(178,74,62,.1),transparent 70%)}
+.mc-st i b{font:400 9px Montserrat,sans-serif;color:rgba(178,74,62,.9);letter-spacing:0}
+.mc-h{margin:0 0 10px;font:400 9px Montserrat,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#8a6a38;white-space:pre}
+.mc-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));grid-auto-rows:64px;align-content:start;flex:1 1 auto;min-height:0;gap:8px;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;padding:2px 2px 6px}
+.mc-g button{position:relative;height:100%;border-radius:8px;overflow:hidden;background:#e9dcc2;box-shadow:inset 0 0 0 2px #fff,0 2px 4px rgba(90,60,30,.18);padding:0}
+.mc-g button img{width:100%;height:100%;object-fit:cover;display:block}
+.mc-g button.no{color:#bfa880;font:300 18px Montserrat,sans-serif;cursor:default}
+.mc-g button.pc::after{content:"✉";position:absolute;right:3px;bottom:2px;font-size:10px;line-height:1;padding:2px 3px;border-radius:4px;background:#f6eedc;color:#b24a3e}
+@media (max-width:640px){.mc-st{gap:4px}.mc-st i b{font-size:7px}.mc-g{grid-template-columns:repeat(auto-fill,minmax(54px,1fr));grid-auto-rows:56px}}
+/* a postcard flying from the visitor into the card button */
+.mpost{position:absolute;z-index:9;width:68px;padding:5px 5px 4px;box-sizing:border-box;background:#fbf6ec;border-radius:3px;box-shadow:0 8px 18px rgba(0,0,0,.5);pointer-events:none}
+.mpost img{display:block;width:58px;height:58px;object-fit:cover}
+.mpost span{display:block;margin-top:3px;font:400 6px Montserrat,sans-serif;letter-spacing:.15em;color:#8a6a38;text-align:center;white-space:nowrap;overflow:hidden}
+.mbtns button[data-m=card]{position:relative}
+.mbtns button.new::after{content:"";position:absolute;right:3px;top:3px;width:6px;height:6px;border-radius:50%;background:#e5484d;box-shadow:0 0 6px rgba(229,72,77,.7)}
+
+.mdlg.on~.cor-hint{opacity:0}
+.cor3d.night .mdlg,.cor3d.night .mc-in{filter:brightness(.9)}

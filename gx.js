@@ -131,6 +131,8 @@ const AU=(()=>{
       setTimeout(()=>{if(!on){clearInterval(timer);timer=null;ac.suspend()}},700);
     },
     se(n){if(on&&ac&&SE[n])try{SE[n](ac.currentTime+.01)}catch(e){}},
+    // talking voice: one short blip per character, random pitch around the voice's own; cats slide up a little (meow-ish)
+    voice(v){if(!on||!ac)return;try{const t=ac.currentTime+.005,f=v.f*(.84+Math.random()*.36);tone(v.w,f,t,.075,.05,sfx,{to:f*(v.up||.9),a:.004})}catch(e){}},
     tracks:TR.map(T=>({name:T.name,night:!!T.night})),
     get track(){return tr},
     setTrack(k){tr=(k+TR.length)%TR.length;if(ac){next=ac.currentTime+.12;s8=0;bar=0}},
@@ -145,11 +147,13 @@ cor.innerHTML=
   '<div class="track"><div class="wall"></div><div class="floor"></div><div class="cf cend msign"><p>FRAGMENTS</p><span>PHOTO EXHIBITION</span></div></div>'+
   '<div class="motes" aria-hidden="true">'+'<i></i>'.repeat(14)+'</div>'+
   '<i class="nveil" aria-hidden="true"></i><i class="mflash" aria-hidden="true"></i>'+
-  '<div class="walker" title="♡"><canvas width="22" height="32"></canvas><i></i><b class="bub"></b></div>'+
+  '<div class="walker" title="♡"><canvas width="22" height="32"></canvas><i></i><b class="bub"></b><b class="emo" aria-hidden="true"></b></div>'+
+  '<div class="mdlg" aria-live="polite"><b class="nm"></b><p></p><i class="nx" aria-hidden="true"></i></div>'+
+  '<div class="mcard" hidden><div class="mc-in"><button class="mc-x" aria-label="Close">✕</button><p class="mc-t">MUSEUM CARD</p><p class="mc-s"></p><div class="mc-st"></div><p class="mc-h"></p><div class="mc-g"></div></div></div>'+
   '<div class="cor-hint"><i class="swipe" aria-hidden="true"><b></b></i><p>← Scroll / Drag →</p><span>Tap a photo or the visitor</span></div>'+
   '<button class="nav-arr l" aria-label="Previous photo">‹</button><button class="nav-arr r" aria-label="Next photo">›</button>'+
   '<div class="mprog" aria-hidden="true"><i><b></b></i><span>01 / 01</span></div><p class="mseen" aria-live="polite"></p>'+
-  '<div class="mhud"><p class="mlab"><b>●</b> Exhibition mode</p><div class="mbtns"><button data-m="auto" class="on">Auto</button><button data-m="snd">Sound</button><button data-m="trk">♪</button><button data-m="night">☾</button><button data-m="exit">Exit ✕</button></div></div>'+
+  '<div class="mhud"><p class="mlab"><b>●</b> Exhibition mode</p><div class="mbtns"><button data-m="auto" class="on">Auto</button><button data-m="snd">Sound</button><button data-m="trk">♪</button><button data-m="night">☾</button><button data-m="card">Card</button><button data-m="exit">Exit ✕</button></div></div>'+
   '<div class="gate"><div class="gscene">'+
     '<div class="gwall"><i class="sconce l"></i><i class="sconce r"></i></div>'+
     '<div class="gtitle"><p class="t1">FRAGMENTS</p><p class="t2">PHOTO EXHIBITION</p></div>'+
@@ -162,6 +166,8 @@ const arrL=cor.querySelector('.nav-arr.l'),arrR=cor.querySelector('.nav-arr.r'),
 const gate=cor.querySelector('.gate'),hud=cor.querySelector('.mhud'),bAuto=hud.querySelector('[data-m=auto]'),bSnd=hud.querySelector('[data-m=snd]');
 const bTrk=hud.querySelector('[data-m=trk]'),bNight=hud.querySelector('[data-m=night]'),flashEl=cor.querySelector('.mflash'),seenEl=cor.querySelector('.mseen');
 const narrow=matchMedia('(max-width:640px)');
+const walkerEl=cor.querySelector('.walker'),emoEl=walkerEl.querySelector('.emo'),dlg=cor.querySelector('.mdlg'),dlgN=dlg.querySelector('.nm'),dlgP=dlg.querySelector('p');
+const card=cor.querySelector('.mcard'),bCard=hud.querySelector('[data-m=card]');
 const cv=cor.querySelector('canvas'),cx=cv.getContext('2d');
 
 // sprite: original big-headed (~2 heads tall) chibi in soft flat pixels (same-hue outlines, big eye with a highlight, blush,
@@ -240,10 +246,10 @@ const makeCatDraw=(cx,P,calico)=>{let last='';return(s,dir)=>{
 }};
 // the guide: chosen at random each time you enter (girl / boy / black cat / calico cat)
 const GUIDES={
-  girl:{label:'女の子',make:()=>makeDraw(cx,PAL)},
-  boy:{label:'男の子',make:()=>makeDraw(cx,BOYPAL,true)},
-  black:{label:'黒猫',cat:true,make:()=>makeCatDraw(cx,CATPAL.black)},
-  calico:{label:'三毛猫',cat:true,make:()=>makeCatDraw(cx,CATPAL.calico,true)}};
+  girl:{label:'女の子',name:'しずく',col:'#7f9672',v:{f:640,w:'triangle'},make:()=>makeDraw(cx,PAL)},
+  boy:{label:'男の子',name:'そら',col:'#6f8ea4',v:{f:430,w:'triangle'},make:()=>makeDraw(cx,BOYPAL,true)},
+  black:{label:'黒猫',name:'よる',col:'#4a4356',v:{f:760,w:'sine',up:1.3},cat:true,make:()=>makeCatDraw(cx,CATPAL.black)},
+  calico:{label:'三毛猫',name:'みけ',col:'#d0924c',v:{f:900,w:'sine',up:1.3},cat:true,make:()=>makeCatDraw(cx,CATPAL.calico,true)}};
 let guide='girl',draw=GUIDES.girl.make();
 let night=false;
 const drawW=(s,d)=>draw(s,d);
@@ -254,10 +260,13 @@ let act=null,pending=null,anims=[],nearF=null;
 let auto=true,gateUp=false,holdUntil=0,dwell0=0,reacted=false,autoTo=null,autoDir=1;
 let sndOn=false;try{sndOn=localStorage.getItem('nsGallerySound')==='1'}catch(e){}
 // what this browser has seen: photo names, number of visits, and how many photos there were when everything had been seen
-const REC=(()=>{let d={seen:[],visits:0,done:0,met:{}};try{Object.assign(d,JSON.parse(localStorage.getItem('nsMuseum')||'{}'))}catch(e){}
-  const seen=new Set(d.seen);const save=()=>{try{localStorage.setItem('nsMuseum',JSON.stringify({seen:[...seen],visits:d.visits,done:d.done,met:d.met}))}catch(e){}};
+const REC=(()=>{let d={seen:[],visits:0,done:0,met:{},days:[],cards:[]};try{Object.assign(d,JSON.parse(localStorage.getItem('nsMuseum')||'{}'))}catch(e){}
+  if(!Array.isArray(d.days))d.days=[];if(!Array.isArray(d.cards))d.cards=[];
+  const seen=new Set(d.seen);const save=()=>{try{localStorage.setItem('nsMuseum',JSON.stringify({seen:[...seen],visits:d.visits,done:d.done,met:d.met,days:d.days,cards:d.cards}))}catch(e){}};
   return{seen,save,get visits(){return d.visits},visit(){d.visits++;save()},get done(){return d.done},set done(v){d.done=v;save()},
-    met:g=>d.met&&d.met[g]||0,meet(g){d.met=d.met||{};d.met[g]=(d.met[g]||0)+1;save()}}})();
+    met:g=>d.met&&d.met[g]||0,meet(g){d.met=d.met||{};d.met[g]=(d.met[g]||0)+1;save()},
+    days:d.days,cards:d.cards,stamp(day){if(d.days.includes(day))return false;d.days.push(day);save();return true},card(n){d.cards.push(n);save()}}})();
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
 let trkPick=null;try{const v=localStorage.getItem('nsGalleryTrack');if(v!==null)trkPick=+v}catch(e){}
 let nightPick=null; // the user switched day / night by hand (this visit only)
 const clamp=v=>Math.max(minP,Math.min(maxP,v));
@@ -274,7 +283,28 @@ const measure=()=>{
   tgt=clamp(tgt);pos=clamp(pos);if(autoTo!==null)autoTo=clamp(autoTo);
 };
 let floorY=0,nearSince=0,lastNear=null,compPending=false;
-const stopAct=()=>{anims.forEach(a=>a.cancel());anims=[];act=null;pending=null;bub.classList.remove('on')};
+const stopAct=()=>{anims.forEach(a=>a.cancel());anims=[];if(act&&act.a.dlg)dlgOff=performance.now()+700;act=null;pending=null;bub.classList.remove('on')};
+// ---- talking: a rounded dialog box at the bottom with a name tag; the text types out with a little voice
+let dlgTx='',dlgI=0,dlgT0=0,dlgOff=0,dlgShown='';
+const say=(tx,t)=>{const g=GUIDES[guide];dlgN.textContent=g.name;dlg.style.setProperty('--nc',g.col);dlgTx=tx;dlgI=0;dlgT0=t;dlgOff=0;dlgShown='';dlgP.textContent='';
+  dlg.classList.remove('done');dlg.classList.add('on');if(rm){dlgI=tx.length;dlgP.textContent=tx;dlg.classList.add('done')}};
+const dlgStep=t=>{
+  if(!dlg.classList.contains('on'))return;
+  if(dlgOff&&t>dlgOff){dlg.classList.remove('on');dlgOff=0;return}
+  if(dlgI<dlgTx.length){const n=Math.min(dlgTx.length,Math.floor((t-dlgT0)/48));
+    while(dlgI<n){const c=dlgTx[dlgI++];if(!/[\s、。…！？!?・♪♡（）]/.test(c)&&dlgI%2)AU.voice(GUIDES[guide].v)}
+    dlgP.textContent=dlgTx.slice(0,dlgI);if(dlgI>=dlgTx.length)dlg.classList.add('done')}
+};
+// short emotes (! ? ♪ ♡ … z z…) pop up over the head like icons; longer mutterings stay in the small bubble
+const EMO={'!':'ex','?':'qu','♪':'no','♡':'he','…':'do','z z…':'zz'};
+const speak=tx=>{
+  if(EMO[tx]){emoEl.className='emo '+EMO[tx];emoEl.textContent=tx==='z z…'?'z z':tx;
+    if(!rm)emoEl.animate([{opacity:0,transform:'translateY(6px) scale(.3)'},{opacity:1,transform:'translateY(-4px) scale(1.25)',offset:.12},{opacity:1,transform:'none',offset:.22},{opacity:1,transform:'none',offset:.85},{opacity:0,transform:'translateY(-6px)'}],{duration:1500,easing:'ease-out'})}
+  else{bub.textContent=tx;bub.classList.add('on')}
+};
+// dust puffs at the feet on each stride
+const puff=()=>{if(rm)return;const e=document.createElement('i');e.className='puff';e.style.left=`calc(50% + ${-dir*14}px)`;cor.append(e);
+  e.animate([{opacity:.75,transform:'translate(-50%,0) scale(.35)'},{opacity:0,transform:`translate(calc(-50% + ${-dir*28}px),-12px) scale(1.4)`}],{duration:650,easing:'ease-out'}).onfinish=()=>e.remove()};
 const hold=()=>{holdUntil=performance.now()+7000;autoTo=null;toBench=null;dwell0=0;reacted=false}; // hand control to the user for a while
 const go=d=>{stopAct();hold();tgt=clamp(tgt+d);hint.classList.add('gone')};
 const step=s=>{
@@ -307,7 +337,8 @@ const build=()=>{
     const f=document.createElement('div');
     f.className='cf';f.dataset.i=i;f._full=it.querySelector('img').src;f._src=it.dataset.thumb||f._full; // the frames are small: show the thumbnail
     const r=parseFloat(it.style.aspectRatio);if(r>0)f.style.setProperty('--r',r);
-    f.innerHTML=`<i class="fix" aria-hidden="true"></i><i class="beam" aria-hidden="true"></i><i class="glow" aria-hidden="true"></i><div class="pic"></div><p class="plate">${(it.querySelector('img').alt||'').replace(/\s+/,' ')}</p>`;
+    const ex=(it.dataset.ex||'').split('|'),exl=[[ex[6]],[ex[2],ex[3],ex[4]]].map(a=>a.filter(Boolean).join(' · ')).filter(Boolean);
+    f.innerHTML=`<i class="fix" aria-hidden="true"></i><i class="beam" aria-hidden="true"></i><i class="glow" aria-hidden="true"></i><div class="pic"></div><p class="plate">${(it.querySelector('img').alt||'').replace(/\s+/,' ')}${exl.length?'<small>'+exl.join('<br>')+'</small>':''}</p>`;
     f._name=it.querySelector('img').alt||'';if(REC.seen.has(f._name))f.classList.add('seen');
     const tc=it.dataset.tone||'#ffd696';f.style.setProperty('--tc',tc);
     // on the floor in front of it: a pool of light and a velvet rope between two brass posts
@@ -316,6 +347,8 @@ const build=()=>{
     deco.append(dk);f._dk=dk;
     frames.push(f);track.append(f);
     if(++n%6===0){const b=document.createElement('i');b.className='bench';track.append(b)} // a bench every 6 photos
+    if(n%9===4){const w=document.createElement('div');w.className='win';w.setAttribute('aria-hidden','true'); // a window every 9 photos
+      w.innerHTML='<div class="sky"><i class="sun"></i>'+'<i class="pt"></i>'.repeat(9)+'</div>';track.append(w)}
   });
   const end=document.createElement('div');end.className='cf cend mend';
   end.innerHTML='<i class="exit" title="Exit"><svg viewBox="0 0 30 16" aria-hidden="true"><rect width="30" height="16" rx="1.5"/><circle cx="8" cy="4" r="1.6"/><path d="M8 6.2l-2 4 2 1-1.5 3.3M8 6.2l2.6 2.2 2.4-.6M7.4 9.6l3 1.2-.6 3.4"/><path class="dr" d="M17 3h9v11h-9z"/></svg></i><p>FRAGMENTS</p><span>END</span>'+
@@ -382,14 +415,19 @@ const ACT={
   sneeze:{d:1400,b:()=>LN().sneeze,se:[[.4,'sneeze']],f:t=>t<.38?{front:true,h:'u'}:{front:true,h:'b',hy:t<.6?1:0}},
   muse:{d:2200,b:()=>pick(LN().muse),f:t=>({h:'u',hy:(t*2|0)%2&&t>.5?0:0})},
   rest:{d:6200,b:'z z…',se:[[.05,'thud'],[.45,'dots']],f:t=>t<.08||t>.94?{h:'f'}:{h:t>.25?'b':'f',legs:'sit',lift:-7,hy:t>.3?((t*5|0)%2):0}},
-  hello:{d:2400,b:()=>helloLine(),se:[[.1,'chime']],f:t=>({front:true,h:t<.15?'f':'b',arm:(t*6|0)%2?'wave1':'wave2'})},
-  talk:{d:3600,bsf:()=>talkLines(),se:[[0,'tick']],f:t=>({front:true,h:t>.08&&t<.16||t>.62&&t<.68?'b':'f',arm:t<.22?((t*14|0)%2?'wave1':'wave2'):'down',hy:t>.4&&(t*5|0)%2?1:0})},
-  complete:{d:3200,bsf:()=>[[0,LN().complete[0]],[.5,LN().complete[1]]],se:[[0,'jump'],[.15,'sparkle'],[.55,'sparkle']],f:t=>({front:true,h:'b',lift:-Math.round(Math.abs(Math.sin(t*3*Math.PI))*4),arm:(t*8|0)%2?'wave1':'wave2'})},
+  hello:{d:3000,dlg:1,b:()=>helloLine(),se:[[.1,'chime']],f:t=>({front:true,h:t<.15?'f':'b',arm:(t*6|0)%2?'wave1':'wave2'}),
+    end:()=>{if(giftDue)giftReady=true}},
+  // once a day: a postcard of one of the photos as a souvenir (it flies into the museum card)
+  gift:{d:4600,dlg:1,bsf:()=>[[.03,LN().gift[0]],[.42,LN().gift[1]]],se:[[.03,'q'],[.45,'sparkle']],
+    f:t=>({front:true,h:t>.45?'b':'f',lift:t>.42&&t<.52?-Math.round(Math.sin((t-.42)*10*Math.PI)*3):0,arm:t>.42&&t<.75?'wave1':'down'}),
+    at:[[.45,()=>giveCard()]]},
+  talk:{d:4600,dlg:1,bsf:()=>talkLines(),se:[[0,'tick']],f:t=>({front:true,h:t>.08&&t<.16||t>.62&&t<.68?'b':'f',arm:t<.22?((t*14|0)%2?'wave1':'wave2'):'down',hy:t>.4&&(t*5|0)%2?1:0})},
+  complete:{d:4200,dlg:1,bsf:()=>[[0,LN().complete[0]],[.5,LN().complete[1]]],se:[[0,'jump'],[.15,'sparkle'],[.55,'sparkle']],f:t=>({front:true,h:'b',lift:-Math.round(Math.abs(Math.sin(t*3*Math.PI))*4),arm:(t*8|0)%2?'wave1':'wave2'})},
   // at the exit: turns round, raises a camera at you, flash, "how about your photo on these walls?" -> the request page
-  inviteCat:{d:5200,bsf:()=>[[.12,LN().invite[0]],[.78,LN().invite[1]]],se:[[.1,'tick'],[.8,'chime']],
+  inviteCat:{d:5600,dlg:1,bsf:()=>[[.12,LN().invite[0]],[.78,LN().invite[1]]],se:[[.1,'tick'],[.8,'chime']],
     f:t=>t<.7?{front:true,h:t>.3&&t<.36?'b':'f',hy:t>.4&&(t*6|0)%2?1:0}:{front:true,h:'b',arm:(t*10|0)%2?'wave1':'wave2'},
     end:()=>{if(endF)endF.classList.add('invited')}},
-  invite:{d:6200,bsf:()=>[[.34,LN().invite[0]],[.84,LN().invite[1]]],se:[[.1,'tick'],[.27,'shutter']],
+  invite:{d:6600,dlg:1,bsf:()=>[[.34,LN().invite[0]],[.84,LN().invite[1]]],se:[[.1,'tick'],[.27,'shutter']],
     f:t=>t<.1?{front:true,h:'f'}:t<.78?{front:true,h:t<.3?'f':'b',arm:'cam'}:{front:true,h:'b',arm:(t*10|0)%2?'wave1':'wave2'},
     end:()=>{if(endF)endF.classList.add('invited')}},
   bye:{d:2800,b:'またね',se:[[.1,'chime']],f:t=>({front:true,h:t>.6?'b':'f',arm:(t*6|0)%2?'wave1':'wave2'})}
@@ -416,9 +454,9 @@ const TALK_CAT={
 };
 const LINES={
   human:{pet:['♡','♪','えへへ','!'],muse:['きれい…','いい光','ふむ','すてき','♪','ほぉ…','好き'],sneeze:'くしゅん',
-    complete:['ぜんぶ見てくれた！','ありがとう♡'],invite:['あなたの写真も\n飾ってみない？','またね']},
+    complete:['ぜんぶ見てくれた！','ありがとう♡'],invite:['あなたの写真も\n飾ってみない？','またね'],gift:['今日のおみやげ！','ポストカード、どうぞ♪']},
   cat:{pet:['にゃ♡','ごろごろ…','にゃっ！','ふみゃ'],muse:['にゃ…','ふみゃ','…','にゃ♪','（じーっ）'],sneeze:'くしゅっ',
-    complete:['ぜんぶ見たにゃ！','ありがとにゃ♡'],invite:['あなたの写真も\n飾ってみないにゃ？','またにゃ']}
+    complete:['ぜんぶ見たにゃ！','ありがとにゃ♡'],invite:['あなたの写真も\n飾ってみないにゃ？','またにゃ'],gift:['おみやげにゃ！','ポストカード、あげるにゃ']}
 };
 const LN=()=>LINES[GUIDES[guide].cat?'cat':'human'];
 // first meeting / met before / regular, for each guide separately
@@ -438,7 +476,7 @@ const talkLines=()=>{
   if(all.length&&n>=all.length/2&&n<all.length&&!talkHalf){talkHalf=true;pool=TALK_.half}
   else if(n<5)pool.push(...TALK_.few);
   const l=pick(pool);
-  return l.length>1?[[.05,l[0]],[.42,l[1]]]:[[.05,l[0]]];
+  return l.length>1?[[.04,l[0]],[.46,l[1]]]:[[.04,l[0]]];
 };
 let talkHalf=false;
 const helloLine=()=>{const H=HELLO[guide],v=metPrev; // times this guide had met you before today
@@ -453,8 +491,9 @@ const startAct=(f,now,open,name)=>{
   if(!name&&!actDeck.length){actDeck.push(...(GUIDES[guide].cat?CAT_ACTS:PHOTO_ACTS));for(let i=actDeck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[actDeck[i],actDeck[j]]=[actDeck[j],actDeck[i]]}}
   let n=name||actDeck.pop();if(n==='invite'&&GUIDES[guide].cat)n='inviteCat'; // a cat just asks, no camera
   const a=ACT[n];
-  act={n,a,f,t0:now,open,fired:0,bi:-1,bs:a.bsf?a.bsf():a.bs};if(f)dir=1;
-  if(a.b){bub.textContent=typeof a.b==='function'?a.b():a.b;bub.classList.add('on')}else bub.classList.remove('on')
+  act={n,a,f,t0:now,open,fired:0,fa:0,bi:-1,bs:a.bsf?a.bsf():a.bs};if(f)dir=1;
+  bub.classList.remove('on');
+  if(a.b){const tx=typeof a.b==='function'?a.b():a.b;a.dlg?say(tx,now):speak(tx)}
   if(a.fx&&f)anims.push(FX[a.fx](f.querySelector('.pic')));
 };
 
@@ -496,8 +535,11 @@ const autoStep=(t,dt)=>{
   return true;
 };
 
+let bnc='';const bounce=v=>{if(v!==bnc){bnc=v;cv.style.transform=v}};
 const upd=t=>{
   const dt=lastT?Math.min(50,t-lastT):16;lastT=t;
+  dlgStep(t);
+  if(t-skyT>30000){skyT=t;sky();if(trkPick===null&&!night){const k=hourTrack();if(k!==AU.track)setTrack(k)}} // music changes with the hour, like the light outside
   const steady=autoStep(t,dt);
   const d0=steady?tgt-pos:(tgt-pos)*.065;pos+=d0;
   track.style.transform=`translate3d(${(-pos).toFixed(1)}px,0,0)`;
@@ -519,6 +561,7 @@ const upd=t=>{
     REC.seen.add(nearF._name);REC.save();nearF.classList.add('seen');updSeen();
     if(photoNames().every(n=>REC.seen.has(n))&&REC.done!==photoNames().length){REC.done=photoNames().length;compPending=true}
   }
+  if(giftReady&&!act&&!pending&&!window.lbOpen&&!gateUp&&card.hidden&&t>holdUntil-3000){giftReady=false;giftDue=false;startAct(null,t,false,'gift')}
   if(compPending&&!act&&!pending&&!window.lbOpen&&!gateUp){compPending=false;if(!rm)startAct(null,t,false,'complete');updSeen()}
   // where am I: progress line + "03 / 39", and the edge arrows (hidden at either end)
   {const span=maxP-minP||1,fr=Math.max(0,Math.min(1,(pos-minP)/span)),ph=live().filter(f=>!f.classList.contains('cend')),
@@ -546,18 +589,21 @@ const upd=t=>{
   if(act){ // reaction in progress; a clicked photo opens when it ends
     const p=(t-act.t0)/act.a.d,se=act.a.se||[],bs=act.bs;
     while(act.fired<se.length&&p>=se[act.fired][0])fire(se[act.fired++][1]);
-    if(bs){let k=-1;bs.forEach(([q],j)=>{if(p>=q)k=j});if(k!==act.bi){act.bi=k;if(k>=0){bub.textContent=bs[k][1];bub.classList.add('on')}}}
-    if(p>=1){const a=act.a,f=act.f,open=act.open;bub.classList.remove('on');anims=[];act=null;if(a.end)a.end();if(open&&f)items[+f.dataset.i].click();else if(dwell0)dwell0=t-2600}
-    else{const s=act.a.f(p);drawW(s,s.flip?-1:1);return}
+    if(bs){let k=-1;bs.forEach(([q],j)=>{if(p>=q)k=j});if(k!==act.bi){act.bi=k;if(k>=0){if(act.a.dlg)say(bs[k][1],t);else{bub.textContent=bs[k][1];bub.classList.add('on')}}}}
+    const at=act.a.at||[];while(act.fa<at.length&&p>=at[act.fa][0])at[act.fa++][1]();
+    if(p>=1){const a=act.a,f=act.f,open=act.open;bub.classList.remove('on');if(a.dlg)dlgOff=t+1500;anims=[];act=null;if(a.end)a.end();if(open&&f)items[+f.dataset.i].click();else if(dwell0)dwell0=t-2600}
+    else{bounce('');const s=act.a.f(p);drawW(s,s.flip?-1:1);return}
   }
   if(moving){
     // pixel walk cycle: stride, stand, other stride, stand. ~22px walked per frame, at most ~7fps; footstep on each stride
-    const k=(walked/22|0)%4;if(k!==wk&&t-wkT>140){wk=k;wkT=t;if(k===0||k===2)AU.se('step')}
+    const k=(walked/22|0)%4;if(k!==wk&&t-wkT>140){wk=k;wkT=t;if(k===0||k===2){AU.se('step');puff()}}
     drawW(WALK[wk],dir);
+    // a springy step: up on each stride, a little squash when the foot lands
+    const ph=Math.abs(Math.sin(walked/44*Math.PI)),b=ph*5;bounce(`translateY(${(-b).toFixed(1)}px) scale(${(1-ph*.03+(1-ph)*.04).toFixed(3)},${(1+ph*.04-(1-ph)*.05).toFixed(3)})`);
   }else{
     // idle: blink now and then; in front of a photo, look up at it for a while
     const idle=t-still,blink=t%3700<150,look=nearF&&!nearF.classList.contains('cend')&&idle%9000>1600&&idle%9000<5200;
-    drawW({h:blink?'b':look?'u':'f',hy:t%1800<900?0:1},dir); // slow breathing: the head dips 1px
+    bounce('');drawW({h:blink?'b':look?'u':'f',hy:t%1800<900?0:1},dir); // slow breathing: the head dips 1px
   }
 };
 
@@ -568,6 +614,7 @@ const labels=()=>{
   bSnd.textContent=sh?(sndOn?'♪ On':'♪ Off'):sndOn?'Sound On':'Sound Off';
   bTrk.textContent=sh?'♫ '+(AU.track+1):'♫ '+AU.tracks[AU.track].name;bTrk.title='BGM: '+AU.tracks[AU.track].name;
   bNight.textContent=night?(sh?'☀':'☀ Day'):(sh?'☾':'☾ Night');bNight.title=night?'照明をつける':'夜の美術館';
+  bCard.textContent=sh?'✉':'✉ Card';bCard.title='ミュージアムカード';
 };
 narrow.addEventListener?narrow.addEventListener('change',labels):narrow.addListener(labels);
 const setSnd=v=>{
@@ -578,20 +625,59 @@ const setSnd=v=>{
 const setAuto=v=>{auto=v;bAuto.classList.toggle('on',v);labels();if(v){holdUntil=0;autoTo=null;dwell0=0}};
 const setTrack=(k,save)=>{AU.setTrack(k);if(save){trkPick=AU.track;try{localStorage.setItem('nsGalleryTrack',trkPick)}catch(e){}}labels()};
 const isNightNow=()=>{const h=new Date().getHours();return h>=19||h<5};
+const hourTrack=()=>{const h=new Date().getHours();return h>=5&&h<10?2:h<16?0:h<19?1:3}; // morning piano, daytime jazz, evening bossa, night box
+let skyT=0;
+const sky=()=>{
+  const d=new Date(),h=d.getHours(),m=d.getMonth(),key=d.getFullYear()*1e4+(m+1)*100+d.getDate();
+  const tod=night?'night':h>=5&&h<10?'morning':h<16?'day':h<19?'evening':'day'; // switched to day by hand at night: daylight
+  const ssn=m<2||m===11?'winter':m<5?'spring':m<8?'summer':'autumn';
+  let r=key%97/97;const wx=r<.62?'clear':r<.8?'cloud':'rain'; // the same weather all day, a new one each day
+  cor.dataset.tod=tod;cor.dataset.ssn=ssn;cor.dataset.wx=ssn==='winter'&&wx==='rain'?'snow':wx;
+};
 const setNight=v=>{
   night=v;cor.classList.toggle('night',v);last0();
   gate.querySelector('.t3').textContent=v?'夜間開館中 — 夜の回廊を歩きます':'美術館モード — 写真の回廊を歩きます';
-  if(trkPick===null)AU.setTrack(v?3:(Math.random()*3|0)); // the night has its own music unless a track was chosen
+  if(trkPick===null)AU.setTrack(v?3:hourTrack()); // unless a track was chosen: the music follows the time of day
+  sky();
   labels();
 };
 const last0=()=>{};
 const photoNames=()=>live().filter(f=>f._name).map(f=>f._name);
+// ---- the museum card: visit stamps, the photos you have seen (an album that fills up) and the postcards you were given
+let giftDue=false,giftReady=false;
+const giveCard=()=>{
+  const all=live().filter(f=>f._name);if(!all.length)return;
+  const fresh=all.filter(f=>!REC.cards.includes(f._name)),f=pick(fresh.length?fresh:all);REC.card(f._name);bCard.classList.add('new');
+  if(rm)return;
+  const w=walkerEl.getBoundingClientRect(),b=bCard.getBoundingClientRect(),pc=document.createElement('div');pc.className='mpost';
+  pc.innerHTML=`<img src="${f._src}" alt=""><span>${f._name}</span>`;cor.append(pc);
+  const x0=w.left+w.width/2-34,y0=w.top-60,dx=b.left+b.width/2-34-x0,dy=b.top-y0-30;pc.style.left=x0+'px';pc.style.top=y0+'px';
+  pc.animate([{opacity:0,transform:'translateY(30px) scale(.2) rotate(-8deg)'},{opacity:1,transform:'translateY(-6px) scale(1.08) rotate(3deg)',offset:.14},{opacity:1,transform:'none',offset:.2},
+    {opacity:1,transform:'none',offset:.62},{opacity:0,transform:`translate(${dx}px,${dy}px) scale(.18) rotate(20deg)`}],{duration:2600,easing:'cubic-bezier(.5,0,.3,1)'}).onfinish=()=>{pc.remove();bCard.animate([{transform:'scale(1)'},{transform:'scale(1.25)'},{transform:'scale(1)'}],{duration:400})};
+};
+const openCard=()=>{
+  const all=live().filter(f=>f._name),seen=all.filter(f=>REC.seen.has(f._name)).length,days=REC.days.length,ten=days%10||(days?10:0),full=Math.max(0,Math.ceil(days/10)-1);
+  card.querySelector('.mc-s').textContent=`Visits ${REC.visits} · ${days} day${days===1?'':'s'}`+(full?` · ${full} card${full>1?'s':''} completed`:'');
+  const st=REC.days.slice(days-ten);
+  card.querySelector('.mc-st').innerHTML=Array.from({length:10},(_,i)=>st[i]?`<i class="on" style="--r:${(i*37%13)-6}deg"><b>${+st[i].slice(5,7)}/${+st[i].slice(8)}</b></i>`:'<i></i>').join('');
+  card.querySelector('.mc-h').textContent=`Album  ${seen} / ${all.length}   ·   Postcards ${new Set(REC.cards).size}`;
+  card.querySelector('.mc-g').innerHTML=all.map((f,i)=>REC.seen.has(f._name)||REC.cards.includes(f._name)
+    ?`<button data-k="${i}" class="${REC.cards.includes(f._name)?'pc':''}" title="${f._name}"><img src="${f._src}" alt="" loading="lazy"></button>`
+    :'<button class="no" disabled>?</button>').join('');
+  card.hidden=false;bCard.classList.remove('new');bCard.classList.add('on');stopAct();holdUntil=1e15;AU.se('tick');
+};
+const closeCard=()=>{if(card.hidden)return;card.hidden=true;bCard.classList.remove('on');hold()};
+card.addEventListener('click',e=>{
+  if(e.target.closest('.mc-x')||e.target===card){closeCard();return}
+  const b=e.target.closest('[data-k]');if(!b)return;
+  const f=live().filter(f=>f._name)[+b.dataset.k];closeCard();if(f){tgt=clamp(f.c-innerWidth/2);hint.classList.add('gone')}
+});
 const updSeen=()=>{const all=photoNames(),n=all.filter(x=>REC.seen.has(x)).length;
   seenEl.textContent=all.length&&n?(n>=all.length?`★ All ${all.length} seen`:`Seen ${n} / ${all.length}`):''};
 setSnd(sndOn);setAuto(true);
 const setCor=on=>{
   corOn=on;if(on&&!built)build();
-  if(!on){stopAct();AU.stop()}
+  if(!on){stopAct();AU.stop();card.hidden=true;bCard.classList.remove('on');dlg.classList.remove('on')}
   cor.classList.toggle('on',on);document.body.classList.toggle('in-cor',on);
   document.documentElement.style.overflow=on?'hidden':'';
   if(on){
@@ -605,7 +691,7 @@ const setCor=on=>{
 };
 const enter=withSound=>{
   if(!gateUp||gate.classList.contains('open'))return;
-  REC.visit();metPrev=REC.met(guide);REC.meet(guide);setSnd(withSound);if(withSound)AU.start();AU.se('open');
+  REC.visit();metPrev=REC.met(guide);REC.meet(guide);giftReady=false;giftDue=REC.stamp(today());if(giftDue&&rm){giftDue=false;giveCard()}setSnd(withSound);if(withSound)AU.start();AU.se('open');
   gate.classList.add('open');
   setTimeout(()=>{gate.classList.add('gone');gateUp=false;holdUntil=performance.now()+3600;byeDone=false;nextEvt=0;
     if(!rm)setTimeout(()=>{if(corOn&&!act)startAct(null,performance.now(),false,'hello')},500);
@@ -618,6 +704,7 @@ hud.addEventListener('click',e=>{
   if(b.dataset.m==='snd')setSnd(!sndOn);
   if(b.dataset.m==='trk'){setTrack(AU.track+1,true);if(!sndOn)setSnd(true)}
   if(b.dataset.m==='night'){nightPick=!night;setNight(nightPick);AU.se('click')}
+  if(b.dataset.m==='card')card.hidden?openCard():closeCard();
   if(b.dataset.m==='exit')setCor(false);
 });
 addEventListener('resize',()=>{if(built)measure()});
@@ -625,10 +712,11 @@ addEventListener('pagehide',()=>AU.stop());
 
 // input
 let dn=0,dx=0,mv=0,vel=0,vt=0;
-const ui=e=>gateUp||e.target.closest('.mhud,.gate,.nav-arr,.mcta');
+const ui=e=>gateUp||e.target.closest('.mhud,.gate,.nav-arr,.mcta,.mcard');
 arrL.addEventListener('click',()=>step(-1));arrR.addEventListener('click',()=>step(1));
 cor.addEventListener('wheel',e=>{
-  e.preventDefault();if(gateUp)return;
+  if(e.target.closest('.mcard'))return;
+  e.preventDefault();if(gateUp||!card.hidden)return;
   const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
   go(d*(e.deltaMode?32:1)*.8);
 },{passive:false});
@@ -654,7 +742,8 @@ cor.addEventListener('click',e=>{
 });
 addEventListener('keydown',e=>{
   if(!corOn||window.lbOpen)return;
-  if(e.key==='Escape'){setCor(false);return}
+  if(e.key==='Escape'){if(!card.hidden)closeCard();else setCor(false);return}
+  if(!card.hidden)return;
   if(gateUp){if(e.key==='Enter'){e.preventDefault();enter(sndOn)}return}
   const s={ArrowDown:1,ArrowRight:1,PageDown:1,' ':1,ArrowUp:-1,ArrowLeft:-1,PageUp:-1}[e.key];
   if(s){e.preventDefault();step(s)}
