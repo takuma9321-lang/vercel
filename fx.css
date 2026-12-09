@@ -26,6 +26,11 @@ nav{transition:background-color .5s,padding .5s,border-color .5s}
 /* gallery layout (gallery.html #grid.ed): flex rows of 2-3 photos, widths proportional to aspect ratio */
 #grid.ed{max-width:1500px;margin:0 auto;padding:0 clamp(0px,2.5vw,40px)}
 .ed-row{display:flex;align-items:flex-start;gap:clamp(10px,1.6vw,24px);margin-bottom:clamp(26px,4vw,64px)}
+.ed-row.ed-sep{align-items:center;justify-content:center;gap:0;margin:clamp(30px,6vw,90px) 0 clamp(40px,6vw,96px);font-size:9px;letter-spacing:.6em;color:rgba(255,255,255,.55)}
+.ed-sep::before,.ed-sep::after{content:"";flex:1;max-width:240px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22))}
+.ed-sep::after{background:linear-gradient(90deg,rgba(255,255,255,.22),transparent)}
+.ed-sep span{margin:0 0 0 clamp(18px,3vw,36px)}
+.ed-sep sup{font-size:7px;letter-spacing:.1em;margin:0 clamp(18px,3vw,36px) 0 2px;color:rgba(255,255,255,.3)}
 .ed-row.il{padding-left:8%}.ed-row.ir{padding-right:8%}
 .ed-row.solo.l{padding-left:12%}.ed-row.solo.r{justify-content:flex-end;padding-right:12%}
 .ed-cell{margin:0;min-width:0}

@@ -86,9 +86,13 @@ if(g){
       const MAX=m?2:3,WT=m?2.3:3.8;
       let j=0,k=0;
       while(j<list.length){
+        // in ALL, a quiet divider where one category ends and the next begins (rows never mix categories)
+        if(j>0&&list[j].cat!==list[j-1].cat){const c=CATS.find(c=>c.key===list[j].cat),sep=document.createElement('div');
+          sep.className='ed-row ed-sep';sep.setAttribute('role','separator');
+          sep.innerHTML=`<span>${c?c.label.toUpperCase():''}</span><sup>${list.filter(f=>f.cat===list[j].cat).length}</sup>`;g.append(sep);k=0}
         const row=document.createElement('div');row.className='ed-row';
         const grp=[list[j]],feat=!m&&k%6===5;let w=list[j].r;
-        if(!feat)while(grp.length<MAX&&j+grp.length<list.length&&w+list[j+grp.length].r<=WT){w+=list[j+grp.length].r;grp.push(list[j+grp.length])}
+        if(!feat)while(grp.length<MAX&&j+grp.length<list.length&&list[j+grp.length].cat===list[j].cat&&w+list[j+grp.length].r<=WT){w+=list[j+grp.length].r;grp.push(list[j+grp.length])}
         if(grp.length===1&&!m)row.classList.add('solo',k%2?'r':'l'); // single feature photo, offset left/right
         else if(!m&&k%3)row.classList.add(k%2?'il':'ir');            // some rows leave a margin on one side
         grp.forEach((c,n)=>{
