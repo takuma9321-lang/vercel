@@ -125,7 +125,7 @@ if(g){
     addEventListener('resize',()=>lay());
     // ambient glow: the colour of the photo nearest the middle of the screen seeps softly into the black around the grid
     if(!rm&&cells.some(f=>f.firstChild.dataset.tone)){
-      const amb=document.createElement('div');amb.className='amb';amb.innerHTML='<i></i><i></i>';document.body.prepend(amb);
+      const amb=document.createElement('div');amb.className='amb';amb.innerHTML='<i></i><i></i>';document.body.prepend(amb);document.body.classList.add('has-amb'); // the body's own black would cover the glow; the page black comes from <html>
       const [A,B]=amb.children;let front=A,shown='',tick=0;
       const set=col=>{
         if(col===shown)return;shown=col;
