@@ -329,17 +329,21 @@ if(gw){
     const btn=gw.closest('.gal-btn');let vis=false;
     if(btn&&!rm){
       new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(btn);
+      const lite=(b,txt,used)=>{
+        const c=[...gw.querySelectorAll('img.ok')].filter(i=>{if(used.has(i))return false;const r=i.getBoundingClientRect();if(!(r.left>b.left+4&&r.right<b.right-30))return false;return !txt.some(s=>r.right>s.left-10&&r.left<s.right+10&&r.bottom>s.top-8&&r.top<s.bottom+8)});
+        const i=c[Math.random()*c.length|0];if(!i)return;used.add(i);
+        const r=i.getBoundingClientRect(),l=document.createElement('img'),short=Math.random()<.4,dur=short?.75:1.7;
+        l.className='gal-lit'+(short?' short':'');l.src=i.src;l.alt='';
+        Object.assign(l.style,{left:(r.left-b.left-1)+'px',top:(r.top-b.top-1)+'px',width:r.width+'px',height:r.height+'px'});
+        l.style.setProperty('--dx',(-14*dur).toFixed(1)+'px'); // same drift as the wall (~14px/s)
+        btn.querySelector('.gal-shade').after(l);l.addEventListener('animationend',e=>{if(e.animationName==='galFlick')l.remove()});
+      };
       const flick=()=>{
-        setTimeout(flick,900+Math.random()*2600);
+        setTimeout(flick,350+Math.random()*1150);
         if(!vis||document.hidden)return;
         const txt=[...btn.querySelectorAll('span')].map(s=>s.getBoundingClientRect()); // keep the text readable: never light a tile right behind it
-        const b=btn.getBoundingClientRect(),c=[...gw.querySelectorAll('img.ok')].filter(i=>{const r=i.getBoundingClientRect();if(!(r.left>b.left+4&&r.right<b.right-30))return false;return !txt.some(s=>r.right>s.left-10&&r.left<s.right+10&&r.bottom>s.top-8&&r.top<s.bottom+8)});
-        const i=c[Math.random()*c.length|0];if(!i)return;
-        const r=i.getBoundingClientRect(),l=document.createElement('img');
-        l.className='gal-lit';l.src=i.src;l.alt='';
-        Object.assign(l.style,{left:(r.left-b.left-1)+'px',top:(r.top-b.top-1)+'px',width:r.width+'px',height:r.height+'px'});
-        l.style.setProperty('--dx',(-14*1.7).toFixed(1)+'px'); // same drift as the wall (~14px/s) during the 1.7s blink
-        btn.querySelector('.gal-shade').after(l);l.addEventListener('animationend',()=>l.remove(),{once:true});
+        const b=btn.getBoundingClientRect(),used=new Set(),n=Math.random()<.25?3:Math.random()<.45?2:1; // sometimes a burst of 2-3
+        for(let k=0;k<n;k++)setTimeout(()=>lite(b,txt,used),k*(60+Math.random()*160));
       };
       setTimeout(flick,1500);
     }
