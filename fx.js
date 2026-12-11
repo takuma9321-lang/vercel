@@ -222,16 +222,18 @@ if(items.length){
   m.addEventListener('touchend',e=>{const d=e.changedTouches[0].screenX-sx;if(d<-50)show(cur+1);if(d>50)show(cur-1)},{passive:true});
 }
 
-// aperture (iris) transition between pages: 7 blades open on load and close before leaving for another page.
-// The hole is a rotating heptagon; each blade's edge is drawn as a faint line running on past the corner.
+// aperture (iris) transition between pages: 11 rounded blades (like a high-end lens) open on load and close before leaving.
+// The hole's edges are arcs, so it reads as a soft polygon when open and turns rounder, almost a circle, as it stops down.
+// Each blade's edge is drawn as a faint line running on past the corner.
 const iris=$('.iris'),norm=p=>p.replace(/index\.html$/,'');
 const irisDraw=p=>{ // p: 0 = closed, 1 = fully open
-  const w=innerWidth,h=innerHeight,cx=w/2,cy=h/2,n=7,R=Math.hypot(w,h)/2/Math.cos(Math.PI/n)+2,r=R*p,rot=-1.1+p*1.1,L=R*2.4;
+  const w=innerWidth,h=innerHeight,cx=w/2,cy=h/2,n=11,R=Math.hypot(w,h)/2/Math.cos(Math.PI/n)+2,r=R*p,rot=-1.1+p*1.1,L=R*2.4;
+  const rho=r/(1-.55*p); // arc radius of each blade edge: r = a perfect circle (stopped down), larger = flatter (open)
   let hole='',edges='';
-  for(let k=0;k<n;k++){
-    const a=rot+k*2*Math.PI/n,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a),t=rot+(k-.5)*2*Math.PI/n+Math.PI/2;
-    hole+=(k?'L':'M')+x.toFixed(1)+' '+y.toFixed(1);
-    edges+=`M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(t)*L).toFixed(1)} ${(Math.sin(t)*L).toFixed(1)}`;
+  for(let k=0;k<=n;k++){
+    const a=rot+k*2*Math.PI/n,x=cx+r*Math.cos(a),y=cy+r*Math.sin(a);
+    hole+=k?`A${rho.toFixed(1)} ${rho.toFixed(1)} 0 0 1 ${x.toFixed(1)} ${y.toFixed(1)}`:`M${x.toFixed(1)} ${y.toFixed(1)}`;
+    if(k<n){const t=rot+(k-.5)*2*Math.PI/n+Math.PI/2;edges+=`M${x.toFixed(1)} ${y.toFixed(1)}l${(Math.cos(t)*L).toFixed(1)} ${(Math.sin(t)*L).toFixed(1)}`}
   }
   iris.setAttribute('viewBox',`0 0 ${w} ${h}`);
   iris.firstChild.setAttribute('d',`M0 0H${w}V${h}H0Z`+(r>.5?hole+'Z':''));
