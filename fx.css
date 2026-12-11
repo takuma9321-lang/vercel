@@ -87,6 +87,9 @@ nav{transition:background-color .5s,padding .5s,border-color .5s}
 .gal-row:nth-child(even){transform:translateX(calc(-.5*(var(--s) + var(--g))))}
 .gal-row img{width:var(--s);height:var(--s);margin-right:var(--g);display:block;background:#111;opacity:0;transition:opacity 1.2s}
 .gal-row img.ok{opacity:.6}
+/* flicker: a copy of one tile laid over the shade, drifting with the wall, blinking on like a failing tube */
+.gal-lit{position:absolute;pointer-events:none;object-fit:cover;opacity:0;animation:galFlick 1.7s linear both}
+@keyframes galFlick{0%{opacity:0;transform:translateX(0)}5%{opacity:.9}8%{opacity:.1}13%{opacity:.95}16%{opacity:.15}20%{opacity:.2}25%{opacity:1}70%{opacity:.95}100%{opacity:0;transform:translateX(var(--dx))}}
 .gal-count{display:block;margin-top:10px;font-size:8px;letter-spacing:.5em;color:#a8a8a8;text-transform:uppercase;text-align:center}
 .gal-count:empty{display:none}
 @keyframes galRun{to{transform:translateX(-50%)}}

@@ -323,8 +323,26 @@ if(gw){
       h+=`<div class="gal-row">${row+row}</div>`; // each row twice over: moving by half is seamless
     }
     gw.innerHTML=h;
-    const speed=()=>{const half=gw.scrollWidth/2;if(half>0)gw.style.animationDuration=(half/14).toFixed(1)+'s'}; // ~14px/s (tiles are tiny)
+    const speed=()=>{const half=gw.scrollWidth/2;if(half>0)gw.style.animationDuration=(half/14).toFixed(1)+'s'}; // ~14px/s (tiles are tiny; the flicker below assumes this speed)
     speed();addEventListener('resize',speed);
+    // like a failing fluorescent tube: now and then one tile inside the button flickers on, then fades back
+    const btn=gw.closest('.gal-btn');let vis=false;
+    if(btn&&!rm){
+      new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(btn);
+      const flick=()=>{
+        setTimeout(flick,900+Math.random()*2600);
+        if(!vis||document.hidden)return;
+        const txt=[...btn.querySelectorAll('span')].map(s=>s.getBoundingClientRect()); // keep the text readable: never light a tile right behind it
+        const b=btn.getBoundingClientRect(),c=[...gw.querySelectorAll('img.ok')].filter(i=>{const r=i.getBoundingClientRect();if(!(r.left>b.left+4&&r.right<b.right-30))return false;return !txt.some(s=>r.right>s.left-10&&r.left<s.right+10&&r.bottom>s.top-8&&r.top<s.bottom+8)});
+        const i=c[Math.random()*c.length|0];if(!i)return;
+        const r=i.getBoundingClientRect(),l=document.createElement('img');
+        l.className='gal-lit';l.src=i.src;l.alt='';
+        Object.assign(l.style,{left:(r.left-b.left-1)+'px',top:(r.top-b.top-1)+'px',width:r.width+'px',height:r.height+'px'});
+        l.style.setProperty('--dx',(-14*1.7).toFixed(1)+'px'); // same drift as the wall (~14px/s) during the 1.7s blink
+        btn.querySelector('.gal-shade').after(l);l.addEventListener('animationend',()=>l.remove(),{once:true});
+      };
+      setTimeout(flick,1500);
+    }
   };
   const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();build()}},{rootMargin:'800px 0px'});
   io.observe(gw.closest('.gal-gate')||gw);
