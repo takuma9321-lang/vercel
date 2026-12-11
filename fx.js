@@ -311,14 +311,23 @@ if(hero){
   }
 }
 
-// gallery entrance strip: fill with the strip photos twice so the loop is seamless
-const gt=$('.gal-track');
-if(gt){
-  const imgs=Array.from({length:10},(_,i)=>`<img src="images/strip/strip (${i+1}).webp" decoding="async" alt="">`).join(''); // small files: load all, so the strip has its real length
-  gt.innerHTML=imgs+imgs;
-  // constant speed (~80px/s) whatever the strip length or screen size
-  const speed=()=>{const half=gt.scrollWidth/2;if(half>0)gt.style.animationDuration=(half/80).toFixed(1)+'s'};
-  gt.querySelectorAll('img').forEach(i=>i.addEventListener('load',speed));addEventListener('resize',speed);speed();
+// gallery entrance: wall of square tiles (images/wall), 4 rows drifting left as one, built when it comes near
+const gw=$('.gal-wall');
+if(gw){
+  const n=+gw.dataset.n||0,R=4,k=Math.ceil(n/R),cnt=$('.gal-count');
+  if(cnt&&n)cnt.textContent=n+' works inside';
+  const build=()=>{
+    let h='';
+    for(let r=0;r<R;r++){
+      let row='';for(let c=0;c<k;c++){const i=(r*k+c)%n+1;row+=`<img src="images/wall/wall (${i}).webp" alt="" decoding="async" onload="this.classList.add('ok')">`}
+      h+=`<div class="gal-row">${row+row}</div>`; // each row twice over: moving by half is seamless
+    }
+    gw.innerHTML=h;
+    const speed=()=>{const half=gw.scrollWidth/2;if(half>0)gw.style.animationDuration=(half/30).toFixed(1)+'s'}; // ~30px/s
+    speed();addEventListener('resize',speed);
+  };
+  const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();build()}},{rootMargin:'800px 0px'});
+  io.observe(gw.closest('.gal-gate')||gw);
 }
 
 // AF-frame cursor (mouse only)

@@ -46,7 +46,8 @@ images/
   hero.jpg, profile.jpg, og-card.webp.png   未使用（リポジトリに残っているだけ）
   hero.webp, hero-blur.webp   トップのヒーロー（hero.jpg は未使用）
   index_pics/     `index_pics (N).webp`（N=1..10）トップの厳選
-  strip/          `strip (N).webp`（N=1..10）トップのギャラリー入口の帯
+  strip/          `strip (N).webp`（N=1..10）旧ギャラリー入口の帯（未使用）
+  wall/           `wall (N).webp`（正方形256px）トップのギャラリー入口の壁。make_wall.py が作る
   thumbs/         一覧用サムネイル（幅800px、quality 78）。`images/` 以下と同じ構成・同じ名前（例 `thumbs/works/cosplay/cosplay (1).webp`、`thumbs/index_pics/...`）。`update_gallery.py` が自動で作る・消す
   works/
     cosplay/      `cosplay (N).webp`（N=1..46、全部 WebP。42〜46 は 2026-12-09 追加、撮影データ無し）
@@ -81,7 +82,7 @@ Tailwind は **事前ビルド済みの `tw.css`**（2026-12-08 に CDN 版か�
 - ヒーローの文言（2026-12-11、ユーザー希望「FRAGMENTS って何？とならないように、スタイリッシュなまま親しみやすく」で C 案）: FRAGMENTS の下に `NS PHOTOGRAPHY · COSPLAY / PORTRAIT`（`.hero-sub`、スマホは字間を詰めて1行）と日本語 `撮影の一瞬を、かけらとして。`（`.hero-jp`、少し遅れてフェードイン）。名前の意味はユーザーも忘れたが「撮影の一瞬一瞬のかけら」の路線で OK とのこと。
 - 依頼への一言: トップとギャラリーの About に「撮影のご相談、お気軽にどうぞ →」（`.ab-cta`、request.html へ）、依頼ページの見出し下に「撮影のご相談、お気軽にどうぞ。」（`.rq-soft`）。
 - 開いた瞬間の演出: 絞り羽根が開くのと同時に写真がフェードイン、タイトル FRAGMENTS を1文字ずつ（`.ch`、0.08秒間隔）浮かび上がらせ、最後に Visual Portfolio。
-- ギャラリー入口: トップ下部の「Enter the Gallery」の背景に、ギャラリー写真の小さなサムネイル `images/strip/strip (1..10).webp`（高さ480px）が70秒で1周する帯（`.gal-gate` `.gal-track`、JS で2周分並べて途切れなくループ。ホバーで少し明るく）。帯の写真は遅延読み込みせず全部読み込み（遅延読み込みだと帯の長さが短く計算され、ほぼ止まって見えた）、帯の長さから約80px/秒になるよう JS で再生時間を設定。
+- ギャラリー入口（2026-12-12 作り直し、ユーザー希望「ここに入ればたくさん見れる感」）: トップ下部の「Enter the Gallery」の背景に、全作品（cosplay＋scenes、64枚）の正方形タイル `images/wall/wall (N).webp`（256px、quality 72、計約620KB）を4段に並べた壁 `.gal-wall`（`.gal-row`、偶数段は半タイルずらしたレンガ積み）が、1つのまとまりとして左へ約30px/秒で流れる（各段を2回並べて半分動かすとつながるループ）。上下左右の端はマスクでフェード。ボタンの下に「64 WORKS INSIDE」（`.gal-count`、`data-n` から）。近づいてから（IntersectionObserver、800px 手前）画像を読み込む。**写真を追加したら `update_gallery.py` のあとに `python make_wall.py`**（リポジトリ直下、`.gitignore` 済み。タイルを作り直し、index.html の `data-n` を更新）。旧 `images/strip/` は未使用（残っているだけ）。
 - `prefers-reduced-motion` では演出を止める。
 
 **gx.js**（ギャラリーのみ。`fx.js` の後に読み込む）

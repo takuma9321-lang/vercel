@@ -76,12 +76,17 @@ nav{transition:background-color .5s,padding .5s,border-color .5s}
 @keyframes chIn{to{opacity:1;transform:none}}
 .hero-sub{animation:subIn 1.2s 1.5s ease both}
 @keyframes subIn{from{opacity:0;transform:translateY(8px)}}
-/* gallery entrance strip */
-.gal-gate{position:relative;height:clamp(200px,30vw,340px);display:flex;align-items:center;justify-content:center;overflow:hidden}
-.gal-strip{position:absolute;inset:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}
-.gal-track{display:flex;gap:14px;height:100%;width:max-content;animation:galRun 70s linear infinite}
-.gal-track img{height:100%;width:auto;display:block;opacity:.38;transition:opacity .8s}
-.gal-gate:hover .gal-track img{opacity:.5}
+/* gallery entrance: a wall of square tiles drifting left (tiles made by make_wall.py) */
+.gal-gate{--gh:clamp(300px,42vw,520px);--g:8px;--s:calc((var(--gh) - 3*var(--g))/4);position:relative;height:var(--gh);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gal-strip{position:absolute;inset:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(transparent,#000 16%,#000 84%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent),linear-gradient(transparent,#000 16%,#000 84%,transparent);mask-composite:intersect}
+.gal-wall{display:flex;flex-direction:column;gap:var(--g);width:max-content;animation:galRun 120s linear infinite;will-change:transform}
+.gal-row{display:flex;height:var(--s)}
+.gal-row:nth-child(even){transform:translateX(calc(-.5*(var(--s) + var(--g))))}
+.gal-row img{width:var(--s);height:var(--s);margin-right:var(--g);display:block;object-fit:cover;background:#111;opacity:0;transition:opacity 1.2s}
+.gal-row img.ok{opacity:.34}
+.gal-gate:hover .gal-row img.ok{opacity:.48}
+.gal-count{display:block;margin-top:10px;font-size:8px;letter-spacing:.5em;color:#7a7a7a;text-transform:uppercase;text-align:center}
+.gal-count:empty{display:none}
 @keyframes galRun{to{transform:translateX(-50%)}}
 .hero-fade{position:absolute;left:0;right:0;bottom:0;height:32%;pointer-events:none;background:linear-gradient(to bottom,transparent,rgba(5,5,5,.55) 55%,#050505)}
 
@@ -99,7 +104,7 @@ nav{transition:background-color .5s,padding .5s,border-color .5s}
 
 @media (prefers-reduced-motion:reduce){
   .kb,.rec{animation:none}.iris{display:none}
-  .hero-px,.hero-sub,.hero-title .ch{animation:none;opacity:1;transform:none}.gal-track{animation:none}
+  .hero-px,.hero-sub,.hero-title .ch{animation:none;opacity:1;transform:none}.gal-wall{animation:none}
   .reveal,.fp{opacity:1;transform:none;filter:none;transition:none}
 }
 /* ambient glow: the tone of the photo in view seeps into the black around the gallery (two layers cross-fade) */
