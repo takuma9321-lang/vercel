@@ -85,13 +85,13 @@
     <main class="max-w-[1900px] mx-auto px-4 py-32">
         <div id="grid" data-dir="index_pics" data-count="10" data-tag="INDEX" class="columns-2 md:columns-3 lg:columns-4 gap-4 space-y-4"></div>
 
-        <!-- gallery entrance: a wall of square tiles (images/wall, made by make_wall.py) slowly drifting behind the button -->
+        <!-- gallery entrance: a button with a tight wall of tiny square tiles (images/wall, made by make_wall.py) drifting inside it -->
         <div class="gal-gate mt-32 reveal">
-            <div class="gal-strip" aria-hidden="true"><div class="gal-wall" data-n="64"></div></div>
-            <a href="gallery.html" class="group relative inline-block px-16 py-6 overflow-hidden border border-white/15 bg-black/60">
+            <a href="gallery.html" class="gal-btn group">
+                <div class="gal-strip" aria-hidden="true"><div class="gal-wall" data-n="64"></div></div>
+                <i class="gal-shade" aria-hidden="true"></i>
                 <span class="relative z-10 text-[9px] tracking-[0.6em] text-gray-300 group-hover:text-white transition-colors duration-700 uppercase font-normal">Enter the Gallery</span>
                 <span class="gal-count relative z-10"></span>
-                <div class="absolute inset-0 bg-white/[0.06] -translate-x-full group-hover:translate-x-0 transition-transform duration-1000 ease-in-out"></div>
             </a>
         </div>
     </main>

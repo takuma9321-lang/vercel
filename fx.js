@@ -311,10 +311,10 @@ if(hero){
   }
 }
 
-// gallery entrance: wall of square tiles (images/wall), 4 rows drifting left as one, built when it comes near
+// gallery entrance: wall of tiny square tiles (images/wall) inside the button, 5 rows drifting left as one, built when it comes near
 const gw=$('.gal-wall');
 if(gw){
-  const n=+gw.dataset.n||0,R=4,k=Math.ceil(n/R),cnt=$('.gal-count');
+  const n=+gw.dataset.n||0,R=5,k=Math.ceil(n/R),cnt=$('.gal-count');
   if(cnt&&n)cnt.textContent=n+' works inside';
   const build=()=>{
     let h='';
@@ -323,7 +323,7 @@ if(gw){
       h+=`<div class="gal-row">${row+row}</div>`; // each row twice over: moving by half is seamless
     }
     gw.innerHTML=h;
-    const speed=()=>{const half=gw.scrollWidth/2;if(half>0)gw.style.animationDuration=(half/30).toFixed(1)+'s'}; // ~30px/s
+    const speed=()=>{const half=gw.scrollWidth/2;if(half>0)gw.style.animationDuration=(half/14).toFixed(1)+'s'}; // ~14px/s (tiles are tiny)
     speed();addEventListener('resize',speed);
   };
   const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();build()}},{rootMargin:'800px 0px'});
