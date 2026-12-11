@@ -52,6 +52,7 @@ images/
     cosplay/      `cosplay (N).webp`（N=1..46、全部 WebP。42〜46 は 2026-12-09 追加、撮影データ無し）
     scenes/       `scenes (N).webp`（N=1..18、人物以外：街・建物・花・猫・雲海など。2026-12-08 追加、長辺 2048px）
 ```
+- ファビコン（2026-12-11、ユーザーが B 案＝11枚羽根の絞りマークを選択）: `favicon.svg`（黒地の角丸に白い絞り）、`favicon.ico`（16/32/48）、`apple-touch-icon.png`（180、角丸なし・iOS が丸める）。3ページの head に link を設定。
 - OGP: 3ページとも og:type / site_name / locale / url / title / description / image（幅・高さ・alt）と twitter:card（summary_large_image）・title・description・image、canonical、theme-color を設定。カードを作り直すときはファイル名を変える（X などは同じ URL の画像をしばらくキャッシュするため）。
 画像名は「スペースと括弧入り」。コマンドでは必ずパスを `"..."` で囲む。
 Tailwind は **事前ビルド済みの `tw.css`**（2026-12-08 に CDN 版から切り替え）。Lenis 1.0.34 は **`lenis.min.js` を自前で配信**（unpkg は使わない）。外部から読むのは Google Fonts だけ。
