@@ -88,22 +88,22 @@ nav{transition:background-color .5s,padding .5s,border-color .5s}
 .gal-row img{width:var(--s);height:var(--s);margin-right:var(--g);display:block;background:#111;opacity:0;transition:opacity 1.2s}
 .gal-row img.ok{opacity:.6}
 /* flicker: a copy of one tile laid over the shade, drifting with the wall (galDrift), blinking on like a failing neon tube
-   with a little glitch: RGB split (drop-shadows), sideways jolts (translate), contrast spikes */
+   with a little glitch: RGB split (drop-shadows) and contrast spikes (no sideways jolts: user didn't want them) */
 .gal-lit{position:absolute;pointer-events:none;object-fit:cover;opacity:0;animation:galFlick 1.7s linear both,galDrift 1.7s linear both}
 .gal-lit.short{animation-duration:.75s,.75s}
 @keyframes galDrift{to{transform:translateX(var(--dx))}}
 @keyframes galFlick{
- 0%{opacity:0;translate:0;filter:none}
- 4%{opacity:.95;translate:2px 0;filter:contrast(1.4) drop-shadow(2px 0 rgba(255,40,80,.75)) drop-shadow(-2px 0 rgba(60,220,255,.75))}
- 7%{opacity:.08;translate:0;filter:none}
- 11%{opacity:1;translate:-3px 0;filter:contrast(1.5) brightness(1.3) drop-shadow(3px 0 rgba(255,40,80,.7)) drop-shadow(-3px 0 rgba(60,220,255,.7))}
- 14%{opacity:.15;translate:0;filter:none}
+ 0%{opacity:0;filter:none}
+ 4%{opacity:.95;filter:contrast(1.4) drop-shadow(2px 0 rgba(255,40,80,.75)) drop-shadow(-2px 0 rgba(60,220,255,.75))}
+ 7%{opacity:.08;filter:none}
+ 11%{opacity:1;filter:contrast(1.5) brightness(1.3) drop-shadow(3px 0 rgba(255,40,80,.7)) drop-shadow(-3px 0 rgba(60,220,255,.7))}
+ 14%{opacity:.15;filter:none}
  19%{opacity:.25}
- 24%{opacity:1;translate:0;filter:brightness(1.25) drop-shadow(0 0 6px rgba(255,255,255,.55))}
+ 24%{opacity:1;filter:brightness(1.25) drop-shadow(0 0 6px rgba(255,255,255,.55))}
  60%{opacity:.95;filter:brightness(1.2) drop-shadow(0 0 5px rgba(255,255,255,.45))}
- 63%{opacity:.4;translate:2px 0;filter:drop-shadow(2px 0 rgba(255,40,80,.6)) drop-shadow(-2px 0 rgba(60,220,255,.6))}
- 66%{opacity:.95;translate:0;filter:brightness(1.2) drop-shadow(0 0 5px rgba(255,255,255,.45))}
- 100%{opacity:0;translate:0;filter:none}}
+ 63%{opacity:.4;filter:drop-shadow(2px 0 rgba(255,40,80,.6)) drop-shadow(-2px 0 rgba(60,220,255,.6))}
+ 66%{opacity:.95;filter:brightness(1.2) drop-shadow(0 0 5px rgba(255,255,255,.45))}
+ 100%{opacity:0;filter:none}}
 .gal-count{display:block;margin-top:10px;font-size:8px;letter-spacing:.5em;color:#a8a8a8;text-transform:uppercase;text-align:center}
 .gal-count:empty{display:none}
 @keyframes galRun{to{transform:translateX(-50%)}}

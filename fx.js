@@ -339,7 +339,7 @@ if(gw){
         btn.querySelector('.gal-shade').after(l);l.addEventListener('animationend',e=>{if(e.animationName==='galFlick')l.remove()});
       };
       const flick=()=>{
-        setTimeout(flick,350+Math.random()*1150);
+        setTimeout(flick,600+Math.random()*1900);
         if(!vis||document.hidden)return;
         const txt=[...btn.querySelectorAll('span')].map(s=>s.getBoundingClientRect()); // keep the text readable: never light a tile right behind it
         const b=btn.getBoundingClientRect(),used=new Set(),n=Math.random()<.25?3:Math.random()<.45?2:1; // sometimes a burst of 2-3
