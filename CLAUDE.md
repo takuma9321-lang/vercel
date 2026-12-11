@@ -41,7 +41,7 @@ vercel.json       キャッシュ設定（images/ は1日キャッシュ＋7日�
 images/
   profile.webp    About の写真（900px。profile.jpg は未使用）
   og-fragments.jpg  SNS 共有用カード（OGP、1200×630、2026-12-11 作成）。トップとギャラリー用：黒地に細い FRAGMENTS・REC・AF枠の角＋右に作品3枚（index_pics 1/4/9）
-  og-request.jpg    依頼ページ用（REQUEST・「撮影のご依頼は X の DM にて」＋ index_pics 10/8/6）
+  og-request-2.jpg  依頼ページ用（REQUEST・「撮影のご依頼は X の DM にて」＋ index_pics 10/8/3。6 は顔が見切れるのでユーザー希望で差し替え）
   og-card.jpg     旧 SNS 用（昔のサイトのスクショ。未使用）
   hero.jpg, profile.jpg, og-card.webp.png   未使用（リポジトリに残っているだけ）
   hero.webp, hero-blur.webp   トップのヒーロー（hero.jpg は未使用）
