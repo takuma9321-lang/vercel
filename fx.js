@@ -257,7 +257,10 @@ document.addEventListener('click',e=>{
   const u=new URL(a.href,location);
   if(u.origin!==location.origin)return;
   if(norm(u.pathname)===norm(location.pathname)){
-    if(u.hash&&lenis&&$(u.hash)){e.preventDefault();lenis.resize();lenis.scrollTo(u.hash)} // re-measure first, or it stops short of sections below late-loaded content
+    if(u.hash&&lenis&&$(u.hash)){e.preventDefault();lenis.resize();lenis.scrollTo(u.hash);return} // re-measure first, or it stops short of sections below late-loaded content
+    if(!u.hash||!$(u.hash)){ // a link to the page you are already on: no reload (it would start with the blades shut), just glide back to the top
+      e.preventDefault();if(lenis)lenis.scrollTo(0);else scrollTo({top:0,behavior:rm?'auto':'smooth'});
+    }
     return;
   }
   e.preventDefault();
