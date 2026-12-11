@@ -8,7 +8,7 @@
 - ホスティング: Vercel（GitHub連携で自動デプロイ。ビルド工程なし＝リポジトリのファイルをそのまま配信）
 - リポジトリ: https://github.com/takuma9321-lang/vercel.git ／ ブランチ `main`
 - ローカル: `D:\ドキュメント\ポートフォリオ`（Windows 11 / PowerShell）
-- `convert_to_webp.py` と `update_gallery.py` はリポジトリ直下に置いて実行する（自分の場所を基準に `images/` を探すため）。`.gitignore` で除外済みなのでコミットされない。
+- `convert_to_webp.py` と `update_gallery.py` はリポジトリ直下に置いて実行する（自分の場所を基準に `images/` を探すため）。`.gitignore` で除外済みなのでコミットされない。`make_wall.py` はコミットする（`.vercelignore` で非公開）。
 - 写真を追加する手順: `images/works/<ジャンル>/<ジャンル> (次の番号).jpg` を置く（例 `images/works/scenes/scenes (19).jpg`）→ `python convert_to_webp.py` → `python update_gallery.py` → 動作確認 → 写真と gallery.html をコミット。新しいジャンルはフォルダを作るだけで自動でタブに加わる。`convert_to_webp.py`（2026-12-08 版）は `images/index_pics` と `images/works/*` の JPG を WebP（quality 92）にし、変換済みの JPG を `_originals/<同じ構成>/` へ自動で移す（写真フォルダには WebP だけが残る）。
 - 元の JPG などの退避先: リポジトリ直下の `_originals/`（`.gitignore` / `.vercelignore` 済み。コミットも公開もされない）。旧 `images/gallery_pics` の中身もここに退避済み。
 - Node.js: 未確認（Tailwind 事前ビルドの前に `node -v` で確認する）
@@ -82,7 +82,7 @@ Tailwind は **事前ビルド済みの `tw.css`**（2026-12-08 に CDN 版か�
 - ヒーローの文言（2026-12-11、ユーザー希望「FRAGMENTS って何？とならないように、スタイリッシュなまま親しみやすく」で C 案）: FRAGMENTS の下に `NS PHOTOGRAPHY · COSPLAY / PORTRAIT`（`.hero-sub`、スマホは字間を詰めて1行）と日本語 `撮影の一瞬を、かけらとして。`（`.hero-jp`、少し遅れてフェードイン）。名前の意味はユーザーも忘れたが「撮影の一瞬一瞬のかけら」の路線で OK とのこと。
 - 依頼への一言: トップとギャラリーの About に「撮影のご相談、お気軽にどうぞ →」（`.ab-cta`、request.html へ）、依頼ページの見出し下に「撮影のご相談、お気軽にどうぞ。」（`.rq-soft`）。
 - 開いた瞬間の演出: 絞り羽根が開くのと同時に写真がフェードイン、タイトル FRAGMENTS を1文字ずつ（`.ch`、0.08秒間隔）浮かび上がらせ、最後に Visual Portfolio。
-- ギャラリー入口（2026-12-12 作り直し、ユーザー希望「ここに入ればたくさん見れる感」→「ボタンの中に収まるくらい、ぎゅっと」）: トップ下部の「Enter the Gallery」ボタン `.gal-btn`（幅 min(520px,86vw)、高さ 132〜168px）の中に、全作品（cosplay＋scenes、64枚）の小さな正方形タイル `images/wall/wall (N).webp`（256px、quality 72、計約620KB）を5段・すき間3pxで詰めた壁 `.gal-wall`（`.gal-row`、偶数段は半タイルずらし）が、1つのまとまりとして左へ約14px/秒で流れる（各段を2回並べて半分動かすとつながるループ）。文字の後ろは `.gal-shade`（中央 .94〜端 .62 の暗幕、タイルは不透明度 .6。ユーザー希望「文字が目立つように暗く」。ホバーで少し薄く）。文字の下に「64 WORKS INSIDE」（`.gal-count`、`data-n` から）。近づいてから（IntersectionObserver、800px 手前）画像を読み込む。**写真を追加したら `update_gallery.py` のあとに `python make_wall.py`**（リポジトリ直下、`.gitignore` 済み。タイルを作り直し、index.html の `data-n` を更新）。旧 `images/strip/` は未使用（残っているだけ）。
+- ギャラリー入口（2026-12-12 作り直し、ユーザー希望「ここに入ればたくさん見れる感」→「ボタンの中に収まるくらい、ぎゅっと」）: トップ下部の「Enter the Gallery」ボタン `.gal-btn`（幅 min(520px,86vw)、高さ 132〜168px）の中に、全作品（cosplay＋scenes、64枚）の小さな正方形タイル `images/wall/wall (N).webp`（256px、quality 72、計約620KB）を5段・すき間3pxで詰めた壁 `.gal-wall`（`.gal-row`、偶数段は半タイルずらし）が、1つのまとまりとして左へ約14px/秒で流れる（各段を2回並べて半分動かすとつながるループ）。文字の後ろは `.gal-shade`（中央 .94〜端 .62 の暗幕、タイルは不透明度 .6。ユーザー希望「文字が目立つように暗く」。ホバーで少し薄く）。文字の下に「64 WORKS INSIDE」（`.gal-count`、`data-n` から）。近づいてから（IntersectionObserver、800px 手前）画像を読み込む。タイルと枚数は `make_wall.py`（リポジトリ直下。**コミットする**が `.vercelignore` で公開しない）が作り、index.html の `data-n` を書き換える。**`update_gallery.py` の最後から自動で呼ぶ**（ユーザーが update_gallery.py の末尾に呼び出しを追加。単体でも `python make_wall.py` で実行可）。タイルが無い番号は表示しない（`onerror` で隠す）ので、枚数とタイルがずれても壊れた枠は出ない。ユーザー方針「写真を追加して push したら、なるべく勝手に合ってほしい。複雑な処理は前処理でも可」。旧 `images/strip/` は未使用（残っているだけ）。
 - `prefers-reduced-motion` では演出を止める。
 
 **gx.js**（ギャラリーのみ。`fx.js` の後に読み込む）

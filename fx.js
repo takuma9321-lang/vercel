@@ -319,7 +319,7 @@ if(gw){
   const build=()=>{
     let h='';
     for(let r=0;r<R;r++){
-      let row='';for(let c=0;c<k;c++){const i=(r*k+c)%n+1;row+=`<img src="images/wall/wall (${i}).webp" alt="" decoding="async" onload="this.classList.add('ok')">`}
+      let row='';for(let c=0;c<k;c++){const i=(r*k+c)%n+1;row+=`<img src="images/wall/wall (${i}).webp" alt="" decoding="async" onload="this.classList.add('ok')" onerror="this.style.display='none'">`}
       h+=`<div class="gal-row">${row+row}</div>`; // each row twice over: moving by half is seamless
     }
     gw.innerHTML=h;
