@@ -40,7 +40,9 @@ lenis.min.js      Lenis 1.0.34（自前配信）
 vercel.json       キャッシュ設定（images/ は1日キャッシュ＋7日間は古いものを出しつつ裏で更新、lenis.min.js は1年）
 images/
   profile.webp    About の写真（900px。profile.jpg は未使用）
-  og-card.jpg     SNS 共有用（1200px、67KB。og-card.webp.png は未使用）
+  og-fragments.jpg  SNS 共有用カード（OGP、1200×630、2026-12-11 作成）。トップとギャラリー用：黒地に細い FRAGMENTS・REC・AF枠の角＋右に作品3枚（index_pics 1/4/9）
+  og-request.jpg    依頼ページ用（REQUEST・「撮影のご依頼は X の DM にて」＋ index_pics 10/8/6）
+  og-card.jpg     旧 SNS 用（昔のサイトのスクショ。未使用）
   hero.jpg, profile.jpg, og-card.webp.png   未使用（リポジトリに残っているだけ）
   hero.webp, hero-blur.webp   トップのヒーロー（hero.jpg は未使用）
   index_pics/     `index_pics (N).webp`（N=1..10）トップの厳選
@@ -50,6 +52,7 @@ images/
     cosplay/      `cosplay (N).webp`（N=1..46、全部 WebP。42〜46 は 2026-12-09 追加、撮影データ無し）
     scenes/       `scenes (N).webp`（N=1..18、人物以外：街・建物・花・猫・雲海など。2026-12-08 追加、長辺 2048px）
 ```
+- OGP: 3ページとも og:type / site_name / locale / url / title / description / image（幅・高さ・alt）と twitter:card（summary_large_image）・title・description・image、canonical、theme-color を設定。カードを作り直すときはファイル名を変える（X などは同じ URL の画像をしばらくキャッシュするため）。
 画像名は「スペースと括弧入り」。コマンドでは必ずパスを `"..."` で囲む。
 Tailwind は **事前ビルド済みの `tw.css`**（2026-12-08 に CDN 版から切り替え）。Lenis 1.0.34 は **`lenis.min.js` を自前で配信**（unpkg は使わない）。外部から読むのは Google Fonts だけ。
 - **注意: Tailwind のクラスを HTML/JS に新しく書いても効かない**（`tw.css` に無いクラスは何も起きない）。新しい見た目は `fx.css` / `gx.css` に普通の CSS で書くのが基本。どうしても Tailwind のクラスを足したい場合は `tw.css` を作り直す。作り方: CDN 版（`<script src="https://cdn.tailwindcss.com">`）を一時的に入れたページをブラウザで開き、使う全クラスを並べた非表示の div を足して、CDN が `<style>` に書き出した CSS（`--tw-` を含むもの）をそのまま `tw.css` に保存する（2026-12-08 版は Tailwind v3.4.17、CDN の出力と長さ・ハッシュ一致を確認済み）。
