@@ -2,3 +2,5 @@ convert_to_webp.py
 node_modules/
 update_gallery.py
 _originals/
+
+scan_photos.py

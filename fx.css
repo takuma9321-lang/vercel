@@ -160,3 +160,15 @@ body.has-amb{background-color:transparent!important}
   #main-nav .space-x-12>:not([hidden])~:not([hidden]){margin-left:1.1rem}
   #main-nav .tracking-\[0\.4em\]{letter-spacing:.22em}
 }
+
+/* hero: who and what, plus what the name means (2026-12-11) */
+.hero-jp{margin-top:20px;font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:12px;letter-spacing:.35em;color:rgba(255,255,255,.72);text-shadow:0 2px 20px rgba(0,0,0,.8);animation:subIn 1.2s 1.9s ease both}
+@media (max-width:640px){.hero-txt .hero-sub{letter-spacing:.42em;font-size:8px}.hero-jp{font-size:10.5px;letter-spacing:.24em}}
+@media (prefers-reduced-motion:reduce){.hero-jp{animation:none}}
+/* a friendly nudge toward the request page */
+.ab-cta{font-family:'Noto Sans JP',sans-serif;font-size:12px;letter-spacing:.18em}
+.ab-cta a{color:rgba(255,255,255,.8);border-bottom:1px solid rgba(255,255,255,.25);padding-bottom:4px;transition:color .3s,border-color .3s}
+.ab-cta a:hover{color:#fff;border-color:#fff}
+.ab-cta span{display:inline-block;margin-left:.8em;transition:transform .3s}
+.ab-cta a:hover span{transform:translateX(4px)}
+.rq-soft{margin-top:1rem;font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:.8rem;letter-spacing:.25em;color:rgba(255,255,255,.55)}
