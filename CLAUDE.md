@@ -9,7 +9,7 @@
 - リポジトリ: https://github.com/takuma9321-lang/vercel.git ／ ブランチ `main`
 - ローカル: `D:\ドキュメント\ポートフォリオ`（Windows 11 / PowerShell）
 - `convert_to_webp.py` と `update_gallery.py` はリポジトリ直下に置いて実行する（自分の場所を基準に `images/` を探すため）。`.gitignore` で除外済みなのでコミットされない。`make_wall.py` はコミットする（`.vercelignore` で非公開）。
-- 写真を追加する手順: `images/works/<ジャンル>/<ジャンル> (次の番号).jpg` を置く（例 `images/works/scenes/scenes (19).jpg`）→ `python convert_to_webp.py` → `python update_gallery.py` → 動作確認 → 写真と gallery.html をコミット。新しいジャンルはフォルダを作るだけで自動でタブに加わる。`convert_to_webp.py`（2026-12-08 版）は `images/index_pics` と `images/works/*` の JPG を WebP（quality 92）にし、変換済みの JPG を `_originals/<同じ構成>/` へ自動で移す（写真フォルダには WebP だけが残る）。
+- 写真を追加する手順: `images/works/<ジャンル>/<ジャンル> (次の番号).jpg` を置く（例 `images/works/scenes/scenes (19).jpg`）→ `python convert_to_webp.py` → `python update_gallery.py` → 動作確認 → 写真と gallery.html をコミット。新しいジャンルはフォルダを作るだけで自動でタブに加わる。**名前を `<ジャンル> (番号)` にしないと表示されない**（2026-12-13、X から保存した `GpITT_-a4AMMUWu.jpg` のような名前のまま置いて出なかった）。写真を増やすと入口のタイルの並びがほぼ全部変わる（枚数で混ぜ方が変わるため。正常）。`convert_to_webp.py`（2026-12-08 版）は `images/index_pics` と `images/works/*` の JPG を WebP（quality 92）にし、変換済みの JPG を `_originals/<同じ構成>/` へ自動で移す（写真フォルダには WebP だけが残る）。
 - 元の JPG などの退避先: リポジトリ直下の `_originals/`（`.gitignore` / `.vercelignore` 済み。コミットも公開もされない）。旧 `images/gallery_pics` の中身もここに退避済み。
 - Node.js: 未確認（Tailwind 事前ビルドの前に `node -v` で確認する）
 - Python: Pillow 使用（`python -c "import PIL"` で確認できる）
@@ -28,7 +28,7 @@
 ## 構成
 ```
 index.html        トップ（ヒーロー + 厳選10枚 + About）
-gallery.html      作品アーカイブ（COSPLAY 46枚 + SCENES 18枚 + About）
+gallery.html      作品アーカイブ（COSPLAY 48枚 + SCENES 18枚 + About）
 request.html      撮影依頼ページ（ご依頼の方法 + DM 文面コピー + 撮影規約。2026-12-09 追加。依頼は X の DM のみ）
 fx.css / fx.js    両ページ共通（演出・グリッド生成・ライトボックス）
 gx.css / gx.js    ギャラリー専用（扉アイコン / 美術館モード）
@@ -51,7 +51,7 @@ images/
   wall/           `wall (N).webp`（正方形256px）トップのギャラリー入口の壁。make_wall.py が作る
   thumbs/         一覧用サムネイル（幅800px、quality 78）。`images/` 以下と同じ構成・同じ名前（例 `thumbs/works/cosplay/cosplay (1).webp`、`thumbs/index_pics/...`）。`update_gallery.py` が自動で作る・消す
   works/
-    cosplay/      `cosplay (N).webp`（N=1..46、全部 WebP。42〜46 は 2026-12-09 追加、撮影データ無し）
+    cosplay/      `cosplay (N).webp`（N=1..48、全部 WebP。42〜46 は 2026-12-09、47・48 は 2026-12-13 追加（X から保存したもの）、撮影データ無し）
     scenes/       `scenes (N).webp`（N=1..18、人物以外：街・建物・花・猫・雲海など。2026-12-08 追加、長辺 2048px）
 ```
 - ファビコン（2026-12-11、ユーザーが B 案＝11枚羽根の絞りマークを選択）: `favicon.svg`（黒地の角丸に白い絞り）、`favicon.ico`（16/32/48）、`apple-touch-icon.png`（180、角丸なし・iOS が丸める）。3ページの head に link を設定。
