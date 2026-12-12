@@ -315,15 +315,27 @@ if(hero){
 const gw=$('.gal-wall');
 if(gw){
   const n=+gw.dataset.n||0,R=5,k=Math.ceil(n/R);
-  const build=()=>{
+  // one "set" = k tiles per row. The set is repeated m times so that it is wider than the button (plus a tile for the
+  // brick offset), then the whole thing is doubled; sliding by half loops with no black gap at the right edge.
+  let m0=0;
+  const fill=()=>{
+    const btn=gw.closest('.gal-btn'),bw=btn?btn.clientWidth:innerWidth;
+    const s=parseFloat(getComputedStyle(btn||gw).getPropertyValue('--s'))||0;
+    const unit=gw.querySelector('.gal-row img')?gw.querySelector('.gal-row img').getBoundingClientRect().width+3:(s||32)+3;
+    const m=Math.max(1,Math.ceil((bw+2*unit)/(k*unit)));
+    if(m===m0&&gw.children.length)return;m0=m;
     let h='';
     for(let r=0;r<R;r++){
       let row='';for(let c=0;c<k;c++){const i=(r*k+c)%n+1;row+=`<img src="images/wall/wall (${i}).webp" alt="" decoding="async" onload="this.classList.add('ok')" onerror="this.style.display='none'">`}
-      h+=`<div class="gal-row">${row+row}</div>`; // each row twice over: moving by half is seamless
+      const set=row.repeat(m);h+=`<div class="gal-row">${set+set}</div>`;
     }
     gw.innerHTML=h;
-    const speed=()=>{const half=gw.scrollWidth/2;if(half>0)gw.style.animationDuration=(half/14).toFixed(1)+'s'}; // ~14px/s (tiles are tiny; the flicker below assumes this speed)
-    speed();addEventListener('resize',speed);
+    const half=gw.scrollWidth/2;if(half>0)gw.style.animationDuration=(half/14).toFixed(1)+'s'; // ~14px/s (tiles are tiny; the flicker below assumes this speed)
+  };
+  const build=()=>{
+    gw.innerHTML='<div class="gal-row"><img alt=""></div>';m0=0; // one probe tile to measure the real tile size
+    fill();
+    let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(fill,200)});
     // like a failing fluorescent tube: now and then one tile inside the button flickers on, then fades back
     const btn=gw.closest('.gal-btn');let vis=false;
     if(btn&&!rm){
