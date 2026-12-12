@@ -196,3 +196,5 @@ body.has-amb{background-color:transparent!important}
 .ab-cta span{display:inline-block;margin-left:.8em;transition:transform .3s}
 .ab-cta a:hover span{transform:translateX(4px)}
 .rq-soft{margin-top:1rem;font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:.8rem;letter-spacing:.25em;color:rgba(255,255,255,.55)}
+/* SCROLL cue: letter-spacing also adds space after the last letter, which pushed the text left of the line; pad the left by the same amount */
+.hero-cue span{padding-left:.4em}
