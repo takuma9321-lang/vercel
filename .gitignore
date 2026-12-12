@@ -4,3 +4,4 @@ update_gallery.py
 _originals/
 
 scan_photos.py
+pick_candidates.py
