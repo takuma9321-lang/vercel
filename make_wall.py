@@ -22,3 +22,9 @@ p=os.path.join(R,'index.html');t=open(p,encoding='utf-8').read()
 t=re.sub(r'(class="gal-wall"[^>]*data-n=")\d+',lambda m:m.group(1)+str(len(fs)),t)
 open(p,'w',encoding='utf-8').write(t)
 print(f'  ギャラリー入口のタイル: {len(fs)} 枚（images/wall、index.html の枚数も更新）')
+# ギャラリー入口のタイルと枚数（make_wall.py）も続けて更新
+import subprocess
+_mw = Path(__file__).resolve().parent / "make_wall.py"
+if _mw.exists():
+    subprocess.run([sys.executable, str(_mw)])
+    
