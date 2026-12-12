@@ -314,8 +314,7 @@ if(hero){
 // gallery entrance: wall of tiny square tiles (images/wall) inside the button, 5 rows drifting left as one, built when it comes near
 const gw=$('.gal-wall');
 if(gw){
-  const n=+gw.dataset.n||0,R=5,k=Math.ceil(n/R),cnt=$('.gal-count');
-  if(cnt&&n)cnt.textContent=n+' works inside';
+  const n=+gw.dataset.n||0,R=5,k=Math.ceil(n/R);
   const build=()=>{
     let h='';
     for(let r=0;r<R;r++){
