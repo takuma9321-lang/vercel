@@ -81,7 +81,7 @@ if(g){
       for(const e of items){const x=e.offsetLeft,b=e.offsetTop+e.offsetHeight+16;const c=cols.get(x);if(!c||b>c.b)cols.set(x,{x,w:e.offsetWidth,b})}
       const cs=[...cols.values()].sort((a,b)=>a.x-b.x),top=Math.min(...cs.map(c=>c.b)),bot=Math.max(...cs.map(c=>c.b)),T=Math.round(cs[0].w*.8);
       more.style.marginTop=-(g.offsetHeight-top)+'px';more.style.height=(bot-top+T)+'px';
-      const gate=$('.gal-gate');if(gate)gate.style.marginTop=-Math.round(T*.22)+'px'; // the button sits over the dark end of the fade
+      const gate=$('.gal-gate');if(gate)gate.style.marginTop=-Math.round(T*.5)+'px'; // the button sits over the dark end of the fade
       if(more.children.length!==cs.length){more.innerHTML='';cs.forEach((c,k)=>{const d=document.createElement('div');d.className='gm-col';
         for(let s=0;s<2;s++){const n=pick[(k*2+s)%pick.length];if(n)d.insertAdjacentHTML('beforeend',`<img src="images/thumbs/${P} (${n}).webp" alt="" loading="lazy" decoding="async" onerror="this.remove()">`)}
         more.append(d)})}
