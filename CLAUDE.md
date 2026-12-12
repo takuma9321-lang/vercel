@@ -121,6 +121,7 @@ Tailwind は **事前ビルド済みの `tw.css`**（2026-12-08 に CDN 版か�
     - `.cor3d` は `overflow:clip`（フォーカス移動などで中身がずれないように。hidden だとプログラムからスクロールできてしまい画面が崩れた）。
 
 **request.html**（撮影依頼ページ）
+- メニューの押せる範囲（全ページ共通、2026-12-13）: 見た目は変えず、fx.css の `#main-nav a::after`（透明、inset:-14px -8px）で当たり判定だけ広げている（高さ 11〜16px → 39〜44px）。padding で広げると HOME の下線がずれるのでこの方式。文字の大きさはユーザー希望で今のまま（小さい字を 10〜11px に上げる案は見送り）。
 - ヘッダー・フッターは他ページと同じ。メニューは全ページ Home / Gallery / Request / About（request から About は `index.html#about`）。スマホ幅（560px 以下）はメニューの間隔と字間を詰めて4項目を収めている（fx.css 末尾）。
 - 見た目は fx.css の `.rq-*`（Tailwind を使わず普通の CSS）。「X で DM を送る」は https://x.com/NS_Photograph、「DM の文面をコピー」は `#rq-copy` の `data-text` をクリップボードへ（使えないときは execCommand で代替）。
 - 撮影規約は、ユーザーが書いた規約を意味を変えずに言い回しだけ整えたもの（です・ます調）。規約の中身を変えるときは request.html を直接編集する。

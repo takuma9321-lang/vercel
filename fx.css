@@ -200,3 +200,6 @@ body.has-amb{background-color:transparent!important}
 .hero-cue span{padding-left:.4em}
 /* the arrow is drawn (SVG), not a text glyph, so it sits exactly on the line's center whatever font loads */
 .hero-cue .cue-arw{display:block;opacity:.8}
+/* larger tap area for the menu links without changing how they look (an invisible box around each link) */
+#main-nav a{position:relative}
+#main-nav a::after{content:"";position:absolute;inset:-14px -8px}
