@@ -65,6 +65,29 @@ if(g){
     return d;
   };
   if(!ed){for(const c of CATS)for(const i of c.O)g.append(make(c,i))}
+  // top page: under each masonry column, more photos carry on from where that column ends and fade to black
+  // toward the gallery button (a link to gallery.html). Photos: random thumbnails of data-more (count data-more-n,
+  // kept up to date by make_wall.py). Re-laid out whenever the grid changes size (photos loading, resizing).
+  const more=!ed&&$('.grid-more');
+  if(more){
+    g.style.position='relative';
+    const N=+more.dataset.moreN||0,P=more.dataset.more,pick=[];
+    for(let i=1;i<=N;i++)pick.push(i);
+    for(let i=pick.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pick[i],pick[j]]=[pick[j],pick[i]]}
+    let raf=0;
+    const lay=()=>{raf=0;
+      const items=[...g.children].filter(e=>e.offsetParent===g&&!e.classList.contains('gone'));if(!items.length)return;
+      const cols=new Map();
+      for(const e of items){const x=e.offsetLeft,b=e.offsetTop+e.offsetHeight+16;const c=cols.get(x);if(!c||b>c.b)cols.set(x,{x,w:e.offsetWidth,b})}
+      const cs=[...cols.values()].sort((a,b)=>a.x-b.x),top=Math.min(...cs.map(c=>c.b)),bot=Math.max(...cs.map(c=>c.b)),T=Math.round(cs[0].w*.8);
+      more.style.marginTop=-(g.offsetHeight-top)+'px';more.style.height=(bot-top+T)+'px';
+      if(more.children.length!==cs.length){more.innerHTML='';cs.forEach((c,k)=>{const d=document.createElement('div');d.className='gm-col';
+        for(let s=0;s<2;s++){const n=pick[(k*2+s)%pick.length];if(n)d.insertAdjacentHTML('beforeend',`<img src="images/thumbs/${P} (${n}).webp" alt="" loading="lazy" decoding="async" onerror="this.remove()">`)}
+        more.append(d)})}
+      cs.forEach((c,k)=>Object.assign(more.children[k].style,{left:c.x+'px',width:c.w+'px',top:(c.b-top)+'px',bottom:'0px'}));
+    };
+    const ro=new ResizeObserver(()=>{raf||(raf=requestAnimationFrame(lay))});ro.observe(g);
+  }
   else{
     // in-between density: rows of 2-3 photos sized by aspect ratio (equal height within a row),
     // with some editorial rhythm: side margins on some rows, a dropped photo now and then, a single feature photo every 6th row
