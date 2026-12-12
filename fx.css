@@ -104,8 +104,8 @@ nav{transition:background-color .5s,padding .5s,border-color .5s}
  63%{opacity:.4;filter:drop-shadow(2px 0 rgba(255,40,80,.6)) drop-shadow(-2px 0 rgba(60,220,255,.6))}
  66%{opacity:.95;filter:brightness(1.2) drop-shadow(0 0 5px rgba(255,255,255,.45))}
  100%{opacity:0;filter:none}}
-.gal-btn>span{font-size:13px!important;letter-spacing:.55em!important}
-@media (max-width:560px){.gal-btn>span{font-size:11px!important;letter-spacing:.45em!important}}
+.gal-btn>span{font-size:16px!important;letter-spacing:.5em!important}
+@media (max-width:560px){.gal-btn>span{font-size:13px!important;letter-spacing:.4em!important}}
 @keyframes galRun{to{transform:translateX(-50%)}}
 .hero-fade{position:absolute;left:0;right:0;bottom:0;height:32%;pointer-events:none;background:linear-gradient(to bottom,transparent,rgba(5,5,5,.55) 55%,#050505)}
 
