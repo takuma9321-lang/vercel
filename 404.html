@@ -27,14 +27,47 @@
         .af i:nth-child(3){left:0;bottom:0;border-width:0 0 1px 1px}.af i:nth-child(4){right:0;bottom:0;border-width:0 1px 1px 0}
         main{position:relative;text-align:center;padding:24px}
         .rec{font-size:10px;letter-spacing:.5em;padding-left:.5em;color:#8a8a8a;margin-bottom:34px;display:flex;align-items:center;justify-content:center;gap:10px}
-        .rec b{width:7px;height:7px;border-radius:50%;background:#e5484d;animation:blink 1.4s steps(1) infinite}
-        @keyframes blink{50%{opacity:0}}
-        /* RGB split on the text only (the site's glitch accent: red / cyan, no sideways shake) */
-        h1{font-weight:100;font-size:clamp(40px,9vw,96px);letter-spacing:.28em;padding-left:.28em;line-height:1;
-           text-shadow:2px 0 rgba(255,40,80,.75),-2px 0 rgba(60,220,255,.75);animation:sig 6s infinite}
-        @keyframes sig{0%,86%,100%{opacity:1;text-shadow:2px 0 rgba(255,40,80,.75),-2px 0 rgba(60,220,255,.75)}
-            88%{opacity:.35}89%{opacity:1;text-shadow:5px 0 rgba(255,40,80,.9),-5px 0 rgba(60,220,255,.9)}
-            91%{opacity:.6}92%{opacity:1}}
+        /* NO SIGNAL buzz: "vvt... vvt" - two short jolts, a pause, repeat (2.6s). Base: thin RGB split.
+           During a jolt: the word shakes, the red/cyan copies split wide and slices of them slide sideways. */
+        h1{position:relative;font-weight:100;font-size:clamp(40px,9vw,96px);letter-spacing:.28em;padding-left:.28em;line-height:1;color:#ededed;
+           text-shadow:2px 0 rgba(255,40,80,.7),-2px 0 rgba(60,220,255,.7);animation:buzz 2.6s infinite}
+        h1::before,h1::after{content:attr(data-t);position:absolute;inset:0;padding-left:.28em;pointer-events:none;opacity:0;text-shadow:none}
+        h1::before{color:rgba(255,40,80,.85);animation:sliceR 2.6s infinite}
+        h1::after{color:rgba(60,220,255,.85);animation:sliceC 2.6s infinite}
+        @keyframes buzz{
+          0%,100%{transform:none;opacity:1;filter:none}
+          1%{transform:translate(-4px,1px) skewX(-6deg);filter:brightness(1.6)}
+          2%{transform:translate(5px,-1px)}
+          3%{transform:translate(-3px,0);opacity:.55}
+          4%{transform:translate(2px,1px);opacity:1}
+          5.5%{transform:none;filter:none}
+          9%{transform:translate(6px,0) skewX(8deg);filter:brightness(1.7)}
+          10%{transform:translate(-5px,1px);opacity:.4}
+          11%{transform:translate(3px,-1px);opacity:1}
+          12%{transform:translate(-2px,0)}
+          13.5%{transform:none;filter:none}
+          60%{transform:none;opacity:1}61%{opacity:.75}62%{opacity:1}}
+        @keyframes sliceR{
+          0%,6%,8%,14%,100%{opacity:0;transform:none;clip-path:inset(0 0 0 0)}
+          1%{opacity:1;transform:translate(-9px,0);clip-path:inset(10% 0 62% 0)}
+          2.5%{opacity:1;transform:translate(7px,0);clip-path:inset(55% 0 20% 0)}
+          4%{opacity:1;transform:translate(-5px,0);clip-path:inset(30% 0 45% 0)}
+          9%{opacity:1;transform:translate(11px,0);clip-path:inset(62% 0 8% 0)}
+          10.5%{opacity:1;transform:translate(-8px,0);clip-path:inset(18% 0 58% 0)}
+          12%{opacity:1;transform:translate(6px,0);clip-path:inset(40% 0 35% 0)}}
+        @keyframes sliceC{
+          0%,6%,8%,14%,100%{opacity:0;transform:none;clip-path:inset(0 0 0 0)}
+          1.5%{opacity:1;transform:translate(8px,0);clip-path:inset(48% 0 28% 0)}
+          3%{opacity:1;transform:translate(-10px,0);clip-path:inset(5% 0 70% 0)}
+          4.5%{opacity:1;transform:translate(4px,0);clip-path:inset(70% 0 6% 0)}
+          9.5%{opacity:1;transform:translate(-12px,0);clip-path:inset(26% 0 48% 0)}
+          11%{opacity:1;transform:translate(9px,0);clip-path:inset(60% 0 14% 0)}
+          12.5%{opacity:1;transform:translate(-6px,0);clip-path:inset(12% 0 64% 0)}}
+        /* the rest of the screen flickers with each jolt */
+        main{animation:dim 2.6s infinite}
+        @keyframes dim{0%,100%,6%,14%{filter:none}1%,9%{filter:brightness(1.25) contrast(1.2)}3%,10.5%{filter:brightness(.7)}}
+        body::after{content:"";position:fixed;inset:-50%;background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1.2px);background-size:2px 2px;opacity:0;pointer-events:none;animation:snow 2.6s infinite,grain .25s steps(3) infinite}
+        @keyframes snow{0%,6%,8%,14%,100%{opacity:0}1%,4%,9%,12%{opacity:.35}2.5%,10.5%{opacity:.12}}
         .code{margin-top:26px;font-size:11px;letter-spacing:.6em;padding-left:.6em;color:#9a9a9a}
         .jp{margin-top:14px;font-size:13px;letter-spacing:.2em;color:#b5b5b5;font-weight:300}
         nav{margin-top:54px;display:flex;gap:34px;justify-content:center;flex-wrap:wrap}
@@ -42,14 +75,14 @@
         nav a:hover,nav a:focus-visible{color:#fff;border-color:#e6e6e6;outline:none}
         html{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
         ::selection{background:transparent}
-        @media (prefers-reduced-motion:reduce){body::before,h1,.rec b{animation:none}}
+        @media (prefers-reduced-motion:reduce){body::before,body::after,h1,h1::before,h1::after,main{animation:none}}
     </style>
 </head>
 <body>
     <div class="af" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     <main>
-        <p class="rec"><b></b>FRAGMENTS</p>
-        <h1>NO SIGNAL</h1>
+        <p class="rec">FRAGMENTS</p>
+        <h1 data-t="NO SIGNAL">NO SIGNAL</h1>
         <p class="code">404 — PAGE NOT FOUND</p>
         <p class="jp">お探しのページは見つかりませんでした。</p>
         <nav>

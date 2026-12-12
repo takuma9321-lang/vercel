@@ -37,7 +37,7 @@ gx.css / gx.js    ギャラリー専用（扉アイコン / 美術館モード�
 CLAUDE.md         このファイル（公開しない）
 tw.css            Tailwind（事前ビルド、約15KB）
 lenis.min.js      Lenis 1.0.34（自前配信）
-404.html          存在しない URL で Vercel が自動で出すページ（設定不要。2026-12-13）。「NO SIGNAL」＋色ずれ文字（赤/水色）＋AF枠の角＋HOME/GALLERY。どの階層でも出るのでパスは /… の絶対パス、fx.js 等は読まない単体ページ。noindex
+404.html          存在しない URL で Vercel が自動で出すページ（設定不要。2026-12-13）。「NO SIGNAL」＋AF枠の角＋HOME/GALLERY。2.6秒ごとに「ヴヴッ…ヴヴッ」と2回震える（ユーザー希望。文字の横ブレ＋傾き、赤/水色の複製 `h1::before/::after` を clip-path で帯状に切って横にずらす、画面の明暗とノイズ `body::after` も同期。404 は横ブレ OK）。赤い REC の点はユーザー希望で削除。どの階層でも出るのでパスは /… の絶対パス、fx.js 等は読まない単体ページ。noindex
 robots.txt / sitemap.xml  検索エンジン向け（2026-12-13）。**ページを増やしたら sitemap.xml に URL を足す**
 vercel.json       キャッシュ設定（images/ は1日キャッシュ＋7日間は古いものを出しつつ裏で更新、lenis.min.js は1年）
 images/
