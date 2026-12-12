@@ -200,8 +200,3 @@ body.has-amb{background-color:transparent!important}
 .hero-cue span{padding-left:.4em}
 /* the arrow is drawn (SVG), not a text glyph, so it sits exactly on the line's center whatever font loads */
 .hero-cue .cue-arw{display:block;opacity:.8}
-/* top page: photos continuing under the grid, fading to black toward the gallery button (laid out by fx.js) */
-.grid-more{display:block;position:relative;pointer-events:auto;-webkit-mask-image:linear-gradient(#000,rgba(0,0,0,.55) 30%,transparent);mask-image:linear-gradient(#000,rgba(0,0,0,.55) 30%,transparent)}
-.grid-more .gm-col{position:absolute;overflow:hidden}
-.grid-more img{display:block;width:100%;height:auto;margin-bottom:16px;opacity:.85;transition:opacity .6s}
-.grid-more:hover img{opacity:1}
