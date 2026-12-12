@@ -32,7 +32,7 @@ nav{transition:background-color .5s,padding .5s,border-color .5s}
 .ed-sep span{margin:0 0 0 clamp(18px,3vw,36px)}
 .ed-sep sup{font-size:7px;letter-spacing:.1em;margin:0 clamp(18px,3vw,36px) 0 2px;color:rgba(255,255,255,.3)}
 .ed-row.il{padding-left:8%}.ed-row.ir{padding-right:8%}
-.ed-row.solo.l{padding-left:12%}.ed-row.solo.r{justify-content:flex-end;padding-right:12%}
+.ed-row.solo{justify-content:center} /* single feature photo, centered (2026-12-13) */
 .ed-cell{margin:0;min-width:0}
 .ed-row.solo .ed-cell{flex:none;width:min(calc(64vh * var(--r)),60%)} /* single photo: max ~64% of screen height */
 .ed-cell.gone{display:none}
