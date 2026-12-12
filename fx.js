@@ -1,6 +1,8 @@
 (()=>{
 const $=s=>document.querySelector(s),pad=n=>String(n).padStart(2,'0');
 const rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// no copying / cutting page text (user wish); copies from form fields (request.html's copy-button fallback) still work
+for(const ev of ['copy','cut'])document.addEventListener(ev,e=>{if(!/^(TEXTAREA|INPUT)$/.test((e.target&&e.target.tagName)||''))e.preventDefault()});
 const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
 
 // smooth scroll

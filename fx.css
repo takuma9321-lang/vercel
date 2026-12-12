@@ -203,3 +203,8 @@ body.has-amb{background-color:transparent!important}
 /* larger tap area for the menu links without changing how they look (an invisible box around each link) */
 #main-nav a{position:relative}
 #main-nav a::after{content:"";position:absolute;inset:-14px -8px}
+/* no text selection / copying across the site (user wish), and no blue selection or tap highlight.
+   Form fields stay selectable: request.html's copy button falls back to a hidden textarea. */
+html{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+textarea,input{-webkit-user-select:text;user-select:text}
+::selection{background:transparent}
