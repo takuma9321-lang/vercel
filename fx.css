@@ -209,6 +209,6 @@ html{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:trans
 textarea,input{-webkit-user-select:text;user-select:text}
 ::selection{background:transparent}
 
-/* line from the featured works down to the gallery button (same look as the hero SCROLL line, no text) 2026-12-13 */
-.gal-cue{display:flex;justify-content:center;margin-top:72px}.gal-cue i{display:block;width:1px;height:90px;background:linear-gradient(#777,rgba(255,255,255,.25),transparent)}.gal-cue+.gal-gate{margin-top:40px}
+/* line from the featured works down to the gallery button (no text; faint at top, brightest at the button) 2026-12-13 */
+.gal-cue{display:flex;justify-content:center;margin-top:72px}.gal-cue i{display:block;width:1px;height:90px;background:linear-gradient(transparent,rgba(255,255,255,.25),#777)}.gal-cue+.gal-gate{margin-top:40px}
 @media (max-width:560px){.gal-cue{margin-top:56px}.gal-cue i{height:70px}.gal-cue+.gal-gate{margin-top:28px}}
