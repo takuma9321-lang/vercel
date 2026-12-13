@@ -190,12 +190,6 @@ body.has-amb{background-color:transparent!important}
 @media (max-width:640px){.hero-txt .hero-sub{letter-spacing:.42em;font-size:8px}.hero-jp{font-size:10.5px;letter-spacing:.24em}}
 @media (prefers-reduced-motion:reduce){.hero-jp{animation:none}}
 /* a friendly nudge toward the request page */
-.ab-cta{font-family:'Noto Sans JP',sans-serif;font-size:12px;letter-spacing:.18em}
-.ab-cta a{color:rgba(255,255,255,.8);border-bottom:1px solid rgba(255,255,255,.25);padding-bottom:4px;transition:color .3s,border-color .3s}
-.ab-cta a:hover{color:#fff;border-color:#fff}
-.ab-cta span{display:inline-block;margin-left:.8em;transition:transform .3s}
-.ab-cta a:hover span{transform:translateX(4px)}
-.rq-soft{margin-top:1rem;font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:.8rem;letter-spacing:.25em;color:rgba(255,255,255,.55)}
 /* SCROLL cue: letter-spacing also adds space after the last letter, which pushed the text left of the line; pad the left by the same amount */
 .hero-cue span{padding-left:.4em}
 /* the arrow is drawn (SVG), not a text glyph, so it sits exactly on the line's center whatever font loads */
