@@ -86,7 +86,7 @@ if(g){
       g.querySelectorAll('.ed-row').forEach(r=>r.remove());
       const list=cells.filter(f=>cur==='all'||f.cat===cur);
       const MAX=m?2:3,WT=m?2.3:3.8;
-      let j=0,k=0;
+      let j=0,k=0,prevSolo=false;
       while(j<list.length){
         // in ALL, a quiet divider where one category ends and the next begins (rows never mix categories)
         if(j>0&&list[j].cat!==list[j-1].cat){const c=CATS.find(c=>c.key===list[j].cat),sep=document.createElement('div');
@@ -95,6 +95,14 @@ if(g){
         const row=document.createElement('div');row.className='ed-row';
         const grp=[list[j]],feat=!m&&k%6===5;let w=list[j].r;
         if(!feat)while(grp.length<MAX&&j+grp.length<list.length&&list[j+grp.length].cat===list[j].cat&&w+list[j+grp.length].r<=WT){w+=list[j+grp.length].r;grp.push(list[j+grp.length])}
+        // phone: avoid a run of full-width landscape rows. After one lone landscape, pull a portrait from the next few
+        // photos (same category) up beside this landscape; if there is none, put two landscapes side by side
+        if(m&&prevSolo&&grp.length===1&&list[j].r>1.1){
+          for(let t=j+1;t<Math.min(list.length,j+6)&&list[t].cat===list[j].cat;t++)
+            if(list[t].r<=1.1&&w+list[t].r<=WT){const[x]=list.splice(t,1);list.splice(j+1,0,x);grp.push(x);w+=x.r;break}
+          if(grp.length===1&&j+1<list.length&&list[j+1].cat===list[j].cat&&list[j+1].r>1.1){grp.push(list[j+1]);w+=list[j+1].r}
+        }
+        prevSolo=m&&grp.length===1&&grp[0].r>1.1;
         if(grp.length===1&&!m)row.classList.add('solo',k%2?'r':'l'); // single feature photo, offset left/right
         else if(!m&&k%3)row.classList.add(k%2?'il':'ir');            // some rows leave a margin on one side
         grp.forEach((c,n)=>{
@@ -171,7 +179,7 @@ if(items.length){
   let cur=0,isOpen=false;
   Object.defineProperty(window,'lbOpen',{get:()=>isOpen});
   let L=items; // photos currently shown (missing ones skipped)
-  const live=()=>items.filter(it=>it.isConnected&&!it.classList.contains('gone')); // skip missing photos and other tabs
+  const live=()=>items.filter(it=>it.isConnected&&!it.classList.contains('gone')).sort((a,b)=>a.compareDocumentPosition(b)&4?-1:1); // skip missing photos and other tabs; in on-screen order
   const src=i=>L[(i+L.length)%L.length].querySelector('img').src;
   let busy=false;
   let swapTok=0;
