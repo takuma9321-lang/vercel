@@ -226,3 +226,5 @@ textarea,input{-webkit-user-select:text;user-select:text}
 .pf-tags{align-items:flex-start}
 /* About の自分の写真：スマホでは小さめにして中央へ（2026-12-14、ユーザー「スマホで画像がデカすぎる」）。PC は今まで通り */
 @media (max-width:767px){#about .ab-photo{width:58%;max-width:240px;margin:0 auto}#about .grid{gap:3.5rem}}
+/* phone: lone landscape rows are 84% wide and alternate left / right (2026-12-14, user wish) */
+@media (max-width:767px){.ed-row.mo-off .ed-cell{flex:0 0 84%!important}.ed-row.mo-r{justify-content:flex-end}.ed-row.mo-l{justify-content:flex-start}}

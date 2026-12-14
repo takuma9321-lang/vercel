@@ -86,7 +86,7 @@ if(g){
       g.querySelectorAll('.ed-row').forEach(r=>r.remove());
       const list=cells.filter(f=>cur==='all'||f.cat===cur);
       const MAX=m?2:3,WT=m?2.3:3.8;
-      let j=0,k=0,prevSolo=false;
+      let j=0,k=0,prevSolo=false,soloN=0;
       while(j<list.length){
         // in ALL, a quiet divider where one category ends and the next begins (rows never mix categories)
         if(j>0&&list[j].cat!==list[j-1].cat){const c=CATS.find(c=>c.key===list[j].cat),sep=document.createElement('div');
@@ -103,6 +103,7 @@ if(g){
           if(grp.length===1&&j+1<list.length&&list[j+1].cat===list[j].cat&&list[j+1].r>1.1){grp.push(list[j+1]);w+=list[j+1].r}
         }
         prevSolo=m&&grp.length===1&&grp[0].r>1.1;
+        if(prevSolo){row.classList.add('mo-off',(soloN++)%2?'mo-r':'mo-l')} // phone: a lone landscape sits a little smaller, nudged left / right in turn
         if(grp.length===1&&!m)row.classList.add('solo',k%2?'r':'l'); // single feature photo, offset left/right
         else if(!m&&k%3)row.classList.add(k%2?'il':'ir');            // some rows leave a margin on one side
         grp.forEach((c,n)=>{
