@@ -228,3 +228,5 @@ textarea,input{-webkit-user-select:text;user-select:text}
 @media (max-width:767px){#about .ab-photo{width:58%;max-width:240px;margin:0 auto}#about .grid{gap:3.5rem}}
 /* phone: lone landscape rows are 84% wide and alternate left / right (2026-12-14, user wish) */
 @media (max-width:767px){.ed-row.mo-off .ed-cell{flex:0 0 84%!important}.ed-row.mo-r{justify-content:flex-end}.ed-row.mo-l{justify-content:flex-start}}
+/* SCROLL line: same tones as the gallery cue line (.gal-cue), bright end at the SCROLL label (2026-12-15) */
+.hero-cue .cue-line{display:block;width:1px;height:64px;background:linear-gradient(#777,rgba(255,255,255,.25),transparent)}
