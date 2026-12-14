@@ -224,3 +224,5 @@ textarea,input{-webkit-user-select:text;user-select:text}
 .pf-first{margin-top:0}
 .pf-chars li small{color:rgba(255,255,255,.45)}
 .pf-tags{align-items:flex-start}
+/* About の自分の写真：スマホでは小さめにして中央へ（2026-12-14、ユーザー「スマホで画像がデカすぎる」）。PC は今まで通り */
+@media (max-width:767px){#about .ab-photo{width:58%;max-width:240px;margin:0 auto}#about .grid{gap:3.5rem}}

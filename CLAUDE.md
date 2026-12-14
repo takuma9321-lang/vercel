@@ -42,7 +42,7 @@ lenis.min.js      Lenis 1.0.34（自前配信）
 robots.txt / sitemap.xml  検索エンジン向け（2026-12-13）。**ページを増やしたら sitemap.xml に URL を足す**
 vercel.json       キャッシュ設定（images/ は1日キャッシュ＋7日間は古いものを出しつつ裏で更新、lenis.min.js は1年）
 images/
-  profile.webp    About の写真（900px）
+  profile.webp    About の写真（900px）。スマホ幅（767px 以下）では `.ab-photo` で幅 58%・最大 240px・中央寄せ（2026-12-14、ユーザー「スマホで画像がデカすぎる」）。PC はそのまま
   og-fragments.jpg  SNS 共有用カード（OGP、1200×630、2026-12-11 作成）。トップとギャラリー用：黒地に細い FRAGMENTS・REC・AF枠の角＋右に作品3枚（index_pics 1/4/9）
   og-request-2.jpg  依頼ページ用（REQUEST・「撮影のご依頼は X の DM にて」＋ index_pics 10/8/3。6 は顔が見切れるのでユーザー希望で差し替え）
   og-card.jpg     旧 SNS 用（昔のサイトのスクショ。未使用、70KB）
