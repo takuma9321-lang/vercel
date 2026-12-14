@@ -206,3 +206,18 @@ textarea,input{-webkit-user-select:text;user-select:text}
 /* line from the featured works down to the gallery button (no text; faint at top, brightest at the button) 2026-12-13 */
 .gal-cue{display:flex;justify-content:center;margin-top:72px}.gal-cue i{display:block;width:1px;height:90px;background:linear-gradient(transparent,rgba(255,255,255,.25),#777)}.gal-cue+.gal-gate{margin-top:40px}
 @media (max-width:560px){.gal-cue{margin-top:56px}.gal-cue i{height:70px}.gal-cue+.gal-gate{margin-top:28px}}
+
+/* profile.html: 人となりのページ（About からだけリンク。2026-12-14） */
+.pf-h{margin:3rem 0 0;font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:.9rem;letter-spacing:.22em;color:#fff}
+.pf-h:first-of-type{margin-top:0}
+.pf-sub{margin:1.6rem 0 .8rem;font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:.68rem;letter-spacing:.3em;color:rgba(255,255,255,.38)}
+.pf-tags{display:flex;flex-wrap:wrap;gap:.55rem;margin:0;padding:0;list-style:none}
+.pf-tags li{border:1px solid rgba(255,255,255,.14);padding:.5rem .95rem;font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:.76rem;letter-spacing:.08em;line-height:1.5;color:rgba(255,255,255,.78)}
+.pf-chars li small{display:block;margin-top:.15rem;font-size:.62rem;letter-spacing:.1em;color:rgba(255,255,255,.4)}
+.ab-more{font-family:'Montserrat','Noto Sans JP',sans-serif;font-size:10px;letter-spacing:.35em;text-transform:uppercase}
+.ab-more a{color:rgba(255,255,255,.75);border-bottom:1px solid rgba(255,255,255,.25);padding-bottom:4px;transition:color .3s,border-color .3s}
+.ab-more a:hover{color:#fff;border-color:#fff}
+.ab-more span{display:inline-block;margin-left:.8em;transition:transform .3s}
+.ab-more a:hover span{transform:translateX(4px)}
+@media (max-width:560px){.pf-tags li{font-size:.72rem;padding:.45rem .8rem}}
+.pf-gap{margin-bottom:1rem}
