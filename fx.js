@@ -256,11 +256,30 @@ const irisRun=(from,to,ms,ease,done)=>{
   requestAnimationFrame(f);
 };
 const easeIO=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2,easeIn=k=>k*k*k;
+// focal-plane ("sensor") shutter: two curtains of 5 horizontal blades that travel top to bottom, like a camera's
+// mechanical shutter. Leaving: the second curtain's blades fan down from the top and cover the page.
+// Arriving: the first curtain's blades fold down to the bottom, uncovering the page from the top.
+// Each page change picks the iris or the sensor shutter at random; the next page opens with the same one (sessionStorage).
+const FPN=5;let fps=null;
+const fpsMake=()=>{if(fps)return fps;fps=document.createElement('div');fps.className='fps';fps.setAttribute('aria-hidden','true');
+  for(let i=0;i<FPN;i++)fps.appendChild(document.createElement('i'));document.body.appendChild(fps);return fps};
+const fpsDraw=(dir,p)=>{ // dir 'close': p 0 = open (blades stacked above the top) .. 1 = covered; 'open': p 0 = covered .. 1 = open (stacked below)
+  const H=innerHeight,sh=H/FPN;
+  [...fps.children].forEach((b,i)=>{const y=dir==='close'?-sh*1.2+(i*sh+sh*1.2)*p:i*sh+(H-i*sh)*p;b.style.transform=`translate3d(0,${y.toFixed(1)}px,0)`});
+};
+const fpsRun=(dir,ms,ease,done)=>{
+  fpsMake();fps.style.display='block';const t0=performance.now();
+  const f=t=>{const k=Math.min(1,(t-t0)/ms);fpsDraw(dir,ease(k));if(k<1)requestAnimationFrame(f);else{if(dir==='open')fps.style.display='none';done&&done()}};
+  requestAnimationFrame(f);
+};
+const easeOut=k=>1-Math.pow(1-k,3);
+let shut='iris';try{shut=sessionStorage.getItem('nsShutter')||(Math.random()<.5?'iris':'fps')}catch(e){}
 if(iris){
   iris.style.animation='none'; // the script runs, so drop the CSS safety timeout
   if(rm)iris.style.display='none';
+  else if(shut==='fps'){fpsMake();fpsDraw('open',0);fps.style.display='block';iris.style.display='none';setTimeout(()=>fpsRun('open',620,easeOut),140)}
   else{irisDraw(0);setTimeout(()=>irisRun(0,1,950,easeIO),60)}
-  addEventListener('pageshow',e=>{if(e.persisted)iris.style.display='none'});
+  addEventListener('pageshow',e=>{if(e.persisted){iris.style.display='none';if(fps)fps.style.display='none'}});
 }
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[href]');
@@ -276,7 +295,9 @@ document.addEventListener('click',e=>{
   }
   e.preventDefault();
   if(rm||!iris){location.href=a.href;return}
-  irisRun(1,0,560,easeIn,()=>{location.href=a.href});
+  const next=Math.random()<.5?'iris':'fps';try{sessionStorage.setItem('nsShutter',next)}catch(e){}
+  if(next==='fps')fpsRun('close',380,easeIn,()=>setTimeout(()=>{location.href=a.href},60));
+  else irisRun(1,0,560,easeIn,()=>{location.href=a.href});
 });
 
 // hero parallax: the photo drifts at ~0.4x scroll speed and fades into a pre-blurred copy (opacity only, no live blur);
