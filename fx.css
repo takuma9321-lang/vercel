@@ -233,12 +233,21 @@ textarea,input{-webkit-user-select:text;user-select:text}
 @media (max-width:767px){.ed-row.mo-off .ed-cell{flex:0 0 84%!important}.ed-row.mo-r{justify-content:flex-end}.ed-row.mo-l{justify-content:flex-start}}
 /* SCROLL line: same tones as the gallery cue line (.gal-cue), bright end at the SCROLL label (2026-12-15) */
 .hero-cue .cue-line{display:block;width:1px;height:64px;background:linear-gradient(#777,rgba(255,255,255,.25),transparent)}
-/* corner glow (fx.js "corner glow"): faint mist-blue light at the left and right edges, the middle of the screen stays black */
-.cg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.6s ease}
+/* corner glow (fx.js "corner glow"): faint mist-blue lights at the left and right edges, the middle of the screen stays black */
+.cg{position:fixed;top:0;left:0;right:0;height:100vh;z-index:-1;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.6s ease}
 .cg.vis{opacity:1}
-.cg i{position:absolute;top:0;width:84vw;height:200vh;opacity:.36;will-change:transform;background:radial-gradient(closest-side,#6f848c,rgba(111,132,140,.33) 40%,rgba(111,132,140,.05) 72%,transparent) 0 0/100% 100vh repeat-y}
+.cg b{position:absolute;top:0;width:84vw;height:90vh;will-change:transform}
 .cg .cl{left:-46vw}
 .cg .cr{right:-46vw}
+.cg i{position:absolute;inset:0;opacity:.36;background:radial-gradient(closest-side,rgba(111,132,140,1.000) 0%,rgba(111,132,140,0.887) 10%,rgba(111,132,140,0.697) 20%,rgba(111,132,140,0.485) 30%,rgba(111,132,140,0.297) 40%,rgba(111,132,140,0.160) 50%,rgba(111,132,140,0.075) 60%,rgba(111,132,140,0.030) 70%,rgba(111,132,140,0.010) 80%,rgba(111,132,140,0.003) 90%,rgba(111,132,140,0));animation:cgIdle 13s ease-in-out infinite alternate}
+.cg b:nth-child(2) i{animation-duration:17s;animation-delay:-6s}
+.cg b:nth-child(3) i{animation-duration:15s;animation-delay:-9s}
+.cg b:nth-child(4) i{animation-duration:19s;animation-delay:-3s}
+.cg:not(.vis) i{animation-play-state:paused}
+@keyframes cgIdle{from{transform:translate3d(-2%,-3%,0) scale(.95);opacity:.27}to{transform:translate3d(2%,3%,0) scale(1.06);opacity:.38}}
+/* Home: the hero ends in black, so the light may only appear gradually below it (this veil scrolls with the page, above .cg) */
+#hero+main{position:relative}
+#hero+main::before{content:"";position:absolute;top:0;left:50%;width:100vw;margin-left:-50vw;height:70vh;z-index:-1;pointer-events:none;background:linear-gradient(rgba(5,5,5,1.000) 0%,rgba(5,5,5,0.976) 10%,rgba(5,5,5,0.905) 20%,rgba(5,5,5,0.794) 30%,rgba(5,5,5,0.655) 40%,rgba(5,5,5,0.500) 50%,rgba(5,5,5,0.345) 60%,rgba(5,5,5,0.206) 70%,rgba(5,5,5,0.095) 80%,rgba(5,5,5,0.024) 90%,rgba(5,5,5,0.000) 100%)}
 body.has-cg{background-color:transparent!important}
 body.has-cg #about,body.has-cg footer{background-color:transparent}
 @media (prefers-reduced-motion:reduce){.cg{display:none}}

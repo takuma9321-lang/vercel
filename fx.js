@@ -156,22 +156,38 @@ if(g){
   }
 }
 
-// corner glow: Home / Request / profile (and About on the gallery page). The page stays black; two small, faint lights in one
-// morning-mist blue sit at the left and right edges. They drift up as you scroll, slower than the page and at different
-// speeds (parallax). Each side is a tall strip repeating one light per screen height, so an edge is never left empty.
+// corner glow: Home / Request / profile (and About on the gallery page). The page stays black; faint mist-blue lights sit at the
+// left and right edges. Scrolling carries them up at different depths: near ones are quicker and follow promptly, far ones are
+// slower and lag behind, and each sways in and out of its edge and swells a little on the way, so it reads as drifting mist
+// rather than a moving picture. When nothing scrolls, fx.css keeps a very slow breathing (cgIdle). Lights wrap around off-screen.
 if(!rm){
   const about=$('#about'),gal=!!$('#grid[data-layout]');
-  const gw=document.createElement('div');gw.className='cg';gw.setAttribute('aria-hidden','true');gw.innerHTML='<i class="cl"></i><i class="cr"></i>';
+  // side: -1 left, 1 right | y: start (screen heights) | v: speed relative to the page | lag: follow time (s) | sway: sideways (vw) | ph: phase | z: size
+  const L=[
+    {side:-1,y:.2,v:.16,lag:.5,sway:7,ph:.4,z:1},
+    {side:1,y:.95,v:.34,lag:.2,sway:9,ph:2.1,z:1.12},
+    {side:-1,y:1.2,v:.16,lag:.5,sway:7,ph:3.3,z:.9},
+    {side:1,y:1.95,v:.34,lag:.2,sway:9,ph:5,z:.95}
+  ];
+  const gw=document.createElement('div');gw.className='cg';gw.setAttribute('aria-hidden','true');
+  for(const l of L){l.e=document.createElement('b');l.e.className=l.side<0?'cl':'cr';l.e.append(document.createElement('i'));gw.append(l.e);l.cur=scrollY}
   document.body.prepend(gw);document.body.classList.add('has-cg');
-  const L=[{e:gw.children[0],y:.18,v:.2},{e:gw.children[1],y:.86,v:.38}]; // y: centre at the top of the page (screen heights), v: speed relative to the page
-  let h=0,cur=scrollY,run=0;
-  const size=()=>{h=gw.children[0].offsetHeight/2}; // a strip is 200vh tall, one light per 100vh; vh does not change when the phone's address bar hides
+  let h=1,w=1,run=0,last=0;
+  const size=()=>{h=gw.offsetHeight||1;w=innerWidth}; // .cg is 100vh: it does not change when the phone's address bar hides
   const draw=()=>{
-    for(const l of L){let o=((.5-l.y)*h+cur*l.v)%h;if(o<0)o+=h;l.e.style.transform=`translate3d(0,${(-o).toFixed(1)}px,0)`} // seamless: the strip repeats every h
+    for(const l of L){
+      const P=2*h;let c=(l.y*h-l.cur*l.v+h/2)%P;if(c<0)c+=P;c-=h/2; // centre runs from -h/2 to 1.5h, both ends off-screen
+      const a=c/h*Math.PI+l.ph; // sway and swell depend on the height on screen, so scrolling back retraces the same path
+      l.e.style.transform=`translate3d(${(Math.sin(a)*l.sway*w/100).toFixed(1)}px,${(c-h*.45).toFixed(1)}px,0) scale(${(l.z*(1+.1*Math.cos(a*.8))).toFixed(3)})`;
+    }
     if(gal)gw.classList.toggle('vis',about.getBoundingClientRect().top<h*.6);
   };
-  const step=()=>{const d=scrollY-cur;cur=Math.abs(d)<.5?scrollY:cur+d*.12;draw();run=cur===scrollY?0:requestAnimationFrame(step)}; // eased follow, stops when settled
-  addEventListener('scroll',()=>{if(!run)run=requestAnimationFrame(step)},{passive:true});
+  const step=t=>{
+    const dt=Math.min(.05,(t-last)/1000||.016);last=t;let busy=false; // time-based, so 60Hz and 120Hz screens feel the same
+    for(const l of L){const d=scrollY-l.cur;if(Math.abs(d)<.4)l.cur=scrollY;else{l.cur+=d*(1-Math.exp(-dt/l.lag));busy=true}}
+    draw();run=busy?requestAnimationFrame(step):0;
+  };
+  addEventListener('scroll',()=>{if(!run){last=performance.now();run=requestAnimationFrame(step)}},{passive:true});
   addEventListener('resize',()=>{size();draw()});
   size();draw();if(!gal)gw.classList.add('vis');
 }
