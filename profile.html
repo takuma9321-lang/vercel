@@ -78,12 +78,15 @@
             <p class="rq-kicker">02 — Favorites</p>
             <h3 id="pf-want" class="rq-h">好きなもの</h3>
 
+            <!-- edit favorites.txt, not this: the list below is only shown if that file cannot be read -->
+            <div id="pf-fav">
             <p class="pf-sub pf-first">漫画・アニメ</p>
             <ul class="pf-tags"><li>頭文字D</li><li>エヴァンゲリオン新劇場版</li><li>怪獣8号</li><li>ガンダムシリーズ</li><li>ゴールデンカムイ</li><li>SAKAMOTO DAYS</li><li>呪術廻戦</li><li>ソウルイーター</li><li>チェンソーマン</li><li>デストロ246 / 016</li><li>Dr.STONE</li><li>FAIRY TAIL</li><li>ブラックラグーン</li><li>僕のヒーローアカデミア</li><li>ヨルムンガンド</li><li>ワールドトリガー</li></ul>
             <p class="pf-sub">ゲーム</p>
             <ul class="pf-tags"><li>VALORANT</li><li>ウマ娘 プリティーダービー</li><li>ゴッドイーターシリーズ</li><li>SILENT HILLシリーズ</li><li>勝利の女神:NIKKE</li><li>ゼンレスゾーンゼロ</li><li>ダンガンロンパシリーズ</li><li>DEAD BY DAYLIGHT</li><li>ドールズフロントラインシリーズ</li><li>バイオハザードシリーズ</li><li>Fateシリーズ</li><li>モンスターハンターシリーズ</li><li>メタルギアシリーズ</li><li>崩壊スターレイル</li><li>ポケットモンスターシリーズ</li><li>鳴潮</li><li>ONE PIECE</li></ul>
             <p class="pf-sub">その他の趣味</p>
             <ul class="pf-tags"><li>スノボ</li><li>映画</li><li>音楽</li><li>バンド</li><li>アイドル</li><li>お笑い</li></ul>
+            </div>
         </section>
 
         <section class="rq-end reveal">
@@ -94,5 +97,21 @@
     <footer class="bg-[#080808] pb-12 text-center">
         <p class="text-[8px] text-neutral-500 tracking-[0.3em] uppercase font-normal">© 2026 NS PHOTOGRAPHY. ALL RIGHTS RESERVED.</p>
     </footer>
+    <script>
+    // favorites.txt: one item per line, "# " starts a heading, "//" is a note
+    fetch('favorites.txt',{cache:'no-cache'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+        const box=document.createDocumentFragment();let ul=null,n=0;
+        const add=(tag,cls,text)=>{const e=document.createElement(tag);e.className=cls;if(text)e.textContent=text;box.appendChild(e);return e};
+        t.replace(/^\uFEFF/,'').split(/\r\n|\r|\n/).forEach(l=>{
+            l=l.trim();if(!l||/^(\/\/|／／)/.test(l))return;
+            const h=l.match(/^[#＃]+\s*(.*)$/);
+            if(h){if(h[1])add('p','pf-sub'+(box.childNodes.length?'':' pf-first'),h[1]);ul=null;return}
+            l=l.replace(/^(?:[-*]\s+|・\s*)/,'');if(!l)return;
+            if(!ul)ul=add('ul','pf-tags');
+            const li=document.createElement('li');li.textContent=l;ul.appendChild(li);n++;
+        });
+        if(n)document.getElementById('pf-fav').replaceChildren(box);
+    }).catch(()=>{});
+    </script>
 </body>
 </html>
