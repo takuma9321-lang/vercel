@@ -156,42 +156,24 @@ if(g){
   }
 }
 
-// corner glow: Home / Request / profile (and About everywhere). The page stays black; two small, faint lights sit at the
-// screen edges only (left-top, right-bottom). Home borrows the colours of the photos on each side, text pages use a cool
-// morning-mist blue (from the hero photo) that hands over to a warm light as you scroll down.
+// corner glow: Home / Request / profile (and About on the gallery page). The page stays black; two small, faint lights in one
+// morning-mist blue sit at the left and right edges. They drift up as you scroll, slower than the page and at different
+// speeds (parallax). Each side is a tall strip repeating one light per screen height, so an edge is never left empty.
 if(!rm){
-  const COOL='#6f848c',WARM='#9a7a5e',grid=$('#grid'),about=$('#about'),gal=!!(grid&&grid.dataset.layout),text=!!$('main.rq');
-  const gw=document.createElement('div');gw.className='cg';gw.setAttribute('aria-hidden','true');
-  gw.innerHTML='<b class="cl"><i></i><i></i></b><b class="cr"><i></i><i></i></b>';document.body.prepend(gw);document.body.classList.add('has-cg');
-  const sides=[...gw.children].map(b=>({b,f:0,c:''}));
-  const set=(s,c)=>{if(!c||c===s.c)return;s.c=c;const o=s.b.children[s.f],n=s.b.children[s.f^=1];n.style.setProperty('--c',c);n.classList.add('on');o.classList.remove('on')};
-  // average colour of a loaded photo, vivid parts weighted (same idea as update_gallery.py), so new photos need no extra data
-  const cv=document.createElement('canvas');cv.width=cv.height=24;const cx=cv.getContext('2d',{willReadFrequently:true});
-  const tone=im=>{
-    if(im._tone!==undefined)return im._tone;if(!im.complete||!im.naturalWidth)return '';
-    try{
-      cx.drawImage(im,0,0,24,24);const d=cx.getImageData(0,0,24,24).data;let r=0,g=0,b=0,w=0;
-      for(let i=0;i<d.length;i+=4){const M=Math.max(d[i],d[i+1],d[i+2]),m=Math.min(d[i],d[i+1],d[i+2]),sa=M?(M-m)/M:0,k=sa*sa*M/255+.002;w+=k;r+=d[i]*k;g+=d[i+1]*k;b+=d[i+2]*k}
-      const M=Math.max(r,g,b)/w||1,k=Math.min(230,Math.max(140,M))/M/w;return im._tone=`rgb(${r*k|0},${g*k|0},${b*k|0})`;
-    }catch(e){return im._tone=''}
+  const about=$('#about'),gal=!!$('#grid[data-layout]');
+  const gw=document.createElement('div');gw.className='cg';gw.setAttribute('aria-hidden','true');gw.innerHTML='<i class="cl"></i><i class="cr"></i>';
+  document.body.prepend(gw);document.body.classList.add('has-cg');
+  const L=[{e:gw.children[0],y:.18,v:.2},{e:gw.children[1],y:.86,v:.38}]; // y: centre at the top of the page (screen heights), v: speed relative to the page
+  let h=0,cur=scrollY,run=0;
+  const size=()=>{h=gw.children[0].offsetHeight/2}; // a strip is 200vh tall, one light per 100vh; vh does not change when the phone's address bar hides
+  const draw=()=>{
+    for(const l of L){let o=((.5-l.y)*h+cur*l.v)%h;if(o<0)o+=h;l.e.style.transform=`translate3d(0,${(-o).toFixed(1)}px,0)`} // seamless: the strip repeats every h
+    if(gal)gw.classList.toggle('vis',about.getBoundingClientRect().top<h*.6);
   };
-  let tk=0;
-  const upd=()=>{
-    tk=0;const H=innerHeight,mid=H/2;let L=COOL,R=WARM,lo=1,ro=1,vis=true;
-    const inAbout=about&&about.getBoundingClientRect().top<H*.6;
-    if(text){const p=Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-H));lo=1-.7*p;ro=.3+.7*p}
-    else if(gal)vis=!!inAbout;
-    else if(grid&&!inAbout){
-      L=R='';let bl=1e9,br=1e9;
-      grid.querySelectorAll('img').forEach(im=>{const q=im.getBoundingClientRect();if(!q.width||q.bottom<0||q.top>H)return;
-        const t=tone(im);if(!t)return;const x=(q.left+q.right)/2/innerWidth,dy=Math.abs((q.top+q.bottom)/2-mid)/H;
-        if(x+dy*.5<bl){bl=x+dy*.5;L=t}if(1-x+dy*.5<br){br=1-x+dy*.5;R=t}});
-    }
-    gw.classList.toggle('vis',vis);set(sides[0],L);set(sides[1],R);
-    sides[0].b.style.opacity=lo;sides[1].b.style.opacity=ro;
-  };
-  addEventListener('scroll',()=>{if(!tk)tk=setTimeout(upd,120)},{passive:true});
-  addEventListener('resize',upd);upd();setTimeout(upd,900);
+  const step=()=>{const d=scrollY-cur;cur=Math.abs(d)<.5?scrollY:cur+d*.12;draw();run=cur===scrollY?0:requestAnimationFrame(step)}; // eased follow, stops when settled
+  addEventListener('scroll',()=>{if(!run)run=requestAnimationFrame(step)},{passive:true});
+  addEventListener('resize',()=>{size();draw()});
+  size();draw();if(!gal)gw.classList.add('vis');
 }
 
 // nav
