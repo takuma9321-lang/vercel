@@ -62,8 +62,6 @@ nav{transition:background-color .5s,padding .5s,border-color .5s}
 .fps i{position:absolute;left:0;right:0;top:0;height:calc(20% + 4px);background:linear-gradient(#111,#090909 55%,#050505);border-top:1px solid rgba(255,255,255,.1);box-shadow:0 2px 3px rgba(0,0,0,.7);will-change:transform}
 @keyframes irisSafe{to{visibility:hidden}}
 
-.rec{color:#e5484d;animation:blink 1.4s steps(2) infinite}
-@keyframes blink{50%{opacity:0}}
 .hero-title{text-shadow:0 2px 30px rgba(0,0,0,.8)}
 /* hero parallax + scroll blur (driven by fx.js) */
 .hero-px,.hero-txt{will-change:transform}
@@ -130,7 +128,7 @@ nav{transition:background-color .5s,padding .5s,border-color .5s}
 .af.lock b:nth-child(4){transform:translate(-7px,-7px)}
 
 @media (prefers-reduced-motion:reduce){
-  .kb,.rec{animation:none}.iris,.fps{display:none}
+  .kb{animation:none}.iris,.fps{display:none}
   .hero-px,.hero-sub,.hero-title .ch{animation:none;opacity:1;transform:none}.gal-wall{animation:none}
   .reveal,.fp{opacity:1;transform:none;filter:none;transition:none}
 }

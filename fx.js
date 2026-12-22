@@ -195,7 +195,7 @@ const items=[...document.querySelectorAll('.gallery-item')];
 if(items.length){
   const m=document.createElement('div');
   m.className='fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300 select-none cursor-zoom-out';
-  m.innerHTML=`<div class="absolute top-6 left-6 text-[9px] text-white/60 tracking-[0.4em] font-mono pointer-events-none"><span class="rec">●</span> <span id="mc"></span></div><button id="mx" class="absolute top-6 right-6 text-2xl font-thin px-4 py-2 text-white/50 hover:text-white" aria-label="Close">✕</button><button id="mp" class="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 text-3xl font-thin p-4 text-white/30 hover:text-white hidden sm:block" aria-label="Previous">‹</button><img id="mi" class="fx-m max-w-full max-h-[80vh] object-contain p-4" alt=""><div id="mx2" class="lb-ex" aria-live="polite"></div><button id="mn" class="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 text-3xl font-thin p-4 text-white/30 hover:text-white hidden sm:block" aria-label="Next">›</button>`;
+  m.innerHTML=`<div class="absolute top-6 left-6 text-[9px] text-white/60 tracking-[0.4em] font-mono pointer-events-none"><span id="mc"></span></div><button id="mx" class="absolute top-6 right-6 text-2xl font-thin px-4 py-2 text-white/50 hover:text-white" aria-label="Close">✕</button><button id="mp" class="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 text-3xl font-thin p-4 text-white/30 hover:text-white hidden sm:block" aria-label="Previous">‹</button><img id="mi" class="fx-m max-w-full max-h-[80vh] object-contain p-4" alt=""><div id="mx2" class="lb-ex" aria-live="polite"></div><button id="mn" class="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 text-3xl font-thin p-4 text-white/30 hover:text-white hidden sm:block" aria-label="Next">›</button>`;
   document.body.append(m);
   m.classList.add('lbx');
   const mi=m.querySelector('#mi'),mc=m.querySelector('#mc'),mex=m.querySelector('#mx2');
@@ -216,7 +216,7 @@ if(items.length){
     const quick=gi.complete&&gi.naturalWidth?gi.currentSrc:'';
     mi.classList.remove('ok');
     if(quick){mi.style.opacity='';mi.src=quick}else mi.style.opacity='0';
-    mc.textContent=`REC / ${pad(cur+1)} / ${pad(L.length)}`;
+    mc.textContent=`${pad(cur+1)} / ${pad(L.length)}`;
     mex.classList.remove('on');mex.innerHTML=it.dataset.ex?exHTML(it.dataset.ex):'';
     if(it.dataset.tone)m.style.setProperty('--lc',it.dataset.tone);m.classList.toggle('toned',!!it.dataset.tone);
     const done=()=>{if(tok!==swapTok)return;mi.src=full;mi.style.opacity='';mi.classList.add('ok');if(mex.innerHTML)setTimeout(()=>mex.classList.add('on'),rm?0:180)};
