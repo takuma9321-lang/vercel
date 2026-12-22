@@ -233,3 +233,14 @@ textarea,input{-webkit-user-select:text;user-select:text}
 @media (max-width:767px){.ed-row.mo-off .ed-cell{flex:0 0 84%!important}.ed-row.mo-r{justify-content:flex-end}.ed-row.mo-l{justify-content:flex-start}}
 /* SCROLL line: same tones as the gallery cue line (.gal-cue), bright end at the SCROLL label (2026-12-15) */
 .hero-cue .cue-line{display:block;width:1px;height:64px;background:linear-gradient(#777,rgba(255,255,255,.25),transparent)}
+/* corner glow (fx.js "corner glow"): faint light at the left-top and right-bottom edges, the middle of the screen stays pure black */
+.cg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;opacity:0;transition:opacity 1.6s ease}
+.cg.vis{opacity:1}
+.cg b{position:absolute;width:84vw;height:96vh;transition:opacity 1.2s ease}
+.cg .cl{left:-46vw;top:-30vh}
+.cg .cr{right:-46vw;bottom:-34vh}
+.cg i{position:absolute;inset:0;opacity:0;transition:opacity 1.8s ease;background:radial-gradient(closest-side,var(--c,#050505),transparent);-webkit-mask:radial-gradient(closest-side,#000,rgba(0,0,0,.55) 40%,rgba(0,0,0,.16) 72%,transparent);mask:radial-gradient(closest-side,#000,rgba(0,0,0,.55) 40%,rgba(0,0,0,.16) 72%,transparent)}
+.cg i.on{opacity:.36}
+body.has-cg{background-color:transparent!important}
+body.has-cg #about,body.has-cg footer{background-color:transparent}
+@media (prefers-reduced-motion:reduce){.cg{display:none}}
