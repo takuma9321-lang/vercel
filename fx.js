@@ -301,7 +301,8 @@ const easeOut=k=>1-Math.pow(1-k,3);
 // Every time Home is opened (not via Back or a #section link), and on the first visit ever to any page (localStorage nsIntro):
 // instead of the shutter, the NS logo draws itself on black - N, then S in one
 // stroke over the same diagonal - and flies up into the header while the page fades in behind it. A tap skips ahead.
-// Add ?intro to the address to see it again.
+// intro.js adds showier versions (b / e / o): one is picked at random, never the same twice in a row. Without it, the plain one above plays.
+// Add ?intro to the address to see it again, ?intro=b, e, o or plain for a particular one.
 const introWanted=()=>{if(rm||!$('.ns-mark path'))return false;
   if(/[?&]intro\b/.test(location.search))return true;
   const nav=performance.getEntriesByType('navigation')[0],home=!!$('#hero');
@@ -316,8 +317,22 @@ const introRun=()=>{
   const bg=box.firstChild,lg=box.lastChild,g=lg.firstChild,[ng,s]=g.children,[dg,u1,u2]=ng.children,fin=lg.lastChild;
   fin.setAttribute('d',$('.ns-mark path').getAttribute('d'));
   const seg=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a))),mix=(a,b,k)=>a+(b-a)*k,op=(e,v)=>e.setAttribute('opacity',v),out4=k=>1-Math.pow(1-k,4);
-  const DRAW=1,HOLD=.38,FLY=.8;let t0=0,fly=0,from=null;
+  const FX=window.nsIntroFx;let fx=null,cx,cv;
+  if(FX){
+    const ask=(location.search.match(/[?&]intro=(\w+)/)||[])[1];let last='';try{last=localStorage.getItem('nsIntroFx')||''}catch(e){}
+    const pool=FX.names.filter(n=>n!==last),name=ask==='plain'?'':FX.names.includes(ask)?ask:pool[Math.random()*pool.length|0];
+    if(name){fx=FX[name];try{localStorage.setItem('nsIntroFx',name)}catch(e){}
+      cv=document.createElement('canvas');cv.className='intro-cv';box.insertBefore(cv,lg);cx=cv.getContext('2d');lg.style.visibility='hidden'}
+  }
+  const paint=t=>{ // one frame of a canvas version, placed exactly where the logo will take over
+    const w=cv.clientWidth,h=cv.clientHeight,d=Math.min(2,devicePixelRatio||1),q=lg.getBoundingClientRect();
+    if(cv.width!==Math.round(w*d)||cv.height!==Math.round(h*d)){cv.width=Math.round(w*d);cv.height=Math.round(h*d)}
+    cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(d,0,0,d,(q.left+q.width/2)*d,(q.top+q.height/2)*d);
+    FX.setup(cx,w,h,q.width/46);fx.f(t);
+  };
+  const DRAW=fx?fx.end:1,HOLD=.38,FLY=.8;let t0=0,fly=0,from=null;
   const draw=t=>{
+    if(fx)return paint(t);
     const v=out4(seg(t,.05,.34)),k=easeIO(seg(t,.4,.78)),d=mix(1,.18,seg(t,.38,.46)),up=mix(d,1,seg(t,.84,1)),e=t>=DRAW;
     g.style.display=e?'none':'';op(fin,e?1:0);if(e)return;
     u1.setAttribute('d',`M1 0V${34*v}`);u2.setAttribute('d',`M45 34V${34-34*v}`);
@@ -330,7 +345,7 @@ const introRun=()=>{
     if(!t0)t0=n+(document.referrer.startsWith(location.origin)?20:180); // a beat of black first; none when coming from another page here (it was black already)
     const t=(n-t0)/1000;
     if(!fly){draw(Math.max(0,t));
-      if(t>=DRAW+HOLD){draw(DRAW);fly=n;from=lg.getBoundingClientRect();bg.style.pointerEvents='none';root.classList.remove('intro-on')}
+      if(t>=DRAW+HOLD){if(fx){op(fin,1);g.style.display='none';lg.style.visibility='';cv.remove()}else draw(DRAW);fly=n;from=lg.getBoundingClientRect();bg.style.pointerEvents='none';root.classList.remove('intro-on')}
     }else{
       const p=seg((n-fly)/1000,0,FLY),k=easeIO(p),to=mark.getBoundingClientRect();
       lg.style.transform=`translate(${mix(0,to.left-from.left,k)}px,${mix(0,to.top-from.top,k)}px) scale(${mix(1,to.width/from.width,k)})`;
