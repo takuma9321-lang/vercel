@@ -243,7 +243,6 @@ textarea,input{-webkit-user-select:text;user-select:text}
 .cg b:nth-child(2) i{animation-duration:17s;animation-delay:-6s}
 .cg b:nth-child(3) i{animation-duration:15s;animation-delay:-9s}
 .cg b:nth-child(4) i{animation-duration:19s;animation-delay:-3s}
-.cg:not(.vis) i{animation-play-state:paused}
 @keyframes cgIdle{from{transform:translate3d(-2%,-3%,0) scale(.95);opacity:.27}to{transform:translate3d(2%,3%,0) scale(1.06);opacity:.38}}
 /* Home: the hero ends in black, so the light may only appear gradually below it (this veil scrolls with the page, above .cg) */
 #hero+main{position:relative}

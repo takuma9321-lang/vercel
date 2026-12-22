@@ -156,12 +156,11 @@ if(g){
   }
 }
 
-// corner glow: Home / Request / profile (and About on the gallery page). The page stays black; faint mist-blue lights sit at the
+// corner glow: Home / Request / profile. Not on the gallery page, which has its own photo-coloured glow (.amb). The page stays black; faint mist-blue lights sit at the
 // left and right edges. Scrolling carries them up at different depths: near ones are quicker and follow promptly, far ones are
 // slower and lag behind, and each sways in and out of its edge and swells a little on the way, so it reads as drifting mist
 // rather than a moving picture. When nothing scrolls, fx.css keeps a very slow breathing (cgIdle). Lights wrap around off-screen.
-if(!rm){
-  const about=$('#about'),gal=!!$('#grid[data-layout]');
+if(!rm&&!$('#grid[data-layout]')){
   // side: -1 left, 1 right | y: start (screen heights) | v: speed relative to the page | lag: follow time (s) | sway: sideways (vw) | ph: phase | z: size
   const L=[
     {side:-1,y:.2,v:.16,lag:.5,sway:7,ph:.4,z:1},
@@ -180,7 +179,6 @@ if(!rm){
       const a=c/h*Math.PI+l.ph; // sway and swell depend on the height on screen, so scrolling back retraces the same path
       l.e.style.transform=`translate3d(${(Math.sin(a)*l.sway*w/100).toFixed(1)}px,${(c-h*.45).toFixed(1)}px,0) scale(${(l.z*(1+.1*Math.cos(a*.8))).toFixed(3)})`;
     }
-    if(gal)gw.classList.toggle('vis',about.getBoundingClientRect().top<h*.6);
   };
   const step=t=>{
     const dt=Math.min(.05,(t-last)/1000||.016);last=t;let busy=false; // time-based, so 60Hz and 120Hz screens feel the same
@@ -189,7 +187,7 @@ if(!rm){
   };
   addEventListener('scroll',()=>{if(!run){last=performance.now();run=requestAnimationFrame(step)}},{passive:true});
   addEventListener('resize',()=>{size();draw()});
-  size();draw();if(!gal)gw.classList.add('vis');
+  size();draw();gw.classList.add('vis');
 }
 
 // nav
