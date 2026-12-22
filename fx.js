@@ -406,7 +406,7 @@ if(gw){
         l.style.setProperty('--dx',(-14*dur).toFixed(1)+'px'); // same drift as the wall (~14px/s)
         // spill: the light also falls on the tiles around it. Copies of the neighbours sit over the shade, fading out with distance
         // (radial mask in fx.css) and flickering in step with the lit tile; tiles behind the text stay dark
-        const sp=document.createElement('div'),R=r.width*1.75,mx=(r.left+r.right)/2,my=(r.top+r.bottom)/2;
+        const sp=document.createElement('div'),R=r.width*1.25,mx=(r.left+r.right)/2,my=(r.top+r.bottom)/2;
         sp.className='gal-spill'+(short?' short':'');
         Object.assign(sp.style,{left:(mx-R-b.left-1)+'px',top:(my-R-b.top-1)+'px',width:R*2+'px',height:R*2+'px'});
         sp.style.setProperty('--dx',(-14*dur).toFixed(1)+'px');
