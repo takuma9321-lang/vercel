@@ -259,3 +259,6 @@ body.has-cg #about,body.has-cg footer{background-color:transparent}
 .intro-lg{--w:min(230px,46vw);position:absolute;left:calc(50% - var(--w)/2);top:calc(50% - var(--w)*.37);width:var(--w);height:auto;aspect-ratio:46/34;transform-origin:0 0;will-change:transform}
 .intro-fly .ns-mark{visibility:hidden}
 .intro-on #hero,.intro-on #hero *{animation-play-state:paused!important}
+/* leaving for Home: fade to plain black while the shutter is still closing */
+.to-black{position:fixed;inset:0;z-index:101;background:#050505;opacity:0;animation:toBlack .2s .11s ease-out forwards}
+@keyframes toBlack{to{opacity:1}}

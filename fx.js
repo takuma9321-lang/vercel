@@ -327,7 +327,7 @@ const introRun=()=>{
   const skip=()=>{if(t0&&!fly)t0=Math.min(t0,performance.now()-(DRAW+HOLD)*1000)};
   bg.addEventListener('pointerdown',skip);addEventListener('keydown',skip);addEventListener('wheel',skip,{passive:true});
   const f=n=>{
-    if(!t0)t0=n+180; // a beat of black first
+    if(!t0)t0=n+(document.referrer.startsWith(location.origin)?20:180); // a beat of black first; none when coming from another page here (it was black already)
     const t=(n-t0)/1000;
     if(!fly){draw(Math.max(0,t));
       if(t>=DRAW+HOLD){draw(DRAW);fly=n;from=lg.getBoundingClientRect();bg.style.pointerEvents='none';root.classList.remove('intro-on')}
@@ -348,7 +348,7 @@ if(iris){
   else if(introWanted()){iris.style.display='none';introRun()}
   else if(shut==='fps'){fpsMake();fpsDraw('open',0);fps.style.display='block';iris.style.display='none';setTimeout(()=>fpsRun('open',620,easeOut),140)}
   else{irisDraw(0);setTimeout(()=>irisRun(0,1,950,easeIO),60)}
-  addEventListener('pageshow',e=>{if(e.persisted){iris.style.display='none';if(fps)fps.style.display='none'}});
+  addEventListener('pageshow',e=>{if(e.persisted){document.querySelectorAll('.to-black').forEach(x=>x.remove());iris.style.display='none';if(fps)fps.style.display='none'}});
 }
 document.addEventListener('click',e=>{
   const a=e.target.closest('a[href]');
@@ -365,6 +365,11 @@ document.addEventListener('click',e=>{
   e.preventDefault();
   if(rm||!iris){location.href=a.href;return}
   const next=Math.random()<.5?'iris':'fps';try{sessionStorage.setItem('nsShutter',next)}catch(e){}
+  if(norm(u.pathname)==='/'&&!u.hash){ // to Home: quicker, and the blades sink into plain black on the way, so the logo intro can start right away (the next page takes a moment to arrive, so it is asked for just before the fade ends)
+    const k=document.createElement('div');k.className='to-black';document.body.appendChild(k);
+    if(next==='fps')fpsRun('close',300,easeIO,()=>{});else irisRun(1,0,320,easeIO,()=>{});
+    setTimeout(()=>{location.href=a.href},260);return;
+  }
   if(next==='fps')fpsRun('close',380,easeIn,()=>setTimeout(()=>{location.href=a.href},60));
   else irisRun(1,0,560,easeIn,()=>{location.href=a.href});
 });
