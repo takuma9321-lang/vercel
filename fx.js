@@ -301,8 +301,8 @@ const easeOut=k=>1-Math.pow(1-k,3);
 // Every time Home is opened (not via Back or a #section link), and on the first visit ever to any page (localStorage nsIntro):
 // instead of the shutter, the NS logo draws itself on black - N, then S in one
 // stroke over the same diagonal - and flies up into the header while the page fades in behind it. A tap skips ahead.
-// intro.js adds showier versions (b / e / o): one is picked at random, never the same twice in a row. Without it, the plain one above plays.
-// Add ?intro to the address to see it again, ?intro=b, e, o or plain for a particular one.
+// intro.js adds showier versions (a / e / o): one is picked at random, never the same twice in a row. Without it, the plain one above plays.
+// Add ?intro to the address to see it again, ?intro=a, e, o, b or plain for a particular one.
 const introWanted=()=>{if(rm||!$('.ns-mark path'))return false;
   if(/[?&]intro\b/.test(location.search))return true;
   const nav=performance.getEntriesByType('navigation')[0],home=!!$('#hero');
@@ -320,7 +320,7 @@ const introRun=()=>{
   const FX=window.nsIntroFx;let fx=null,cx,cv;
   if(FX){
     const ask=(location.search.match(/[?&]intro=(\w+)/)||[])[1];let last='';try{last=localStorage.getItem('nsIntroFx')||''}catch(e){}
-    const pool=FX.names.filter(n=>n!==last),name=ask==='plain'?'':FX.names.includes(ask)?ask:pool[Math.random()*pool.length|0];
+    const pool=FX.names.filter(n=>n!==last),name=ask==='plain'?'':ask&&FX[ask]&&FX[ask].f?ask:pool[Math.random()*pool.length|0];
     if(name){fx=FX[name];try{localStorage.setItem('nsIntroFx',name)}catch(e){}
       cv=document.createElement('canvas');cv.className='intro-cv';box.insertBefore(cv,lg);cx=cv.getContext('2d');lg.style.visibility='hidden'}
   }

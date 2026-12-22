@@ -1,7 +1,8 @@
 // The showy versions of the logo intro, drawn on a canvas (fx.js introRun plays them and then flies the logo to the header).
 // Each one: end = seconds until the logo is complete, f(t) = draw the frame at t (also called a little past end, for afterglow).
 // Coordinates: the logo is 46 x 34 units, its centre is the origin, u = pixels per unit.
-//   b: aperture circle - lens scale, f-numbers and blade lines turn like a magic circle around the logo
+//   a: slash           - a cut of light across the screen shrinks into the logo's diagonal, the other strokes fly in from outside
+//   b: aperture circle - lens scale, f-numbers and blade lines turn like a magic circle around the logo (not in the rotation, only with ?intro=b)
 //   e: target lock     - hairlines cross the whole screen and the crossings lock into the logo
 //   o: orrery          - three rings turning in 3D fall into one plane, then burst outwards
 window.nsIntroFx=(()=>{
@@ -12,6 +13,8 @@ const ln=(x1,y1,x2,y2,w,a)=>{if(a<=0)return;c.globalAlpha=cl(a);c.lineWidth=w;c.
 const ring=(r,w,a,to=TAU)=>{if(a<=0||r<=0)return;c.globalAlpha=cl(a);c.lineWidth=w;c.beginPath();c.arc(0,0,r,0,to);c.stroke()};
 const halo=(x,y,r,a)=>{if(a<=0)return;const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(255,255,255,${cl(a)})`);g.addColorStop(.25,`rgba(205,222,232,${cl(a)*.35})`);g.addColorStop(1,'rgba(140,170,185,0)');c.globalAlpha=1;c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r);c.fillStyle='#fff'};
 const shock=(t,t0,R,a=1)=>{const k=seg(t,t0,t0+.45);if(k<=0||k>=1)return;ring(R*out(k),2.5*(1-k)+.4,(1-k)*.8*a);ring(R*.82*out(k),.8,(1-k)*.35*a)};
+const sparks=(t,t0,n,s,seed)=>{const d=t-t0;if(d<0||d>.6)return;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+  for(let i=0;i<n;i++){const a=rnd()*TAU,v=(.35+rnd())*s,k=d/(.25+rnd()*.35);if(k>=1)continue;const r=v*out(k),l=r-v*.12*(1-k),x=Math.cos(a),y=Math.sin(a);ln(x*r,y*r,x*l,y*l,1.2,(1-k)*.9)}};
 const font=px=>{c.font=`300 ${px}px Montserrat,"Helvetica Neue",Arial,sans-serif`;c.textAlign='center';c.textBaseline='middle'};
 // all strokes of the logo go into one path, so where they overlap the tone stays even
 const DIAG=[[0,0],[1.68,0],[46,32.76],[46,34],[44.32,34],[0,1.24]],R4=(a,b,x,y)=>[[a,b],[x,b],[x,y],[a,y]];
@@ -30,8 +33,20 @@ const nThenS=d=>{ // N grows out of the diagonal, dims, S is drawn over it (0.7s
   const k=io(seg(d,.28,.58));fill([DIAG,...ups(out(seg(d,0,.24)))],mix(mix(1,.18,seg(d,.26,.34)),1,seg(d,.6,.7)));sDraw(k,k<1)};
 const F=['1.2','1.4','1.8','2','2.8','4','5.6','8','11','16','22'],WORDS='NS PHOTOGRAPHY · FRAGMENTS · LIGHT · SHADOW · MOMENT · ';
 return{
-  names:['b','e','o'],
+  names:['a','e','o'], // the ones picked at random
   setup(ctx,w,h,unit){c=ctx;W=w;H=h;u=unit;c.fillStyle=c.strokeStyle='#fff'},
+  a:{end:.98,f(t){
+    if(t>=.98)return logo();
+    const L=Math.hypot(W,H),q=Math.hypot(44,32),dx=44/q,dy=32/q,cut=out(seg(t,.03,.15)),back=io(seg(t,.2,.42)),h=mix(L*.6,q/2*u,back),e=mix(-h,h,cut);
+    if(t<.42&&cut>0){
+      const o=out(seg(t,.12,.22))*(1-seg(t,.22,.4));
+      if(o>0){c.save();c.rotate(Math.atan2(dy,dx));const g=c.createLinearGradient(0,-H*.35,0,H*.35);g.addColorStop(0,'rgba(120,145,158,0)');g.addColorStop(.5,'rgba(190,212,224,.34)');g.addColorStop(1,'rgba(120,145,158,0)');c.globalAlpha=o;c.fillStyle=g;c.fillRect(-L,-H*.35,2*L,H*.7);c.restore()}
+      const w=mix(2.4,2*u*.82,back);for(const [m,a] of [[9,.05],[4.5,.1],[2.2,.2],[1,1]])ln(-dx*h,-dy*h,dx*e,dy*e,m>1?2.4*m:w,m>1?a*(1-back):1);
+      if(cut<1)halo(dx*e,dy*e,70,.9)}
+    sparks(t,.14,26,W*.5,11);
+    if(t>=.42){const far=Math.max(W,H)/u,n=(1-out(seg(t,.4,.58)))*far,m=(1-out(seg(t,.6,.8)))*far;
+      fill([DIAG,R4(0,0,2,34+n),R4(44,-n,46,34)],mix(mix(1,.2,seg(t,.56,.64)),1,seg(t,.84,.95)));
+      if(t>.6)fill([DIAG,R4(0,0,37+m,2),R4(9-m,32,46,34)],1)}}},
   b:{end:1,f(t){
     const R=Math.min(W*.42,230),sc=mix(1,.9,io(seg(t,.88,1))),fade=1-seg(t,.98,1.1),rot=mix(-1.5,0,out(seg(t,0,.95))),s=TAU*io(seg(t,0,.3));
     if(fade>0){
