@@ -298,18 +298,22 @@ const fpsRun=(dir,ms,ease,done)=>{
   requestAnimationFrame(f);
 };
 const easeOut=k=>1-Math.pow(1-k,3);
-// First visit ever (localStorage nsIntro): instead of the shutter, the NS logo draws itself on black - N, then S in one
+// Every time Home is opened (not via Back or a #section link), and on the first visit ever to any page (localStorage nsIntro):
+// instead of the shutter, the NS logo draws itself on black - N, then S in one
 // stroke over the same diagonal - and flies up into the header while the page fades in behind it. A tap skips ahead.
 // Add ?intro to the address to see it again.
 const introWanted=()=>{if(rm||!$('.ns-mark path'))return false;
   if(/[?&]intro\b/.test(location.search))return true;
+  const nav=performance.getEntriesByType('navigation')[0],home=!!$('#hero');
+  if(home&&(location.hash||nav&&nav.type==='back_forward'))return false;
+  if(home){try{localStorage.setItem('nsIntro','1')}catch(e){}return true}
   try{if(localStorage.getItem('nsIntro'))return false;localStorage.setItem('nsIntro','1');return localStorage.getItem('nsIntro')==='1'}catch(e){return false}};
 const introRun=()=>{
   const root=document.documentElement,mark=$('.ns-mark'),box=document.createElement('div');
   box.className='intro';box.setAttribute('aria-hidden','true');
-  box.innerHTML='<div class="intro-bg"></div><svg class="intro-lg" viewBox="0 0 46 34"><g fill="none" stroke="#fff" stroke-width="2" stroke-miterlimit="12"><path d="M1 1L45 33"/><path/><path/><path d="M37 1H1L45 33H9" pathLength="1"/></g><path fill="#fff"/></svg>';
+  box.innerHTML='<div class="intro-bg"></div><svg class="intro-lg" viewBox="0 0 46 34"><g fill="none" stroke="#fff" stroke-width="2" stroke-miterlimit="12"><g><path d="M0 0L1.68 0L46 32.76L46 34L44.32 34L0 1.24Z" fill="#fff" stroke="none"/><path/><path/></g><path d="M37 1H1L45 33H9" pathLength="1"/></g><path fill="#fff"/></svg>';
   document.body.appendChild(box);root.classList.add('intro-on');
-  const bg=box.firstChild,lg=box.lastChild,g=lg.firstChild,[dg,u1,u2,s]=g.children,fin=lg.lastChild;
+  const bg=box.firstChild,lg=box.lastChild,g=lg.firstChild,[ng,s]=g.children,[dg,u1,u2]=ng.children,fin=lg.lastChild;
   fin.setAttribute('d',$('.ns-mark path').getAttribute('d'));
   const seg=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a))),mix=(a,b,k)=>a+(b-a)*k,op=(e,v)=>e.setAttribute('opacity',v),out4=k=>1-Math.pow(1-k,4);
   const DRAW=1,HOLD=.38,FLY=.8;let t0=0,fly=0,from=null;
@@ -317,7 +321,7 @@ const introRun=()=>{
     const v=out4(seg(t,.05,.34)),k=easeIO(seg(t,.4,.78)),d=mix(1,.18,seg(t,.38,.46)),up=mix(d,1,seg(t,.84,1)),e=t>=DRAW;
     g.style.display=e?'none':'';op(fin,e?1:0);if(e)return;
     u1.setAttribute('d',`M1 0V${34*v}`);u2.setAttribute('d',`M45 34V${34-34*v}`);
-    op(dg,t<.38?seg(t,0,.06):k>=1?1:d);op(u1,v?up:0);op(u2,v?up:0);
+    op(dg,seg(t,0,.06));op(u1,v?1:0);op(u2,v?1:0);op(ng,up); // dim N as one group: line by line, the overlapping corners show up brighter
     s.setAttribute('stroke-dasharray',k>=1?'none':`${k} 2`);op(s,k?1:0);
   };
   const skip=()=>{if(t0&&!fly)t0=Math.min(t0,performance.now()-(DRAW+HOLD)*1000)};
