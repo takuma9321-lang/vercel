@@ -43,9 +43,9 @@ robots.txt / sitemap.xml  検索エンジン向け（2026-12-13）。**ページ
 vercel.json       キャッシュ設定（images/ は1日キャッシュ＋7日間は古いものを出しつつ裏で更新、lenis.min.js は1年）
 images/
   profile.webp    About の写真（900px）。スマホ幅（767px 以下）では `.ab-photo` で幅 58%・最大 240px・中央寄せ（2026-12-14、ユーザー「スマホで画像がデカすぎる」）。PC はそのまま
-  og-fragments-2.jpg  SNS 共有用カード（OGP、1200×630、2026-12-11 作成）。トップとギャラリー用：黒地に細い FRAGMENTS・AF枠の角＋右に作品3枚（index_pics 1/4/9）
+  og-fragments-3.jpg  SNS 共有用カード（OGP、1200×630、2026-12-11 作成）。トップとギャラリー用：黒地に左上ロゴ＋細い FRAGMENTS・AF枠の角＋右に作品3枚（index_pics 1/4/9）
   （og-fragments.jpg / og-request-2.jpg は「● REC」入りの旧版。前に貼られたリンク用に残しているだけで、ページからは使わない）
-  og-request-3.jpg  依頼ページ用（REQUEST・「撮影のご依頼は X の DM にて」＋ index_pics 10/8/3。6 は顔が見切れるのでユーザー希望で差し替え）
+  og-request-4.jpg  依頼ページ用（REQUEST・「撮影のご依頼は X の DM にて」＋ index_pics 10/8/3。6 は顔が見切れるのでユーザー希望で差し替え）
   og-card.jpg     旧 SNS 用（昔のサイトのスクショ。未使用、70KB）
   （hero.jpg 8MB・profile.jpg・og-card.webp.png・strip/ は未使用だったので 2026-12-13 に git rm。必要なら git の履歴から戻せる）
   hero.webp, hero-blur.webp   トップのヒーロー
@@ -56,7 +56,8 @@ images/
     cosplay/      `cosplay (N).webp`（N=1..48、全部 WebP。42〜46 は 2026-12-09、47・48 は 2026-12-13 追加（X から保存したもの）、撮影データ無し）
     scenes/       `scenes (N).webp`（N=1..18、人物以外：街・建物・花・猫・雲海など。2026-12-08 追加、長辺 2048px）
 ```
-- ファビコン（2026-12-11、ユーザーが B 案＝11枚羽根の絞りマークを選択）: `favicon.svg`（黒地の角丸に白い絞り）、`favicon.ico`（16/32/48）、`apple-touch-icon.png`（180、角丸なし・iOS が丸める）。3ページの head に link を設定。
+- **ロゴ**（2026-12-22、ユーザーが5案から A「コマ」を採用）: 写真のコマの形の枠に対角線1本。縦2本＋対角線＝N、横2本＋同じ対角線＝S（右上と左下に切れ目）。ヘッダー左上は各ページの `<h1 class="ns-logo">` 内のインライン SVG（viewBox 46×34、見た目は fx.css の `.ns-mark`、高さ 22px）。
+- ファビコン（2026-12-22 にロゴへ変更。それまでは11枚羽根の絞りマーク）: `favicon.svg`（黒地の角丸に白いロゴ、線は太め）、`favicon.ico`（16/32/48。16px は専用に線の位置を調整）、`apple-touch-icon.png`（180、角丸なし・iOS が丸める）。head の link は `?v=2` 付き（変えたら番号を上げる。ブラウザが古いアイコンを長く覚えるため）。
 - OGP: 3ページとも og:type / site_name / locale / url / title / description / image（幅・高さ・alt）と twitter:card（summary_large_image）・title・description・image、canonical、theme-color を設定。カードを作り直すときはファイル名を変える（X などは同じ URL の画像をしばらくキャッシュするため）。
 画像名は「スペースと括弧入り」。コマンドでは必ずパスを `"..."` で囲む。
 Tailwind は **事前ビルド済みの `tw.css`**（2026-12-08 に CDN 版から切り替え）。Lenis 1.0.34 は **`lenis.min.js` を自前で配信**（unpkg は使わない）。外部から読むのは Google Fonts だけ。

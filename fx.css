@@ -250,3 +250,6 @@ textarea,input{-webkit-user-select:text;user-select:text}
 body.has-cg{background-color:transparent!important}
 body.has-cg #about,body.has-cg footer{background-color:transparent}
 @media (prefers-reduced-motion:reduce){.cg{display:none}}
+/* logo (header, top left): a photo frame; the uprights + diagonal read N, the bars + the same diagonal read S */
+.ns-logo{display:flex;align-items:center;height:28px;margin:0}
+.ns-mark{display:block;height:22px;width:auto;fill:#fff}
