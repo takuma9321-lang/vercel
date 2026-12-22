@@ -253,3 +253,9 @@ body.has-cg #about,body.has-cg footer{background-color:transparent}
 /* logo (header, top left): a photo frame; the uprights + diagonal read N, the bars + the same diagonal read S */
 .ns-logo{display:flex;align-items:center;height:28px;margin:0}
 .ns-mark{display:block;height:22px;width:auto;fill:#fff}
+/* first-visit intro: the logo draws itself on black, then flies into the header (fx.js introRun) */
+.intro{position:fixed;inset:0;z-index:101;pointer-events:none}
+.intro-bg{position:absolute;inset:0;background:#050505;pointer-events:auto}
+.intro-lg{--w:min(230px,46vw);position:absolute;left:calc(50% - var(--w)/2);top:calc(50% - var(--w)*.37);width:var(--w);height:auto;aspect-ratio:46/34;transform-origin:0 0;will-change:transform}
+.intro-fly .ns-mark{visibility:hidden}
+.intro-on #hero,.intro-on #hero *{animation-play-state:paused!important}

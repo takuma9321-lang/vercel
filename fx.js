@@ -298,10 +298,50 @@ const fpsRun=(dir,ms,ease,done)=>{
   requestAnimationFrame(f);
 };
 const easeOut=k=>1-Math.pow(1-k,3);
+// First visit ever (localStorage nsIntro): instead of the shutter, the NS logo draws itself on black - N, then S in one
+// stroke over the same diagonal - and flies up into the header while the page fades in behind it. A tap skips ahead.
+// Add ?intro to the address to see it again.
+const introWanted=()=>{if(rm||!$('.ns-mark path'))return false;
+  if(/[?&]intro\b/.test(location.search))return true;
+  try{if(localStorage.getItem('nsIntro'))return false;localStorage.setItem('nsIntro','1');return localStorage.getItem('nsIntro')==='1'}catch(e){return false}};
+const introRun=()=>{
+  const root=document.documentElement,mark=$('.ns-mark'),box=document.createElement('div');
+  box.className='intro';box.setAttribute('aria-hidden','true');
+  box.innerHTML='<div class="intro-bg"></div><svg class="intro-lg" viewBox="0 0 46 34"><g fill="none" stroke="#fff" stroke-width="2" stroke-miterlimit="12"><path d="M1 1L45 33"/><path/><path/><path d="M37 1H1L45 33H9" pathLength="1"/></g><path fill="#fff"/></svg>';
+  document.body.appendChild(box);root.classList.add('intro-on');
+  const bg=box.firstChild,lg=box.lastChild,g=lg.firstChild,[dg,u1,u2,s]=g.children,fin=lg.lastChild;
+  fin.setAttribute('d',$('.ns-mark path').getAttribute('d'));
+  const seg=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a))),mix=(a,b,k)=>a+(b-a)*k,op=(e,v)=>e.setAttribute('opacity',v),out4=k=>1-Math.pow(1-k,4);
+  const DRAW=1,HOLD=.38,FLY=.8;let t0=0,fly=0,from=null;
+  const draw=t=>{
+    const v=out4(seg(t,.05,.34)),k=easeIO(seg(t,.4,.78)),d=mix(1,.18,seg(t,.38,.46)),up=mix(d,1,seg(t,.84,1)),e=t>=DRAW;
+    g.style.display=e?'none':'';op(fin,e?1:0);if(e)return;
+    u1.setAttribute('d',`M1 0V${34*v}`);u2.setAttribute('d',`M45 34V${34-34*v}`);
+    op(dg,t<.38?seg(t,0,.06):k>=1?1:d);op(u1,v?up:0);op(u2,v?up:0);
+    s.setAttribute('stroke-dasharray',k>=1?'none':`${k} 2`);op(s,k?1:0);
+  };
+  const skip=()=>{if(t0&&!fly)t0=Math.min(t0,performance.now()-(DRAW+HOLD)*1000)};
+  bg.addEventListener('pointerdown',skip);addEventListener('keydown',skip);addEventListener('wheel',skip,{passive:true});
+  const f=n=>{
+    if(!t0)t0=n+180; // a beat of black first
+    const t=(n-t0)/1000;
+    if(!fly){draw(Math.max(0,t));
+      if(t>=DRAW+HOLD){draw(DRAW);fly=n;from=lg.getBoundingClientRect();bg.style.pointerEvents='none';root.classList.remove('intro-on')}
+    }else{
+      const p=seg((n-fly)/1000,0,FLY),k=easeIO(p),to=mark.getBoundingClientRect();
+      lg.style.transform=`translate(${mix(0,to.left-from.left,k)}px,${mix(0,to.top-from.top,k)}px) scale(${mix(1,to.width/from.width,k)})`;
+      bg.style.opacity=1-seg(p,.12,.9);
+      if(p>=1){box.remove();root.classList.remove('intro-fly');removeEventListener('keydown',skip);removeEventListener('wheel',skip);return}
+    }
+    requestAnimationFrame(f);
+  };
+  root.classList.add('intro-fly');draw(0);requestAnimationFrame(f);
+};
 let shut='iris';try{shut=sessionStorage.getItem('nsShutter')||(Math.random()<.5?'iris':'fps')}catch(e){}
 if(iris){
   iris.style.animation='none'; // the script runs, so drop the CSS safety timeout
   if(rm)iris.style.display='none';
+  else if(introWanted()){iris.style.display='none';introRun()}
   else if(shut==='fps'){fpsMake();fpsDraw('open',0);fps.style.display='block';iris.style.display='none';setTimeout(()=>fpsRun('open',620,easeOut),140)}
   else{irisDraw(0);setTimeout(()=>irisRun(0,1,950,easeIO),60)}
   addEventListener('pageshow',e=>{if(e.persisted){iris.style.display='none';if(fps)fps.style.display='none'}});
