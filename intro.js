@@ -3,6 +3,11 @@
 // The origin is the centre of the logo box (46 x 34 units, u = pixels per unit). White only, no sideways shake.
 //   d: broken data - square pieces of N and S lie scattered like a corrupt image and click into place one by one
 //   t: old TV tube - a line opens into a picture that rolls vertically (N, S, logo) and settles
+//   board:  circuit board - traces run in from the edges, the current flickers N and then S alight
+//   sensor: sensor readout - a scan line passes three times: coarse mosaic N, finer S, sharp logo
+//   text:   0/1 and symbols swarm and settle into N, S, logo
+//   wave:   oscilloscope - a flat trace swells into a wave, becomes N, and its uprights fold over into S
+//   led:    LED board - dots light up column by column as N, S, logo, then melt into solid lines
 // Earlier ones (slash, target lock, orrery, aperture circle) are kept in _archive/.
 window.nsIntroFx=(()=>{
 let c,W,H,u,D,X0,Y0,key='';const IM={};
@@ -15,9 +20,15 @@ const image=ps=>{const o=document.createElement('canvas');o.width=Math.ceil(46*u
 const bit=(k,x,y,w,h,dx=0,dy=0,a=1)=>{const o=IM[k],sx=Math.round(x*o.width),sy=Math.round(y*o.height),sw=Math.min(o.width,Math.round((x+w)*o.width))-sx,sh=Math.min(o.height,Math.round((y+h)*o.height))-sy;
   if(sw<1||sh<1||a<=0)return;c.globalAlpha=a;c.drawImage(o,sx,sy,sw,sh,X0+sx/D+dx,Y0+sy/D+dy,sw/D,sh/D)};
 const all=(k,dy=0,a=1)=>bit(k,0,0,1,1,0,dy,a);
+// shared by the electronic ones: strokes, a polyline drawn up to k of its length, and how much ink falls in each cell of a grid
+const io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2,X=x=>(x-23)*u,Y=y=>(y-17)*u;
+const poly=(p,w,a)=>{if(a<=0||p.length<2)return;c.globalAlpha=cl(a);c.lineWidth=w;c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke()};
+const part=(p,k)=>{let L=0,l=[];for(let i=1;i<p.length;i++){l.push(Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));L+=l[i-1]}let d=L*k,o=[p[0]];for(let i=1;i<p.length;i++){if(d>=l[i-1]){o.push(p[i]);d-=l[i-1]}else{const f=d/l[i-1];o.push([mix(p[i-1][0],p[i][0],f),mix(p[i-1][1],p[i][1],f)]);break}}return o};
+const covs={};const cov=(k,nx,ny)=>{const id=k+nx+'x'+ny+key;if(covs[id])return covs[id];const o=document.createElement('canvas');o.width=nx;o.height=ny;const x=o.getContext('2d');const s=4,b=document.createElement('canvas');b.width=nx*s;b.height=ny*s;const y=b.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(IM[k],0,0,nx*s,ny*s);const d=y.getImageData(0,0,nx*s,ny*s).data,r=new Float32Array(nx*ny);for(let j=0;j<ny*s;j++)for(let i=0;i<nx*s;i++)r[(j/s|0)*nx+(i/s|0)]+=d[(j*nx*s+i)*4+3]/255/s/s;return covs[id]=r};
+const dot=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()};
 return{
-  names:['d','t'], // the ones picked at random (with two they simply take turns)
-  setup(ctx,w,h,unit){c=ctx;W=w;H=h;u=unit;c.fillStyle='#fff';const m=c.getTransform();D=m.a;
+  names:['d','t','board','sensor','text','wave','led'], // the ones picked at random
+  setup(ctx,w,h,unit){c=ctx;W=w;H=h;u=unit;c.fillStyle=c.strokeStyle='#fff';const m=c.getTransform();D=m.a;
     X0=(Math.round(m.e-23*u*D)-m.e)/D;Y0=(Math.round(m.f-17*u*D)-m.f)/D; // whole device pixels, or hairlines show between the pieces
     const n=u+'/'+D;if(n!==key){key=n;IM.N=image([DIAG,...UP]);IM.S=image([DIAG,...BAR]);IM.L=image([DIAG,...UP,...BAR])}},
   d:{end:1,f(t){
@@ -38,5 +49,45 @@ return{
     const g=c.createLinearGradient(0,-bh/2,0,bh/2);g.addColorStop(0,'rgba(150,175,186,0)');g.addColorStop(.5,'rgba(150,175,186,.16)');g.addColorStop(1,'rgba(150,175,186,0)');c.globalAlpha=fade;c.fillStyle=g;c.fillRect(-bw/2,-bh/2,bw,bh);c.fillStyle='#fff';
     all(pic[n],off,a);all(pic[n+1],off-bh,a);if(off>2){c.globalAlpha=.3*fade;c.fillRect(-bw/2,off-bh/2-3,bw,2)}
     seed(step(t)+9);for(let i=0;i<60;i++){c.globalAlpha=rr(.05,.35)*fade;c.fillRect(rr(-.5,.5)*bw,rr(-.5,.5)*bh,rr(1,7),1)}
-    c.globalAlpha=.42*fade;c.fillStyle='#000';for(let y=-bh/2+(t*60)%4;y<bh/2;y+=4)c.fillRect(-bw/2,y,bw,1.6);c.restore()}}
-}})();
+    c.globalAlpha=.42*fade;c.fillStyle='#000';for(let y=-bh/2+(t*60)%4;y<bh/2;y+=4)c.fillRect(-bw/2,y,bw,1.6);c.restore()}},
+  board:{end:1.05,f(t){
+    if(t>=1.05)return all('L');seed(77);const al=1-seg(t,.8,1.05);
+    for(let s=0;s<4;s++)for(let i=0;i<9;i++){const h=s<2,sg=s%2?1:-1,pos=mix(-1,1,i/8),a=(h?17:23)*u*1.25*pos,e=(h?23:17)*u+rr(10,34),st=rr(14,60),jog=(rnd()<.5?-1:1)*rr(12,46),t0=rr(0,.14),pin=i%4===0;
+      let p=[[e,a],[e+st,a],[e+st+Math.abs(jog),a+jog],[Math.max(h?W/2:H/2,e+st+Math.abs(jog))+4,a+jog]];if(pin){const q=h?[23*u-u,Math.sign(pos)*16*u]:[17*u-u,Math.sign(pos)*22*u];p=[[q[0],pos?q[1]:0],[e-Math.abs((pos?q[1]:0)-a),pos?q[1]:0],...p]}
+      p=p.map(q=>h?[sg*q[0],q[1]]:[q[1],sg*q[0]]).reverse();const k=1-Math.pow(1-seg(t,t0,t0+.36),2),g=part(p,k);poly(g,.9,.38*al);
+      const q=g[g.length-1];if(k<1&&k>0){c.globalAlpha=.9;dot(q[0],q[1],1.8);poly(part(p,k).slice(-2).map((v,n,A)=>n?v:[mix(A[1][0],v[0],Math.min(1,26/(Math.hypot(v[0]-A[1][0],v[1]-A[1][1])||1))),mix(A[1][1],v[1],Math.min(1,26/(Math.hypot(v[0]-A[1][0],v[1]-A[1][1])||1)))]),1.6,.9)}
+      else if(k===1){c.globalAlpha=(.4+.6*(1-seg(t,t0+.36,t0+.6)))*al;dot(q[0],q[1],2.2);const z=seg(t,.44+rnd()*.2,.7+rnd()*.1);if(z>0&&z<1){const v=part(p,z),b=v[v.length-1];c.globalAlpha=.85*al;dot(b[0],b[1],1.6)}}}
+    seed(step(t));const f1=t>.44?(t<.54?(rnd()<.5?.25:1):mix(1,.25,seg(t,.62,.68))):0,f2=t>.68?(t<.78?(rnd()<.5?.3:1):1):0;
+    if(t>.9)all('L');else{all('N',0,f1);if(f2)all('S',0,f2)}}},
+  sensor:{end:1.0,f(t){
+    if(t>=1)return all('L');const LW=46*u,LH=34*u,ps=[[0,.32,'N',12,9],[.34,.62,'S',23,17],[.66,.96,'L',0,0]];
+    const top=-LH/2-LH*.35,bot=LH/2+LH*.35;
+    const pic=(k,nx,ny,y0,y1,q)=>{c.save();c.beginPath();c.rect(-W/2,y0,W,y1-y0);c.clip();if(!nx)all(k);else{const r=cov(k,nx,ny),w=LW/nx,h=LH/ny;seed(q*50+3);for(let j=-3;j<ny+3;j++)for(let i=-4;i<nx+4;i++){const v=i>=0&&j>=0&&i<nx&&j<ny?Math.min(1,r[j*nx+i]*(q?1.6:2.2)):0,z=rnd()*(q?.05:.1);c.globalAlpha=Math.min(1,v+z);c.fillRect(X0+i*w,Y0+j*h,w-.8,h-.8)}}c.restore()};
+    for(let q=0;q<3;q++){const [a,b,k,nx,ny]=ps[q],y=mix(top,bot,seg(t,a,b));if(t<a)break;if(q&&t<b){const o=ps[q-1];pic(o[2],o[3],o[4],y,bot+99,q-1)}if(q===2||t<ps[q+1][0])pic(k,nx,ny,-999,y,q);
+      if(t<b){c.globalAlpha=.9;c.fillRect(-W/2,y-.8,W,1.6);c.globalAlpha=.1;c.fillRect(-W/2,y-16,W,16);c.globalAlpha=.06;c.fillRect(-W/2,y-34,W,18)}}}},
+  text:{end:1.05,f(t){
+    if(t>=1.05)return all('L');const nx=27,ny=14,w=46*u/nx,h=34*u/ny,s=seg(t,.84,1.02),CH='01010110<>/{}[]#$%&*+=;:NS';
+    c.font=`700 ${h*1.12}px ui-monospace,Menlo,Consolas,monospace`;c.textAlign='center';c.textBaseline='middle';
+    const wt=[['N',1-seg(t,.46,.54)],['S',seg(t,.46,.54)],['L',seg(t,.64,.78)]],out0=mix(.34,0,io(seg(t,.05,.6))),inn=seg(t,.06,.34);
+    for(let j=-9;j<ny+9;j++)for(let i=-7;i<nx+7;i++){let v=0;if(i>=0&&j>=0&&i<nx&&j<ny)for(const [k,a] of wt)v=Math.max(v,Math.min(1,cov(k,nx,ny)[j*nx+i]*3)*a);
+      const id=(j+20)*61+i+20;const st=step(t+((id*37)%50)/1000),z=Math.sin(id*127.1+st*311.7)*43758.5453;seed(Math.floor((z-Math.floor(z))*1e6));const on=rnd(),ch=CH[Math.floor(rnd()*CH.length)],q=rnd();
+      const a=v>.12&&on<inn?Math.min(1,v*1.5)*mix(.75,1,q):on<out0?.15+.4*q:0;if(a){c.globalAlpha=a*(1-s);c.fillText(ch,X0+(i+.5)*w,Y0+(j+.5)*h)}}
+    all('L',0,s)}},
+  wave:{end:1.0,f(t){
+    if(t>=1)return all('L');const LW=46*u,LH=34*u,g=.13*(1-seg(t,.75,1))*seg(t,0,.1);c.strokeStyle='#fff';
+    for(let i=-5;i<=5;i++){poly([[i*LW/6,-LH],[i*LW/6,LH]],.6,g*(i?1:2));if(Math.abs(i)<5)poly([[-LW*.84,i*LH/4],[LW*.84,i*LH/4]],.6,g*(i?1:2))}
+    const NP=[[1,34],[1,1],[45,33],[45,0]],SP=[[37,1],[1,1],[45,33],[9,33]],at=(P,k)=>{const L=[33,54.4,33];let d=k*120.4,i=0;while(i<2&&d>L[i])d-=L[i++];const f=cl(d/L[i]);return[X(mix(P[i][0],P[i+1][0],f)),Y(mix(P[i][1],P[i+1][1],f))]};
+    const wave=(tt,a,w)=>{const m=io(seg(tt,.24,.46)),fo=io(seg(tt,.56,.76)),amp=LH*.42*Math.sin(Math.PI*seg(tt,.04,.4)),P=SP.map((q,i)=>[mix(NP[i][0],q[0],fo),mix(NP[i][1],q[1],fo)]),o=[];
+      for(let i=0;i<=180;i++){const k=i/180,b=at(P,k),x=mix(-W/2,W/2,k),y=amp*Math.exp(-Math.pow((k-.5)*3.2,2))*(Math.sin(k*38+tt*46)*.6+Math.sin(k*91-tt*70)*.4);o.push([mix(x,b[0],m),mix(y,b[1],m)])}
+      c.lineJoin='miter';if(m>=1){c.save();c.beginPath();c.rect(X(0)-(fo%1?40:0),Y(0)-(fo%1?40:0),LW+(fo%1?80:0),LH+(fo%1?80:0));c.clip();poly(P.map(q=>[X(q[0]),Y(q[1])]),w,a);c.restore()}else poly(o,w,a)};
+    const lw=mix(1.6,2*u,io(seg(t,.4,.52)));if(t<.8)for(let i=5;i;i--)wave(t-i*.016,.1,lw);wave(t,.12,lw*2.4*(1-seg(t,.4,.5))+.01);wave(t,1,lw);all('L',0,seg(t,.78,.96))}},
+  led:{end:1.05,f(t){
+    if(t>=1.05)return all('L');const nx=23,ny=17,w=46*u/nx,h=34*u/ny,s=seg(t,.86,1.04),m=4,bd=seg(t,0,.12)*(1-seg(t,.84,1));
+    const I=[['',0],['N',.12],['S',.42],['L',.68]];
+    for(let j=-m;j<ny+m;j++)for(let i=-m-1;i<nx+m+1;i++){const inb=i>=0&&j>=0&&i<nx&&j<ny;seed((j+9)*71+i+9);const jit=rnd()*.05;let k='',edge=0;
+      for(const [n,a] of I){const at=a+(i+m)/(nx+2*m)*.13+jit;if(t>=at){k=n;edge=n?1-seg(t,at,at+.07):0}}
+      const v=k&&inb&&cov(k,nx,ny)[j*nx+i]>.3?1:0,x=X0+(i+.5)*w,y=Y0+(j+.5)*h;c.globalAlpha=v?(1-s):Math.max(.09*bd,edge*.45*bd);dot(x,y,w*(v?mix(.36,.5,s):.2+edge*.14));
+      if(v){c.globalAlpha=.1*(1-s);dot(x,y,w*.85)}}
+    all('L',0,s)}}
+}
+})();

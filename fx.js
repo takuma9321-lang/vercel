@@ -301,8 +301,8 @@ const easeOut=k=>1-Math.pow(1-k,3);
 // Every time Home is opened (not via Back or a #section link), and on the first visit ever to any page (localStorage nsIntro):
 // instead of the shutter, the NS logo draws itself on black - N, then S in one
 // stroke over the same diagonal - and flies up into the header while the page fades in behind it. A tap skips ahead.
-// intro.js adds showier versions (d / t): one is picked at random, never the same twice in a row. Without it, the plain one above plays.
-// Add ?intro to the address to see it again, ?intro=d, t or plain for a particular one.
+// intro.js adds showier versions: one is picked at random, and none comes back until all have been shown (localStorage nsIntroFx). Without it, the plain one above plays.
+// Add ?intro to the address to see it again, ?intro=<name in intro.js> or plain for a particular one.
 const introWanted=()=>{if(rm||!$('.ns-mark path'))return false;
   if(/[?&]intro\b/.test(location.search))return true;
   const nav=performance.getEntriesByType('navigation')[0],home=!!$('#hero');
@@ -319,9 +319,10 @@ const introRun=()=>{
   const seg=(t,a,b)=>Math.min(1,Math.max(0,(t-a)/(b-a))),mix=(a,b,k)=>a+(b-a)*k,op=(e,v)=>e.setAttribute('opacity',v),out4=k=>1-Math.pow(1-k,4);
   const FX=window.nsIntroFx;let fx=null,cx,cv;
   if(FX){
-    const ask=(location.search.match(/[?&]intro=(\w+)/)||[])[1];let last='';try{last=localStorage.getItem('nsIntroFx')||''}catch(e){}
-    const pool=FX.names.filter(n=>n!==last),name=ask==='plain'?'':ask&&FX[ask]&&FX[ask].f?ask:pool[Math.random()*pool.length|0];
-    if(name){fx=FX[name];try{localStorage.setItem('nsIntroFx',name)}catch(e){}
+    const ask=(location.search.match(/[?&]intro=(\w+)/)||[])[1];let seen=[];try{seen=(localStorage.getItem('nsIntroFx')||'').split(',').filter(n=>FX.names.includes(n))}catch(e){}
+    if(seen.length>=FX.names.length)seen=seen.slice(-1); // all shown once: start over, but not with the one just seen
+    const pool=FX.names.filter(n=>!seen.includes(n)),name=ask==='plain'?'':ask&&FX[ask]&&FX[ask].f?ask:pool[Math.random()*pool.length|0];
+    if(name){fx=FX[name];try{localStorage.setItem('nsIntroFx',[...seen.filter(n=>n!==name),name].join())}catch(e){}
       cv=document.createElement('canvas');cv.className='intro-cv';box.insertBefore(cv,lg);cx=cv.getContext('2d');lg.style.visibility='hidden'}
   }
   const paint=t=>{ // one frame of a canvas version, placed exactly where the logo will take over
