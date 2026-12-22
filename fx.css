@@ -90,18 +90,23 @@ nav{transition:background-color .5s,padding .5s,border-color .5s}
 .gal-row:nth-child(even){transform:translateX(calc(-.5*(var(--s) + var(--g))))}
 .gal-row img{width:var(--s);height:var(--s);margin-right:var(--g);display:block;background:#111;opacity:0;transition:opacity 1.2s}
 .gal-row img.ok{opacity:.6}
-/* flicker: a copy of one tile laid over the shade, drifting with the wall (galDrift). Light only: a small flicker, a soft white
-   glow, then a slow fade. No colour split, no shake */
-.gal-lit{position:absolute;pointer-events:none;object-fit:cover;opacity:0;filter:brightness(1.22) drop-shadow(0 0 6px rgba(255,255,255,.5));animation:galFlick 1.7s ease-in-out both,galDrift 1.7s linear both}
+/* flicker: a copy of one tile laid over the shade, drifting with the wall (galDrift), blinking on like a failing neon tube
+   (galFlick). Light only: no red/cyan colour split, no shake */
+.gal-lit{position:absolute;pointer-events:none;object-fit:cover;opacity:0;animation:galFlick 1.7s linear both,galDrift 1.7s linear both}
 .gal-lit.short{animation-duration:.75s,.75s}
 @keyframes galDrift{to{transform:translateX(var(--dx))}}
 @keyframes galFlick{
- 0%{opacity:0}
- 7%{opacity:.55}
- 12%{opacity:.2}
- 26%{opacity:1}
- 58%{opacity:.95}
- 100%{opacity:0}}
+ 0%{opacity:0;filter:none}
+ 4%{opacity:.95;filter:contrast(1.4)}
+ 7%{opacity:.08;filter:none}
+ 11%{opacity:1;filter:contrast(1.5) brightness(1.3)}
+ 14%{opacity:.15;filter:none}
+ 19%{opacity:.25}
+ 24%{opacity:1;filter:brightness(1.25) drop-shadow(0 0 6px rgba(255,255,255,.55))}
+ 60%{opacity:.95;filter:brightness(1.2) drop-shadow(0 0 5px rgba(255,255,255,.45))}
+ 63%{opacity:.4;filter:none}
+ 66%{opacity:.95;filter:brightness(1.2) drop-shadow(0 0 5px rgba(255,255,255,.45))}
+ 100%{opacity:0;filter:none}}
 .gal-btn>span{font-size:14px!important;letter-spacing:.53em!important}
 @media (max-width:560px){.gal-btn>span{font-size:12px!important;letter-spacing:.42em!important}}
 @keyframes galRun{to{transform:translateX(-50%)}}
