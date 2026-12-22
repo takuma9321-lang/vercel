@@ -107,6 +107,11 @@ nav{transition:background-color .5s,padding .5s,border-color .5s}
  63%{opacity:.4;filter:none}
  66%{opacity:.95;filter:brightness(1.2) drop-shadow(0 0 5px rgba(255,255,255,.45))}
  100%{opacity:0;filter:none}}
+/* spill: neighbours of the lit tile, faintly lit in their own colours, same blink timing as galFlick (peak = --sp) */
+.gal-spill{--sp:.42;position:absolute;pointer-events:none;opacity:0;-webkit-mask:radial-gradient(closest-side,#000 25%,rgba(0,0,0,.5) 52%,rgba(0,0,0,.14) 78%,transparent);mask:radial-gradient(closest-side,#000 25%,rgba(0,0,0,.5) 52%,rgba(0,0,0,.14) 78%,transparent);animation:galSpill 1.7s linear both,galDrift 1.7s linear both}
+.gal-spill.short{animation-duration:.75s,.75s}
+.gal-spill img{position:absolute;object-fit:cover}
+@keyframes galSpill{0%{opacity:0}4%{opacity:calc(var(--sp)*.95)}7%{opacity:calc(var(--sp)*.08)}11%{opacity:var(--sp)}14%{opacity:calc(var(--sp)*.15)}19%{opacity:calc(var(--sp)*.25)}24%{opacity:var(--sp)}60%{opacity:calc(var(--sp)*.95)}63%{opacity:calc(var(--sp)*.4)}66%{opacity:calc(var(--sp)*.95)}100%{opacity:0}}
 .gal-btn>span{font-size:14px!important;letter-spacing:.53em!important}
 @media (max-width:560px){.gal-btn>span{font-size:12px!important;letter-spacing:.42em!important}}
 @keyframes galRun{to{transform:translateX(-50%)}}

@@ -404,7 +404,20 @@ if(gw){
         l.className='gal-lit'+(short?' short':'');l.src=i.src;l.alt='';
         Object.assign(l.style,{left:(r.left-b.left-1)+'px',top:(r.top-b.top-1)+'px',width:r.width+'px',height:r.height+'px'});
         l.style.setProperty('--dx',(-14*dur).toFixed(1)+'px'); // same drift as the wall (~14px/s)
-        btn.querySelector('.gal-shade').after(l);l.addEventListener('animationend',e=>{if(e.animationName==='galFlick')l.remove()});
+        // spill: the light also falls on the tiles around it. Copies of the neighbours sit over the shade, fading out with distance
+        // (radial mask in fx.css) and flickering in step with the lit tile; tiles behind the text stay dark
+        const sp=document.createElement('div'),R=r.width*1.75,mx=(r.left+r.right)/2,my=(r.top+r.bottom)/2;
+        sp.className='gal-spill'+(short?' short':'');
+        Object.assign(sp.style,{left:(mx-R-b.left-1)+'px',top:(my-R-b.top-1)+'px',width:R*2+'px',height:R*2+'px'});
+        sp.style.setProperty('--dx',(-14*dur).toFixed(1)+'px');
+        gw.querySelectorAll('img.ok').forEach(o=>{
+          if(o===i)return;const q=o.getBoundingClientRect();
+          if(q.right<mx-R||q.left>mx+R||q.bottom<my-R||q.top>my+R)return;
+          if(txt.some(s=>q.right>s.left-6&&q.left<s.right+6&&q.bottom>s.top-4&&q.top<s.bottom+4))return;
+          const n=document.createElement('img');n.src=o.src;n.alt='';
+          Object.assign(n.style,{left:(q.left-mx+R)+'px',top:(q.top-my+R)+'px',width:q.width+'px',height:q.height+'px'});sp.append(n);
+        });
+        btn.querySelector('.gal-shade').after(sp,l);l.addEventListener('animationend',e=>{if(e.animationName==='galFlick'){l.remove();sp.remove()}});
       };
       const flick=()=>{
         setTimeout(flick,600+Math.random()*1900);
