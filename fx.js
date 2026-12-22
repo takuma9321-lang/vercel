@@ -301,8 +301,8 @@ const easeOut=k=>1-Math.pow(1-k,3);
 // Every time Home is opened (not via Back or a #section link), and on the first visit ever to any page (localStorage nsIntro):
 // instead of the shutter, the NS logo draws itself on black - N, then S in one
 // stroke over the same diagonal - and flies up into the header while the page fades in behind it. A tap skips ahead.
-// intro.js adds showier versions (a / e / o): one is picked at random, never the same twice in a row. Without it, the plain one above plays.
-// Add ?intro to the address to see it again, ?intro=a, e, o, b or plain for a particular one.
+// intro.js adds showier versions (d / t): one is picked at random, never the same twice in a row. Without it, the plain one above plays.
+// Add ?intro to the address to see it again, ?intro=d, t or plain for a particular one.
 const introWanted=()=>{if(rm||!$('.ns-mark path'))return false;
   if(/[?&]intro\b/.test(location.search))return true;
   const nav=performance.getEntriesByType('navigation')[0],home=!!$('#hero');
