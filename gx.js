@@ -153,7 +153,7 @@ cor.innerHTML=
   '<div class="cor-hint"><i class="swipe" aria-hidden="true"><b></b></i><p>← Scroll / Drag →</p><span>Tap a photo or the visitor</span></div>'+
   '<button class="nav-arr l" aria-label="Previous photo">‹</button><button class="nav-arr r" aria-label="Next photo">›</button>'+
   '<div class="mprog" aria-hidden="true"><i><b></b></i><span>01 / 01</span></div><p class="mseen" aria-live="polite"></p>'+
-  '<div class="mhud"><p class="mlab"><b>●</b> Exhibition mode</p><div class="mbtns"><button data-m="auto" class="on">Auto</button><button data-m="snd">Sound</button><button data-m="trk">♪</button><button data-m="night">☾</button><button data-m="card">Card</button><button data-m="exit">Exit ✕</button></div></div>'+
+  '<div class="mhud"><p class="mlab">Exhibition mode</p><div class="mbtns"><button data-m="auto" class="on">Auto</button><button data-m="snd">Sound</button><button data-m="trk">♪</button><button data-m="night">☾</button><button data-m="card">Card</button><button data-m="exit">Exit ✕</button></div></div>'+
   '<div class="gate"><div class="gscene">'+
     '<div class="gwall"><i class="sconce l"></i><i class="sconce r"></i></div>'+
     '<div class="gtitle"><p class="t1">FRAGMENTS</p><p class="t2">PHOTO EXHIBITION</p></div>'+

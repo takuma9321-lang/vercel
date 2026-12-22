@@ -90,8 +90,6 @@ body.in-cor #main-nav{opacity:0;pointer-events:none}
 @media (prefers-reduced-motion:reduce){.motes{display:none}}
 /* HUD: makes it obvious you are in exhibition mode */
 .mhud{position:absolute;left:0;right:0;top:0;z-index:6;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px clamp(14px,3vw,40px);font-size:9px;letter-spacing:.35em;text-transform:uppercase;color:rgba(255,255,255,.65);pointer-events:none}
-.mlab b{color:#e5484d;font-weight:400;animation:mrec 1.6s steps(1) infinite}
-@keyframes mrec{50%{opacity:.2}}
 .mbtns{display:flex;gap:4px;pointer-events:auto}
 .mbtns button{padding:9px 12px;border:1px solid rgba(255,255,255,.14);background:rgba(10,7,5,.6);color:rgba(255,255,255,.5);letter-spacing:.25em;text-transform:uppercase;font-size:9px;transition:color .3s,border-color .3s}
 .mbtns button:hover{color:#fff}
