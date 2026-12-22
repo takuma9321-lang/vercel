@@ -393,7 +393,7 @@ if(gw){
     gw.innerHTML='<div class="gal-row"><img alt=""></div>';m0=0; // one probe tile to measure the real tile size
     fill();
     let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(fill,200)});
-    // like a failing fluorescent tube: now and then one tile inside the button flickers on, then fades back
+    // now and then one tile inside the button lights up softly, then fades back
     const btn=gw.closest('.gal-btn');let vis=false;
     if(btn&&!rm){
       new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(btn);
