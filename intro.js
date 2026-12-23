@@ -10,6 +10,7 @@
 //   led:    LED board - dots light up column by column as N, S, logo, then melt into solid lines
 //   light:  a black relief and one lamp - lit from the side the uprights shine (N), from above the bars do (S), from the front the logo
 //   focus:  uprights near, bars far - the lens pulls focus from N to S, then stops down until everything is sharp
+//   horizon: a line of light opens on the horizon behind the logo standing there as a solid, then the logo turns white (WebGL; plain fade without it)
 // Earlier ones (slash, target lock, orrery, aperture circle) are kept in _archive/.
 window.nsIntroFx=(()=>{
 let c,W,H,u,D,X0,Y0,key='';const IM={};
@@ -28,8 +29,29 @@ const poly=(p,w,a)=>{if(a<=0||p.length<2)return;c.globalAlpha=cl(a);c.lineWidth=
 const part=(p,k)=>{let L=0,l=[];for(let i=1;i<p.length;i++){l.push(Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));L+=l[i-1]}let d=L*k,o=[p[0]];for(let i=1;i<p.length;i++){if(d>=l[i-1]){o.push(p[i]);d-=l[i-1]}else{const f=d/l[i-1];o.push([mix(p[i-1][0],p[i][0],f),mix(p[i-1][1],p[i][1],f)]);break}}return o};
 const covs={};const cov=(k,nx,ny)=>{const id=k+nx+'x'+ny+key;if(covs[id])return covs[id];const o=document.createElement('canvas');o.width=nx;o.height=ny;const x=o.getContext('2d');const s=4,b=document.createElement('canvas');b.width=nx*s;b.height=ny*s;const y=b.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(IM[k],0,0,nx*s,ny*s);const d=y.getImageData(0,0,nx*s,ny*s).data,r=new Float32Array(nx*ny);for(let j=0;j<ny*s;j++)for(let i=0;i<nx*s;i++)r[(j/s|0)*nx+(i/s|0)]+=d[(j*nx*s+i)*4+3]/255/s/s;return covs[id]=r};
 const dot=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+// horizon: the logo as five solid boxes seen from straight ahead, one light behind it, and a glossy floor. Drawn by the graphics chip, only when this one is picked
+const HZ=`precision highp float;uniform vec2 C,S;uniform float U,T,L,Z;float gE=0.;
+struct H{float t;vec3 n;};
+void nf(vec3 o,vec3 d,vec3 h,out float a,out float b,out vec3 n){vec3 m=1./d,k=o*m,q=abs(m)*h,u=-k-q,v=-k+q;a=max(max(u.x,u.y),u.z);b=min(min(v.x,v.y),v.z);n=-sign(d)*step(u.yzx,u.xyz)*step(u.zxy,u.xyz);}
+void ed(vec3 p,vec3 h,vec3 n){vec3 e=(1.-abs(n))*smoothstep(.42,0.,h-abs(p));gE=max(max(e.x,e.y),e.z);}
+void bx(vec3 o,vec3 d,vec2 c,vec2 s,inout float r){vec3 q=o-vec3(c,Z),h=vec3(s,Z),n;float a,b;nf(q,d,h,a,b,n);if(a<b&&a>0.&&a<r){r=a;ed(q+d*a,h,n);}}
+float logo(vec2 p){vec3 o=vec3(0,0,-125),d=vec3(p,125)+1e-4,q=o-vec3(0,0,Z),n;float r=1e5,A,B;nf(q,d,vec3(23,17,Z),A,B,n);if(A>B)return r;
+bx(o,d,vec2(-22,0),vec2(1,17),r);bx(o,d,vec2(22,0),vec2(1,17),r);bx(o,d,vec2(-4.5,16),vec2(18.5,1),r);bx(o,d,vec2(4.5,-16),vec2(18.5,1),r);
+const float c=.80904,s=-.58775;vec3 e=d,h=vec3(30,.98,Z);q.xy=vec2(q.x*c+q.y*s,-q.x*s+q.y*c);e.xy=vec2(e.x*c+e.y*s,-e.x*s+e.y*c);float a,b;nf(q,e,h,a,b,n);float t=max(a,A);if(t<min(b,B)&&t<r){r=t;if(a>A)ed(q+e*a,h,n);}return r;}
+void main(){vec2 p=(gl_FragCoord.xy-C)/U;float s=smoothstep(-.12,1.,T),y=p.y+17.,w=mix(1.5,38.,s*s);vec2 z=vec2(p.x,abs(y));
+float g=exp(-z.y*mix(2.6,1.3,s))*exp(-z.x*z.x/(w*w*1.6))*1.7+exp(-length(z*vec2(.55,1.))*mix(.2,.062,s))*.42*s;vec3 b=vec3(.72,.84,.92)*g*smoothstep(0.,.25,T),c;bool hit=false;
+if(y<0.){c=b*.42*exp(y*.16);if(logo(vec2(p.x,-34.-p.y))<9e4)c*=.12;}
+else{hit=logo(p)<9e4;c=hit?vec3(.004,.006,.008)+vec3(.72,.84,.92)*s*.12*gE*exp(-y*.05):b;}
+c*=1.-.32*smoothstep(.3,1.1,length((gl_FragCoord.xy-S*.5)/S.y)*.8);c=pow(1.-exp(-c*1.55),vec3(.86));
+c+=(fract(sin(dot(gl_FragCoord.xy+T*61.,vec2(12.9898,78.233)))*43758.5)-.5)*.022*(1.-L);
+vec3 k=vec3(.0196);gl_FragColor=vec4(hit?mix(c,vec3(1),L):mix(max(c,k),k,L),1);}`;
+let gl,gc,gu;
+const glOn=()=>{if(gl!==undefined)return gl;gl=null;try{gc=document.createElement('canvas');const g=gc.getContext('webgl',{alpha:false,antialias:false,preserveDrawingBuffer:true});if(!g)return gl;
+  const q=g.createProgram();for(const [t,s] of [[g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'],[g.FRAGMENT_SHADER,HZ]]){const h=g.createShader(t);g.shaderSource(h,s);g.compileShader(h);g.attachShader(q,h)}
+  g.bindAttribLocation(q,0,'a');g.linkProgram(q);if(!g.getProgramParameter(q,g.LINK_STATUS))return gl;g.useProgram(q);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
+  gu={};for(const n of ['C','S','U','T','L','Z'])gu[n]=g.getUniformLocation(q,n);gl=g}catch(e){}return gl};
 return{
-  names:['d','t','board','sensor','text','wave','led','light','focus'], // the ones picked at random
+  names:['d','t','board','sensor','text','wave','led','light','focus','horizon'], // the ones picked at random
   setup(ctx,w,h,unit){c=ctx;W=w;H=h;u=unit;c.fillStyle=c.strokeStyle='#fff';const m=c.getTransform();D=m.a;
     X0=(Math.round(m.e-23*u*D)-m.e)/D;Y0=(Math.round(m.f-17*u*D)-m.f)/D; // whole device pixels, or hairlines show between the pieces
     const n=u+'/'+D;if(n!==key){key=n;IM.N=image([DIAG,...UP]);IM.S=image([DIAG,...BAR]);IM.L=image([DIAG,...UP,...BAR]);IM.U=image(UP);IM.B=image(BAR);IM.D=image([DIAG]);
@@ -112,6 +134,12 @@ return{
       x.globalAlpha=big?Math.min(1,g):a*Math.min(1,g);for(let i=0;i<n;i++){const d=Math.sqrt((i+.5)/n)*r,b=i*2.39996;x.drawImage(im,-w/2+Math.cos(b)*d,-h/2+Math.sin(b)*d,w,h)}
       if(big){c.globalAlpha=a;c.imageSmoothingQuality='high';c.drawImage(o,-46*u,-40*u,o.width/q,o.height/q)}};
     lens(IM.B,far,1-.1*op*(1-rk));lens(IM.U,near,1+.12*op*rk);lens(IM.D,mid,1);
-    c.globalCompositeOperation='source-over';all('L',0,seg(t,1.3,1.45))}}
+    c.globalCompositeOperation='source-over';all('L',0,seg(t,1.3,1.45))}},
+  horizon:{end:2,f(t){
+    if(t>=2){if(gc&&gc.width>1)gc.width=gc.height=1;return all('L')} // done: give the big buffer back
+    const k=seg(t,1.35,1.92),L=k*k*k*(k*(6*k-15)+10);if(!glOn()||gl.isContextLost())return all('L',0,seg(t,.5,1.4));
+    const m=c.getTransform(),z=Math.min(1,Math.sqrt(1.6e6/(W*H*D*D))),w=Math.round(W*D*z),h=Math.round(H*D*z);if(gc.width!==w||gc.height!==h){gc.width=w;gc.height=h}
+    gl.viewport(0,0,w,h);gl.uniform2f(gu.C,m.e*z,h-m.f*z);gl.uniform2f(gu.S,w,h);gl.uniform1f(gu.U,u*D*z);gl.uniform1f(gu.T,t);gl.uniform1f(gu.L,L);gl.uniform1f(gu.Z,mix(1.5,.02,L));gl.drawArrays(gl.TRIANGLES,0,3);
+    c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.drawImage(gc,0,0,Math.round(W*D),Math.round(H*D));c.restore();all('L',0,seg(L,.7,1))}}
 }
 })();
