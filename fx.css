@@ -270,3 +270,11 @@ body.has-cg #about,body.has-cg footer{background-color:transparent}
 .ab-more a::before,#about a[href*="x.com"]::before,.cat-tabs button::before{content:"";position:absolute;inset:-15px -8px}
 .ab-more a::before{inset:-14px -8px}
 .cat-tabs button::before{inset:-8px -6px}
+/* end mark: the logo in thin lines above the copyright line (fx.js) */
+footer{padding-top:clamp(56px,9vw,110px)}
+.end-mark{display:block;width:clamp(92px,9vw,128px);height:auto;margin:0 auto clamp(56px,6vw,80px);fill:none;stroke:rgba(255,255,255,.88);stroke-width:.75}
+.end-mark path{stroke-dasharray:1 1.1;stroke-dashoffset:1.05;transition:stroke-dashoffset .9s cubic-bezier(.4,0,.2,1)}
+.end-mark.on path{stroke-dashoffset:0}
+.end-mark path:nth-child(2),.end-mark path:nth-child(3){transition-delay:.45s}
+.end-mark path:nth-child(4),.end-mark path:nth-child(5){transition-delay:1s}
+@media (prefers-reduced-motion:reduce){.end-mark path{transition:none}}

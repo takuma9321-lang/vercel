@@ -186,6 +186,14 @@ const nav=$('#main-nav'),NC=['bg-black/60','backdrop-blur-md','py-4','border-b',
 const onScroll=()=>{const s=scrollY>20;NC.forEach(c=>nav.classList.toggle(c,s));nav.classList.toggle('py-6',!s)};
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 
+// end mark: every page closes with the logo in thin lines, drawn once as it comes into view (N first, then S)
+const foot=$('footer');
+if(foot){
+  foot.insertAdjacentHTML('afterbegin','<svg class="end-mark" viewBox="0 0 46 34" aria-hidden="true"><path d="M.4 .3L45.6 33.7"/><path d="M.4 34V.3"/><path d="M45.6 0V33.7"/><path d="M0 .4H37"/><path d="M46 33.6H9"/></svg>');
+  const em=foot.firstChild;em.querySelectorAll('path').forEach(p=>p.setAttribute('pathLength','1'));
+  if(rm||!('IntersectionObserver' in window))em.classList.add('on');
+  else{const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){em.classList.add('on');o.disconnect()}},{threshold:.6});o.observe(em)}
+}
 // reveal
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('active');io.unobserve(e.target)}}),{threshold:.1});
 document.querySelectorAll('.reveal').forEach((el,i)=>{el.style.transitionDelay=`${(i%4)*.15}s`;io.observe(el)});

@@ -9,6 +9,7 @@ let corOn=false;
 
 // small door in the corner: the way into the exhibition (museum) mode
 const door=document.createElement('button');door.className='gx-door';door.setAttribute('aria-label','Enter the exhibition');
+{const c=document.querySelector('footer p');if(c&&'IntersectionObserver' in window)new IntersectionObserver(e=>document.body.classList.toggle('at-end',e[e.length-1].isIntersecting)).observe(c)}
 door.innerHTML='<span>Exhibition</span><svg viewBox="0 0 14 20" width="21" height="30" shape-rendering="crispEdges" aria-hidden="true"><rect width="14" height="20" fill="rgba(255,255,255,.7)"/><rect class="lt" x="1" y="1" width="12" height="19" fill="#e8c77e"/><g class="leaf"><rect x="1" y="1" width="12" height="19" fill="#141414"/><rect x="3" y="3" width="8" height="5" fill="#262626"/><rect x="3" y="10" width="8" height="7" fill="#262626"/><rect x="10" y="11" width="1" height="2" fill="#c9a75a"/></g></svg>';
 document.body.append(door);
 
