@@ -15,12 +15,12 @@ nav{transition:background-color .5s,padding .5s,border-color .5s}
 .gallery-item.gone{display:none!important}
 /* category tabs above the gallery grid (shown only when 2+ categories have photos) */
 .cat-tabs{display:flex;justify-content:center;gap:clamp(14px,4vw,48px);margin:0 auto clamp(36px,5vw,64px);font-size:9px;letter-spacing:.45em}
-.cat-tabs button{position:relative;padding:8px 2px;color:rgba(255,255,255,.4);transition:color .4s}
+.cat-tabs button{position:relative;padding:8px 2px;color:rgba(255,255,255,.52);transition:color .4s}
 .cat-tabs button:hover{color:rgba(255,255,255,.8)}
 .cat-tabs button.on{color:#fff}
 .cat-tabs button::after{content:"";position:absolute;left:0;right:.45em;bottom:0;height:1px;background:currentColor;transform:scaleX(0);transition:transform .4s}
 .cat-tabs button.on::after{transform:none}
-.cat-tabs sup{font-size:7px;letter-spacing:.1em;margin-left:4px;color:rgba(255,255,255,.35)}
+.cat-tabs sup{font-size:7px;letter-spacing:.1em;margin-left:4px;color:rgba(255,255,255,.5)}
 #grid.swap{animation:gridIn .7s ease both}
 @keyframes gridIn{from{opacity:0;transform:translateY(10px)}}
 /* gallery layout (gallery.html #grid.ed): flex rows of 2-3 photos, widths proportional to aspect ratio */
@@ -30,14 +30,14 @@ nav{transition:background-color .5s,padding .5s,border-color .5s}
 .ed-sep::before,.ed-sep::after{content:"";flex:1;max-width:240px;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.22))}
 .ed-sep::after{background:linear-gradient(90deg,rgba(255,255,255,.22),transparent)}
 .ed-sep span{margin:0 0 0 clamp(18px,3vw,36px)}
-.ed-sep sup{font-size:7px;letter-spacing:.1em;margin:0 clamp(18px,3vw,36px) 0 2px;color:rgba(255,255,255,.3)}
+.ed-sep sup{font-size:7px;letter-spacing:.1em;margin:0 clamp(18px,3vw,36px) 0 2px;color:rgba(255,255,255,.5)}
 .ed-row.il{padding-left:8%}.ed-row.ir{padding-right:8%}
 .ed-row.solo{justify-content:center} /* single feature photo, centered (2026-12-13) */
 .ed-cell{margin:0;min-width:0}
 .ed-row.solo .ed-cell{flex:none;width:min(calc(64vh * var(--r)),60%)} /* single photo: max ~64% of screen height */
 .ed-cell.gone{display:none}
 .ed-drop{margin-top:clamp(18px,3vw,48px)}
-.ed-cell figcaption{margin-top:10px;font-size:8px;letter-spacing:.45em;color:rgba(255,255,255,.35)}
+.ed-cell figcaption{margin-top:10px;font-size:8px;letter-spacing:.45em;color:rgba(255,255,255,.5)}
 .ed-cell .gallery-item:hover .fx-img{transform:scale(1.02)}
 @media (max-width:767px){.ed-cell figcaption{margin-top:6px;font-size:7px;letter-spacing:.3em}}
 .fx-img{width:100%;height:auto;filter:blur(12px) brightness(.6);transition:filter .9s ease-out,transform .9s cubic-bezier(.2,1,.3,1)}
@@ -144,7 +144,7 @@ body.has-amb{background-color:transparent!important}
 .lb-ex{position:absolute;left:50%;bottom:22px;transform:translate(-50%,6px);width:max-content;max-width:92vw;text-align:center;pointer-events:none;opacity:0;transition:opacity .6s ease,transform .6s ease;font-family:ui-monospace,Menlo,Consolas,monospace}
 .lb-ex.on{opacity:1;transform:translate(-50%,0)}
 .lb-ex b{display:block;font-weight:400;font-size:10px;letter-spacing:.32em;color:rgba(255,255,255,.75)}
-.lb-ex span{display:block;margin-top:7px;font-size:8px;letter-spacing:.28em;color:rgba(255,255,255,.35)}
+.lb-ex span{display:block;margin-top:7px;font-size:8px;letter-spacing:.28em;color:rgba(255,255,255,.5)}
 .lb-ex em{font-style:normal;margin:0 .7em;color:rgba(255,255,255,.25)}
 @media (max-width:640px){.lb-ex{bottom:16px}.lb-ex b{font-size:9px;letter-spacing:.2em}.lb-ex span{font-size:7px;letter-spacing:.15em;line-height:1.8}}
 @media (prefers-reduced-motion:reduce){.amb{display:none}}
@@ -152,7 +152,7 @@ body.has-amb{background-color:transparent!important}
 .rq-lead{margin-top:1.6rem;font-family:'Noto Sans JP',sans-serif;font-weight:100;font-size:1.35rem;letter-spacing:.35em;color:rgba(255,255,255,.85)}
 .rq{max-width:52rem;margin:0 auto;padding:0 1.5rem 8rem}
 .rq-sec{padding:5rem 0;border-top:1px solid rgba(255,255,255,.06)}
-.rq-kicker{font-family:'Montserrat',sans-serif;font-size:9px;letter-spacing:.5em;text-transform:uppercase;color:rgba(255,255,255,.35)}
+.rq-kicker{font-family:'Montserrat',sans-serif;font-size:9px;letter-spacing:.5em;text-transform:uppercase;color:rgba(255,255,255,.5)}
 .rq-h{margin:1.2rem 0 2.2rem;font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:1.25rem;letter-spacing:.3em}
 .rq-p{font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:.82rem;line-height:2.3;letter-spacing:.08em;color:rgba(255,255,255,.62)}
 .rq-list{margin:2.6rem 0 0;border-top:1px solid rgba(255,255,255,.08)}
@@ -165,11 +165,11 @@ body.has-amb{background-color:transparent!important}
 .rq-btn.rq-main{background:#fff;color:#050505;border-color:#fff}
 .rq-btn.rq-main:hover{background:rgba(255,255,255,.82)}
 .rq-btn.done{border-color:rgba(255,255,255,.5);color:#fff}
-.rq-note{margin-top:1.6rem;font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:.72rem;letter-spacing:.1em;color:rgba(255,255,255,.38)}
+.rq-note{margin-top:1.6rem;font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:.72rem;letter-spacing:.1em;color:rgba(255,255,255,.55)}
 .rq-art{list-style:none;margin:3rem 0 0;padding:0;counter-reset:art}
 .rq-art>li{counter-increment:art;padding:2.2rem 0;border-top:1px solid rgba(255,255,255,.08)}
 .rq-art h4{display:flex;align-items:baseline;gap:1.2rem;margin:0 0 1.4rem;font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:.95rem;letter-spacing:.22em}
-.rq-art h4::before{content:counter(art,decimal-leading-zero);font-family:'Montserrat',sans-serif;font-weight:200;font-size:.7rem;letter-spacing:.2em;color:rgba(255,255,255,.35)}
+.rq-art h4::before{content:counter(art,decimal-leading-zero);font-family:'Montserrat',sans-serif;font-weight:200;font-size:.7rem;letter-spacing:.2em;color:rgba(255,255,255,.5)}
 .rq-art dl,.rq-supp dl{display:grid;grid-template-columns:9rem 1fr;gap:1rem 1.5rem;margin:0}
 .rq-art dt,.rq-supp dt{font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:.76rem;letter-spacing:.15em;line-height:2.1;color:rgba(255,255,255,.85)}
 .rq-art dd,.rq-supp dd{margin:0;font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:.8rem;letter-spacing:.06em;line-height:2.1;color:rgba(255,255,255,.58)}
@@ -202,7 +202,7 @@ body.has-amb{background-color:transparent!important}
 .hero-cue .cue-arw{display:block;opacity:.8}
 /* larger tap area for the menu links without changing how they look (an invisible box around each link) */
 #main-nav a{position:relative}
-#main-nav a::after{content:"";position:absolute;inset:-14px -8px}
+#main-nav a::after{content:"";position:absolute;inset:-17px -8px}
 /* no text selection / copying across the site (user wish), and no blue selection or tap highlight.
    Form fields stay selectable: request.html's copy button falls back to a hidden textarea. */
 html{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
@@ -216,7 +216,7 @@ textarea,input{-webkit-user-select:text;user-select:text}
 /* profile.html: 人となりのページ（About からだけリンク。2026-12-14） */
 .pf-h{margin:3rem 0 0;font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:.9rem;letter-spacing:.22em;color:#fff}
 .pf-h:first-of-type{margin-top:0}
-.pf-sub{margin:1.6rem 0 .8rem;font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:.68rem;letter-spacing:.3em;color:rgba(255,255,255,.38)}
+.pf-sub{margin:1.6rem 0 .8rem;font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:.68rem;letter-spacing:.3em;color:rgba(255,255,255,.52)}
 .pf-tags{display:flex;flex-wrap:wrap;gap:.55rem;margin:0;padding:0;list-style:none}
 .pf-tags li{border:1px solid rgba(255,255,255,.14);padding:.5rem .95rem;font-family:'Noto Sans JP',sans-serif;font-weight:300;font-size:.76rem;letter-spacing:.08em;line-height:1.5;color:rgba(255,255,255,.78)}
 .pf-chars li small{display:block;margin-top:.15rem;font-size:.62rem;letter-spacing:.1em;color:rgba(255,255,255,.4)}
@@ -263,3 +263,10 @@ body.has-cg #about,body.has-cg footer{background-color:transparent}
 /* leaving for Home: fade to plain black while the shutter is still closing */
 .to-black{position:fixed;inset:0;z-index:101;background:#050505;opacity:0;animation:toBlack .2s .11s ease-out forwards}
 @keyframes toBlack{to{opacity:1}}
+/* legibility and touch (2026-12-23): dim text keeps at least 4.5:1 against the black; links react within 44px, looks unchanged */
+.text-gray-500{color:#878e9b}
+.text-neutral-500{color:#888}
+.ab-more a,#about a[href*="x.com"]{position:relative}
+.ab-more a::before,#about a[href*="x.com"]::before,.cat-tabs button::before{content:"";position:absolute;inset:-15px -8px}
+.ab-more a::before{inset:-14px -8px}
+.cat-tabs button::before{inset:-8px -6px}
