@@ -8,6 +8,8 @@
 //   text:   0/1 and symbols swarm and settle into N, S, logo
 //   wave:   oscilloscope - a flat trace swells into a wave, becomes N, and its uprights fold over into S
 //   led:    LED board - dots light up column by column as N, S, logo, then melt into solid lines
+//   light:  a black relief and one lamp - lit from the side the uprights shine (N), from above the bars do (S), from the front the logo
+//   focus:  uprights near, bars far - the lens pulls focus from N to S, then stops down until everything is sharp
 // Earlier ones (slash, target lock, orrery, aperture circle) are kept in _archive/.
 window.nsIntroFx=(()=>{
 let c,W,H,u,D,X0,Y0,key='';const IM={};
@@ -27,10 +29,11 @@ const part=(p,k)=>{let L=0,l=[];for(let i=1;i<p.length;i++){l.push(Math.hypot(p[
 const covs={};const cov=(k,nx,ny)=>{const id=k+nx+'x'+ny+key;if(covs[id])return covs[id];const o=document.createElement('canvas');o.width=nx;o.height=ny;const x=o.getContext('2d');const s=4,b=document.createElement('canvas');b.width=nx*s;b.height=ny*s;const y=b.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(IM[k],0,0,nx*s,ny*s);const d=y.getImageData(0,0,nx*s,ny*s).data,r=new Float32Array(nx*ny);for(let j=0;j<ny*s;j++)for(let i=0;i<nx*s;i++)r[(j/s|0)*nx+(i/s|0)]+=d[(j*nx*s+i)*4+3]/255/s/s;return covs[id]=r};
 const dot=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()};
 return{
-  names:['d','t','board','sensor','text','wave','led'], // the ones picked at random
+  names:['d','t','board','sensor','text','wave','led','light','focus'], // the ones picked at random
   setup(ctx,w,h,unit){c=ctx;W=w;H=h;u=unit;c.fillStyle=c.strokeStyle='#fff';const m=c.getTransform();D=m.a;
     X0=(Math.round(m.e-23*u*D)-m.e)/D;Y0=(Math.round(m.f-17*u*D)-m.f)/D; // whole device pixels, or hairlines show between the pieces
-    const n=u+'/'+D;if(n!==key){key=n;IM.N=image([DIAG,...UP]);IM.S=image([DIAG,...BAR]);IM.L=image([DIAG,...UP,...BAR])}},
+    const n=u+'/'+D;if(n!==key){key=n;IM.N=image([DIAG,...UP]);IM.S=image([DIAG,...BAR]);IM.L=image([DIAG,...UP,...BAR]);IM.U=image(UP);IM.B=image(BAR);IM.D=image([DIAG]);
+      IM.K=image([DIAG,...UP,...BAR]);const k=IM.K.getContext('2d');k.globalCompositeOperation='source-in';k.fillStyle='#050505';k.fillRect(0,0,999,999)}}, // K = the logo in black
   d:{end:1,f(t){
     if(t>=1)return all('L');
     const nx=8,ny=6,w=46*u/nx,h=34*u/ny;
@@ -88,6 +91,27 @@ return{
       for(const [n,a] of I){const at=a+(i+m)/(nx+2*m)*.13+jit;if(t>=at){k=n;edge=n?1-seg(t,at,at+.07):0}}
       const v=k&&inb&&cov(k,nx,ny)[j*nx+i]>.3?1:0,x=X0+(i+.5)*w,y=Y0+(j+.5)*h;c.globalAlpha=v?(1-s):Math.max(.09*bd,edge*.45*bd);dot(x,y,w*(v?mix(.36,.5,s):.2+edge*.14));
       if(v){c.globalAlpha=.1*(1-s);dot(x,y,w*.85)}}
-    all('L',0,s)}}
+    all('L',0,s)}},
+  light:{end:1.5,f(t){ // one black relief, one lamp: lit from the side only the uprights catch it (N), from above only the bars do (S)
+    if(t>=1.5)return all('L');
+    const go=io(seg(t,.42,.86)),an=mix(Math.PI,Math.PI*1.5,go),on=out(seg(t,.04,.3)),fr=io(seg(t,1.02,1.4)),ra=mix(1,.0,fr),lx=Math.cos(an)*30*u*ra,ly=Math.sin(an)*25*u*ra,up=Math.pow(Math.abs(Math.cos(an)),1.5),ba=Math.pow(Math.abs(Math.sin(an)),1.5),wall=on*(1-seg(t,1.1,1.45));
+    const R=46*u,G=c.createRadialGradient(lx,ly,0,lx,ly,R*1.25);[[0,.42],[.12,.33],[.35,.17],[.65,.05],[1,0]].forEach(q=>G.addColorStop(q[0],`rgba(150,172,184,${q[1]*wall})`));c.globalAlpha=1;c.fillStyle=G;c.fillRect(-W/2,-H/2,W,H);c.fillStyle='#fff';
+    const n=26;for(let i=n;i>0;i--){const s=1+i/n*.42;c.globalAlpha=.13*(1-i/n*.85)*(1-fr);c.save();c.translate(lx,ly);c.scale(s,s);c.translate(-lx,-ly);c.drawImage(IM.K,X0,Y0,46*u,34*u);c.restore()}
+    c.globalAlpha=1-fr;c.drawImage(IM.K,X0,Y0,46*u,34*u);
+    const lit=(p,k)=>{const g=c.createRadialGradient(lx,ly,0,lx,ly,R*1.35);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.45,'rgba(255,255,255,.9)');g.addColorStop(1,`rgba(255,255,255,${mix(.35,1,fr)})`);c.globalAlpha=cl(mix(k*on,1,fr));c.fillStyle=g;c.beginPath();p.forEach((q,i)=>i?c.lineTo(X(q[0]),Y(q[1])):c.moveTo(X(q[0]),Y(q[1])));c.closePath();c.fill()};
+    for(const p of BAR)lit(p,.05+.95*ba);for(const p of UP)lit(p,.05+.95*up);lit(DIAG,.9);c.fillStyle='#fff';all('L',0,seg(t,1.38,1.5))}},
+  focus:{end:1.45,f(t){ // the uprights stand near, the bars far away: the lens racks focus from N to S, then stops down and everything is sharp
+    if(t>=1.45)return all('L');
+    const a=seg(t,0,.16),rk=io(seg(t,.42,.78)),st=io(seg(t,.98,1.34)),op=1-st,first=1-out(seg(t,0,.34)),near=op*Math.max(first,rk),far=op*mix(1,0,rk)+op*first*.3,mid=op*first*.8;
+    seed(23);for(let i=0;i<17;i++){const x=rr(-.56,.56)*W,y=rr(-.5,.5)*Math.min(H,W*1.5),z=rr(.5,1),r=mix(1,z*7.5*u,op*mix(.72,1,1-rk)),b=rr(.05,.17)*a*(1-seg(t,1.1,1.36)),px=x*(1+.05*(1-rk)*z);
+      c.beginPath();for(let k=0;k<11;k++){const q=k/11*Math.PI*2+.2;c[k?'lineTo':'moveTo'](px+Math.cos(q)*r,y+Math.sin(q)*r)}c.closePath();c.globalAlpha=b;c.fill();c.lineWidth=1;c.globalAlpha=b*1.1;c.stroke()}
+    c.globalCompositeOperation='lighter';
+    const lens=(im,blur,sc)=>{const r=blur*7.5*u,w=46*u*sc,h=34*u*sc;if(r<.4){c.globalAlpha=a;c.drawImage(im,sc===1?X0:-w/2,sc===1?Y0:-h/2,w,h);return}
+      const big=r>5,n=big?96:20,g=(1+Math.min(1.5,r*.035))/n; // big blurs are gathered on a small canvas: smooth and cheap
+      let x=c,q=1,o;if(big){q=Math.min(.4,3.2/r);o=IM.F||(IM.F=document.createElement('canvas'));const ow=Math.ceil(92*u*q),oh=Math.ceil(80*u*q);if(o.width!==ow||o.height!==oh){o.width=ow;o.height=oh}x=o.getContext('2d');x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,ow,oh);x.setTransform(q,0,0,q,46*u*q,40*u*q);x.globalCompositeOperation='lighter'}
+      x.globalAlpha=big?Math.min(1,g):a*Math.min(1,g);for(let i=0;i<n;i++){const d=Math.sqrt((i+.5)/n)*r,b=i*2.39996;x.drawImage(im,-w/2+Math.cos(b)*d,-h/2+Math.sin(b)*d,w,h)}
+      if(big){c.globalAlpha=a;c.imageSmoothingQuality='high';c.drawImage(o,-46*u,-40*u,o.width/q,o.height/q)}};
+    lens(IM.B,far,1-.1*op*(1-rk));lens(IM.U,near,1+.12*op*rk);lens(IM.D,mid,1);
+    c.globalCompositeOperation='source-over';all('L',0,seg(t,1.3,1.45))}}
 }
 })();
