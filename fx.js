@@ -189,7 +189,7 @@ addEventListener('scroll',onScroll,{passive:true});onScroll();
 // end mark: every page closes with the logo in thin lines, drawn once as it comes into view (N first, then S)
 const foot=$('footer');
 if(foot){
-  foot.insertAdjacentHTML('afterbegin','<svg class="end-mark" viewBox="0 0 46 34" aria-hidden="true"><path d="M.4 .3L45.6 33.7"/><path d="M.4 34V.3"/><path d="M45.6 0V33.7"/><path d="M0 .4H37"/><path d="M46 33.6H9"/></svg>');
+  foot.insertAdjacentHTML('afterbegin','<svg class="end-mark" viewBox="0 0 46 34" aria-hidden="true"><path d="M.4 .3L45.6 33.7"/><path d="M.4 34V.3"/><path d="M45.6 0V33.7"/><path d="M0 .4H38.25"/><path d="M46 33.6H7.75"/></svg>');
   const em=foot.firstChild;em.querySelectorAll('path').forEach(p=>p.setAttribute('pathLength','1'));
   if(rm||!('IntersectionObserver' in window))em.classList.add('on');
   else{const o=new IntersectionObserver(e=>{if(e[0].isIntersecting){em.classList.add('on');o.disconnect()}},{threshold:.6});o.observe(em)}
