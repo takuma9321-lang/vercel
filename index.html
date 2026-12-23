@@ -54,9 +54,9 @@
         </div>
     </nav>
 
-    <!-- data-slides: hero photos, comma separated. More than one = slow cross-fade slideshow (fx.js "hero slideshow").
+    <!-- data-slides: hero photos, comma separated; each "path|focus on phones|focus on PCs|opacity" (all but the path optional). More than one = slow cross-fade slideshow (fx.js "hero slideshow").
          For each photo, an optional pre-blurred "<name>-blur.webp" next to it is used for the scroll blur (otherwise CSS blurs it). -->
-    <section id="hero" class="relative w-full h-[75vh] overflow-hidden bg-black" data-slides="images/hero.webp">
+    <section id="hero" class="relative w-full h-[75vh] overflow-hidden bg-black" data-slides="images/hero.webp,images/hero-12.webp|12% 50%|50% 62%|.5,images/hero-10.webp|22% 50%|50% 35%,images/hero-17.webp|24% 50%|50% 40%|.54">
         <!-- parallax layer: each slide = the photo plus a pre-blurred copy whose opacity follows the scroll (see fx.js "hero parallax") -->
         <div class="hero-px absolute inset-0">
             <div class="kb hero-slides absolute inset-0">
@@ -90,7 +90,7 @@
         <div class="gal-cue reveal" aria-hidden="true"><i></i></div>
         <div class="gal-gate mt-32 reveal">
             <a href="gallery.html" class="gal-btn group">
-                <div class="gal-strip" aria-hidden="true"><div class="gal-wall" data-n="66"></div></div>
+                <div class="gal-strip" aria-hidden="true"><div class="gal-wall" data-n="69"></div></div>
                 <i class="gal-shade" aria-hidden="true"></i>
                 <span class="relative z-10 text-[9px] tracking-[0.6em] text-gray-300 group-hover:text-white transition-colors duration-700 uppercase font-normal">Enter the Gallery</span>
             </a>

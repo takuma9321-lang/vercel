@@ -424,20 +424,27 @@ if(ttl&&!rm){
   ttl.innerHTML=[...ttl.textContent].map((c,i)=>`<span class="ch" aria-hidden="true" style="animation-delay:${(.55+i*.08).toFixed(2)}s">${c}</span>`).join('');
 }
 
-// hero slideshow: photos listed in #hero[data-slides] cross-fade every 7s (one photo = no slideshow)
-if(hero){
-  const box=hero.querySelector('.hero-slides'),list=(hero.dataset.slides||'').split(',').map(s=>s.trim()).filter(Boolean);
-  for(const src of list.slice(1)){
+// hero slideshow: photos listed in #hero[data-slides] cross-fade every 7s (one photo = no slideshow).
+// each entry: path|focus on phones|focus on PCs|opacity. The extra photos start loading only after the page itself has loaded
+if(hero&&!rm){
+  const box=hero.querySelector('.hero-slides'),list=(hero.dataset.slides||'').split(',').map(s=>s.trim().split('|')).filter(s=>s[0]);
+  for(const [src,ph,pc,op] of list.slice(1)){
     const d=document.createElement('div');d.className='hs';
-    const b=src.replace(/\.(webp|jpe?g|png)$/i,'-blur.webp');
-    d.innerHTML=`<img src="${src}" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover opacity-80" alt=""><img src="${b}" loading="lazy" decoding="async" class="hero-blur absolute inset-0 w-full h-full object-cover" alt="" aria-hidden="true">`;
-    const bi=d.lastElementChild;bi.onerror=()=>{bi.onerror=null;bi.classList.add('raw');bi.src=src}; // no blur file: let CSS blur the photo
+    if(ph)d.style.setProperty('--ph',ph);if(pc)d.style.setProperty('--pc',pc);
+    d.innerHTML=`<img decoding="async" class="absolute inset-0 w-full h-full object-cover opacity-80" alt=""><img decoding="async" class="hero-blur absolute inset-0 w-full h-full object-cover" alt="" aria-hidden="true">`;
+    if(op)d.firstElementChild.style.opacity=op;
+    d._load=()=>{const bi=d.lastElementChild;bi.onerror=()=>{bi.onerror=null;bi.classList.add('raw');bi.src=src}; // no blur file: let CSS blur the photo
+      d.firstElementChild.src=src;bi.src=src.replace(/\.(webp|jpe?g|png)$/i,'-blur.webp')};
     box.append(d);
   }
   const sl=[...box.querySelectorAll('.hs')];
-  if(sl.length>1&&!rm){
+  if(sl.length>1){
+    const load=()=>sl.forEach(d=>d._load&&d._load());
+    document.readyState==='complete'?load():addEventListener('load',load,{once:true});
     let i=0,seen=true;new IntersectionObserver(e=>{seen=e[0].isIntersecting}).observe(hero);
-    setInterval(()=>{if(!seen||document.hidden)return;sl[i].classList.remove('on');i=(i+1)%sl.length;sl[i].classList.add('on')},7000);
+    setInterval(()=>{if(!seen||document.hidden)return;
+      const n=(i+1)%sl.length,im=sl[n].firstElementChild;if(!im.complete||!im.naturalWidth)return; // not ready yet: stay on this photo
+      sl[i].classList.remove('on');i=n;sl[i].classList.add('on')},7000);
   }
 }
 

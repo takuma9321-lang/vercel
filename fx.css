@@ -70,6 +70,8 @@ nav{transition:background-color .5s,padding .5s,border-color .5s}
 /* hero slideshow: slides cross-fade */
 .hs{position:absolute;inset:0;opacity:0;transition:opacity 2.4s ease}
 .hs.on{opacity:1}
+.hs img{object-position:var(--pc,50% 50%)}
+@media(max-width:767px){.hs img{object-position:var(--ph,50% 50%)}}
 /* opening: the photo fades in as the aperture opens, then the title letters rise one by one */
 .hero-px{animation:heroIn 1.6s .15s ease both}
 @keyframes heroIn{from{opacity:0}}
