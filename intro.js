@@ -50,7 +50,7 @@ const glOn=()=>{if(gl!==undefined)return gl;gl=null;try{gc=document.createElemen
   const q=g.createProgram();for(const [t,s] of [[g.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}'],[g.FRAGMENT_SHADER,HZ]]){const h=g.createShader(t);g.shaderSource(h,s);g.compileShader(h);g.attachShader(q,h)}
   g.bindAttribLocation(q,0,'a');g.linkProgram(q);if(!g.getProgramParameter(q,g.LINK_STATUS))return gl;g.useProgram(q);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
   gu={};for(const n of ['C','S','U','T','L','Z'])gu[n]=g.getUniformLocation(q,n);gl=g}catch(e){}return gl};
-return{
+const FX={
   names:['d','t','board','sensor','text','wave','led','light','focus','horizon'], // the ones picked at random
   setup(ctx,w,h,unit){c=ctx;W=w;H=h;u=unit;c.fillStyle=c.strokeStyle='#fff';const m=c.getTransform();D=m.a;
     X0=(Math.round(m.e-23*u*D)-m.e)/D;Y0=(Math.round(m.f-17*u*D)-m.f)/D; // whole device pixels, or hairlines show between the pieces
@@ -141,5 +141,8 @@ return{
     const m=c.getTransform(),z=Math.min(1,Math.sqrt(1.6e6/(W*H*D*D))),w=Math.round(W*D*z),h=Math.round(H*D*z);if(gc.width!==w||gc.height!==h){gc.width=w;gc.height=h}
     gl.viewport(0,0,w,h);gl.uniform2f(gu.C,m.e*z,h-m.f*z);gl.uniform2f(gu.S,w,h);gl.uniform1f(gu.U,u*D*z);gl.uniform1f(gu.T,t);gl.uniform1f(gu.L,L);gl.uniform1f(gu.Z,mix(1.5,.02,L));gl.drawArrays(gl.TRIANGLES,0,3);
     c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.drawImage(gc,0,0,Math.round(W*D),Math.round(H*D));c.restore();all('L',0,seg(L,.7,1))}}
-}
+};
+// the slower ones are written at their own pace and played faster, so that every one takes the same time
+const LONG=1.05;for(const n in FX){const e=FX[n],o=e.end,f=e.f;if(o>LONG){e.end=LONG;e.f=t=>f(t>=LONG?o:t*o/LONG)}}
+return FX;
 })();
